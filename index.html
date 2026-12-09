@@ -303,7 +303,7 @@ html[data-theme="dark"] .b-hard{background:#3b0f26;color:#f9a8d4}
   aside{position:fixed;top:0;bottom:0;left:0;width:290px;z-index:120;transform:translateX(-100%);transition:transform .25s;box-shadow:var(--sh3)}
   aside.on{transform:none}
   .menu-btn{display:flex}
-  main{padding:18px 16px 80px}
+  main{padding:18px 16px 80px;min-width:0}
   .q-card{padding:20px 18px}
   .q-stem{font-size:16px}
   .brand p{display:none}
@@ -451,6 +451,28 @@ html[data-theme=dark] .qc-noexp{background:#1a2233;border-left-color:#33415a;col
 .rec-how .lb{display:block;margin-bottom:3px;color:var(--pri);font-weight:600;font-size:11.5px;letter-spacing:.4px}
 html[data-theme=dark] .rec-how{background:#1d2338;color:#b7c2d4}
 html[data-theme=dark] .rec-how .lb{color:#a5b4fc}
+/* --- 移动端收紧 --- */
+html,body{overflow-x:hidden}
+@media(max-width:560px){
+  main{padding:14px 12px 96px;min-width:0}
+  .view{width:100%}
+  .p-head,.p-bar{flex-wrap:wrap;gap:6px}
+  .p-prog{min-width:50px}
+  .nav-row{gap:8px}
+  .nav-row .btn{padding:0 8px;font-size:13px}
+  .card{padding:16px 14px}
+  .card h2{font-size:15.5px}
+  .qcard{padding:12px}
+  .qc-stem{font-size:14px}
+  .grid-n{grid-template-columns:repeat(auto-fill,minmax(34px,1fr))}
+  .grade-row{gap:6px}
+  .grade-row .btn{font-size:12.5px;padding:0 6px}
+  .setup-grid{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr 1fr}
+  .q-opt,.qc-opt{padding:9px 10px}
+  .qc-why{font-size:11.5px}
+  .rec-meta,.rec-ops{gap:6px}
+}
 
 </style>
 </head>
