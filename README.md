@@ -6,6 +6,11 @@
 
 题目 900 · 判断 300 / 单选 300 / 多选 300 · 知识锚点 126 · 零依赖单文件 · 离线可用
 
+[![在线试玩](https://img.shields.io/badge/%E5%9C%A8%E7%BA%BF%E8%AF%95%E7%8E%A9-GitHub%20Pages-4f46e5)](https://xiaobu573040026.github.io/ai-trainer-quiz/)
+[![License](https://img.shields.io/badge/license-MIT-10b981)](LICENSE)
+[![题量](https://img.shields.io/badge/%E9%A2%98%E9%87%8F-900-f59e0b)](release/人工智能训练师三级理论题库-广东省-2026.md)
+[![锚点](https://img.shields.io/badge/%E7%9F%A5%E8%AF%86%E9%94%9A%E7%82%B9-126-8b5cf6)](release/人工智能训练师三级知识点记忆手册.md)
+
 </div>
 
 ---
@@ -21,11 +26,17 @@
 
 ## 30 秒上手
 
+**方式一 · 在线直接试（手机也行）**
+
+打开 https://xiaobu573040026.github.io/ai-trainer-quiz/ —— 完整 900 题，无需登录、无需下载。
+
+**方式二 · 下载离线用（推荐）**
+
 1. 下载 [release/人工智能训练师三级刷题系统-2026广东.html](release/人工智能训练师三级刷题系统-2026广东.html)
 2. 双击用浏览器打开
 3. 左上角切「练习 / 背题 / 模拟考 / 统计」
 
-没有任何依赖，也不会向任何服务器发送数据 —— 所有记录都存在浏览器 localStorage 里。
+没有任何依赖，也不会向任何服务器发送数据 —— 所有记录都存在浏览器 localStorage 里。离线版和在线版数据不互通（localStorage 按域名隔离），长期用建议下载离线版，或在设置里导出记录迁移。
 
 ## 亮点
 
@@ -128,6 +139,10 @@ window.__selftest()
 | 模拟考设置 | 窄屏 |
 |---|---|
 | ![模拟考](release/screenshots/shot_03-exam.png) | ![移动端](release/screenshots/shot_11-mobile-recite.png) |
+
+| 在线版（GitHub Pages 实测） | 核心精练 540 |
+|---|---|
+| ![在线](release/screenshots/shot_12-online.png) | ![核心](release/screenshots/shot_06-core.png) |
 
 ## 仓库结构
 
