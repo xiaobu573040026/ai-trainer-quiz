@@ -1,0 +1,212 @@
+<div id="app">
+<header>
+  <button class="hdr-btn menu-btn" id="menuBtn" title="菜单">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <div class="brand">
+    <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v1a3 3 0 0 0-3 3v1a3 3 0 0 0 0 6v1a3 3 0 0 0 3 3 3 3 0 0 0 6 0 3 3 0 0 0 3-3v-1a3 3 0 0 0 0-6V9a3 3 0 0 0-3-3V5a3 3 0 0 0-3-3z"/><path d="M12 8v8M9 12h6"/></svg></div>
+    <div><h1>题库系统</h1><p>副标题在 data/config.json 里配置</p></div>
+  </div>
+  <div class="hdr-sp"></div>
+  <div class="hdr-seg" id="modeSeg">
+    <button data-view="practice" class="on">练习</button>
+    <button data-view="recite">背题</button>
+    <button data-view="exam">模拟考</button>
+    <button data-view="stats">统计</button>
+  </div>
+  <button class="hdr-btn" id="themeBtn" title="切换主题">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
+    <span>主题</span>
+  </button>
+  <button class="hdr-btn" id="setBtn" title="设置">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+  </button>
+</header>
+
+<aside id="sidebar">
+  <div class="side-sec">
+    <div class="side-h">题库版本 <span class="cnt" id="poolCnt"></span></div>
+    <button class="ver-card on" data-ver="all">
+      <div class="vt">全部题库 <span class="pill-n">0</span></div>
+      <div class="vd">判断 300 · 单选 300 · 多选 300</div>
+    </button>
+    <button class="ver-card" data-ver="core">
+      <div class="vt">核心精练 <span class="pill-n">0</span></div>
+      <div class="vd">去掉最简单的一批，只留需要辨析的题</div>
+    </button>
+    <button class="ver-card" data-ver="hard">
+      <div class="vt">极限挑战 <span class="pill-n">0</span></div>
+      <div class="vd">每类题型最难的 25%</div>
+    </button>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-h">题型 <span class="cnt" id="typeCnt"></span></div>
+    <div class="chips" id="typeChips"></div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-h">难度 <span class="cnt" id="diffCnt"></span></div>
+    <div class="chips" id="diffChips"></div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-h">模块 <span class="cnt" id="modCnt"></span></div>
+    <div class="chips" id="modChips"></div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-h">练习范围</div>
+    <div class="chips" id="scopeChips"></div>
+  </div>
+
+  <div class="side-sec">
+    <div class="side-h">背题范围 <span class="cnt" id="recCnt"></span></div>
+    <div class="chips" id="recChips"></div>
+  </div>
+
+  <div class="side-stat">
+    <div class="stat-row"><span>本组进度</span><b id="stDone">0 / 0</b></div>
+    <div class="bar"><i id="stBar" style="width:0%"></i></div>
+    <div class="stat-row"><span>本组正确率</span><b id="stAcc">—</b></div>
+    <div class="stat-row"><span>累计作答</span><b id="stTotal">0</b></div>
+    <div class="stat-row"><span>错题 / 收藏</span><b id="stWrong">0 / 0</b></div>
+    <div class="stat-row"><span>今日作答</span><b id="stToday">0</b></div>
+    <div class="stat-row"><span>待复习锚点</span><b id="stDue">0</b></div>
+  </div>
+</aside>
+
+<main id="main">
+  <!-- 练习 -->
+  <div class="view on" id="view-practice">
+    <div class="p-head">
+      <div class="p-count"><b id="curNo">1</b> / <span id="poolTotal">0</span></div>
+      <div class="p-prog"><i id="progBar" style="width:0%"></i></div>
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="searchInput" type="search" placeholder="搜索题干…" autocomplete="off">
+      </div>
+    </div>
+    <div class="q-card" id="qCard"></div>
+    <div class="sheet">
+      <div class="sheet-h">
+        <h3>答题卡</h3>
+        <div class="legend">
+          <span><i style="background:var(--ok)"></i>答对</span>
+          <span><i style="background:var(--bad)"></i>答错</span>
+          <span><i style="background:var(--warn)"></i>标记</span>
+        </div>
+      </div>
+      <div class="grid-n" id="gridN"></div>
+    </div>
+  </div>
+
+  <!-- 模拟考 -->
+  <div class="view" id="view-exam">
+    <div id="examSetup">
+      <div class="card" style="margin-bottom:16px">
+        <h2>模拟考试</h2>
+        <div class="sub">按真实卷面结构组卷，限时作答，交卷后逐题回顾。卷型可切换，题型配比参考官方样卷与机构机考。</div>
+        <div class="setup-grid" id="setupGrid"></div>
+        <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:4px">
+          <button class="btn btn-pri" id="startExam">开始考试</button>
+          <button class="btn btn-gh" id="examOptShuffle">题目乱序：开</button>
+          <button class="btn btn-gh" id="examOptPool">题源：当前筛选池</button>
+        </div>
+      </div>
+      <div class="card">
+        <h2>怎么用这份题库</h2>
+        <div class="sub">三种卷型说明</div>
+        <div class="kv">
+          <div><div class="v" style="font-size:15px">省题库样卷</div><div class="l">单选 100 + 多选 40 + 判断 60，120 分钟。广东省题库公开样题的结构。</div></div>
+          <div><div class="v" style="font-size:15px">机构机考卷</div><div class="l">单选 80 + 多选 10 + 判断 10，90 分钟。广东多数培训机构执行的配比。</div></div>
+          <div><div class="v" style="font-size:15px">国标模拟卷</div><div class="l">判断 40 + 单选 140 + 多选 10，90 分钟。国家认定资料包自带的模拟卷结构。</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="examRun" class="hidden">
+      <div class="exam-bar">
+        <div class="timer" id="examTimer">00:00</div>
+        <div class="exam-meta" id="examMeta"></div>
+        <div class="spacer"></div>
+        <button class="btn btn-gh btn-sm" id="examQuit">退出</button>
+        <button class="btn btn-pri btn-sm" id="examSubmit">交卷</button>
+      </div>
+      <div class="q-card" id="examCard"></div>
+      <div class="sheet">
+        <div class="sheet-h"><h3>答题卡</h3><div class="legend"><span id="examAnswered">已答 0 / 0</span></div></div>
+        <div class="grid-n" id="examGrid"></div>
+      </div>
+    </div>
+
+    <div id="examResult" class="hidden"></div>
+  </div>
+
+  <!-- 统计 -->
+  <div class="view" id="view-stats">
+    <div class="card">
+      <h2>学习总览</h2>
+      <div class="sub">数据保存在本机浏览器，换设备请用设置里的导出/导入</div>
+      <div class="kv" id="statsKv"></div>
+    </div>
+    <div class="card">
+      <h2>模块掌握度</h2>
+      <div class="sub">按五大职业功能模块统计正确率</div>
+      <div id="statsMod"></div>
+    </div>
+    <div class="card">
+      <h2>题型与难度</h2>
+      <div class="sub">看清自己弱在哪一类</div>
+      <div id="statsType"></div>
+    </div>
+    <div class="card">
+      <h2>错题清单</h2>
+      <div class="sub">按最近答错排序，点题号跳到该题</div>
+      <div id="statsWrong"></div>
+    </div>
+    <div class="card">
+      <h2>学习日历</h2>
+      <div class="sub">最近 12 周，每格一天，颜色越深当天答的题越多</div>
+      <div class="heat" id="statsHeat"></div>
+      <div class="heat-legend"><span>少</span><i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i><i class="l4"></i><span>多</span><span class="heat-note" id="heatNote"></span></div>
+    </div>
+    <div class="card">
+      <h2>锚点掌握度</h2>
+      <div class="sub">126 个知识锚点按掌握度排序，点一行跳到背题卡</div>
+      <div id="statsAnchor"></div>
+    </div>
+    <div class="card">
+      <h2>最近学习记录</h2>
+      <div class="sub">最近 30 次作答，含时间、对错和所属锚点</div>
+      <div id="statsLog"></div>
+    </div>
+  </div>
+
+  <!-- 背题 -->
+  <div class="view" id="view-recite">
+    <div class="card" style="margin-bottom:14px">
+      <div class="rec-top">
+        <div style="font-size:15px;font-weight:700">今日复习</div>
+        <div class="rec-prog"><i id="recBar" style="width:0%"></i></div>
+        <div style="font-size:12.5px;color:var(--tx3);white-space:nowrap" id="recProgTxt">0 / 0</div>
+        <button class="btn btn-gh btn-sm" id="recReset">重置排期</button>
+      </div>
+      <div style="font-size:12.5px;color:var(--tx3);margin-top:10px;line-height:1.7" id="recHint">按间隔重复排期：选「忘记」1 天后重现，「模糊」3 天后，「记住」按间隔递增。</div>
+    </div>
+    <div id="recCard"></div>
+    <div class="card" style="margin-top:14px">
+      <h2>锚点清单</h2>
+      <div class="sub">共 126 个知识锚点，黄色=今日待复习，绿色=已排期</div>
+      <div class="rec-grid" id="recGrid"></div>
+    </div>
+  </div>
+</main>
+
+<div id="toast"><div></div></div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal" id="modalBox"></div>
+</div>
+<div id="selftest" style="display:none"></div>
+</div>

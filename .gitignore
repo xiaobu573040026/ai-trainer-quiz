@@ -1,0 +1,18 @@
+# 构建产物
+template/dist/_*.html
+template/dist/_selftest.html
+template/dist/_check.js
+
+# Python
+__pycache__/
+*.pyc
+
+# 编辑器与系统
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# 备份
+*.bak
+*.tmp
