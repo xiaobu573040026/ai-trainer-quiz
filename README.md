@@ -375,3 +375,33 @@ src/ 下 11 张：01-practice（亮色练习）、02-dark（暗色答错反馈�
 - **机构题库 155 题（25%）原文解析是「暂无」**，系统会在卡面底部写明「机构题库没给这道题解析 —— 按上面的选项判据记住这个配对」，并把选项判据顶上；这 155 题的正确项判据是「本题答案 —— 机构题库没写理由，直接记住这个配对」，错误项仍由规则给出排除理由。
 - 机构题库接口本身不带难度值，系统用与 900 题库**同一套打分算法**重算后按题型内百分位切档（基础 244 / 进阶 213 / 挑战 153），所以「核心精练 / 极限挑战」在机构来源下同样生效。
 - **背题模式的自评只影响排期**，不影响任何得分；SM-2 参数按通用取值（初始间隔 4/8 天、难度系数 2.5），不是针对本考试调优的。
+
+
+---
+
+## 十二、附带交付：pstack-lite（把「注意」变成「检查」）
+
+这套题库项目里反复踩的坑，最后被抽成了一个本地 DSH 插件 `pstack-lite/` —— 它不参与出题，只负责让下一次别再踩。
+
+| skill | 治什么病 |
+| --- | --- |
+| `second-time-rule` | 同一句「注意不要…」第二次出现时，加文字规则无效，要把它变成可执行检查 |
+| `benchmark-vet` | 报「快了 X% / 好了 Y%」之前先过七问：限速环节、比实现还是比配置、是否突破物理上限、失败是否计数、能否复现、分子分母、结论边界 |
+| `pre-register-eval` | 实验前先写预登记（假设、指标、淘汰阈值、样本量、失败判定），防止「先跑跑看再讲故事」把噪声说成结论 |
+
+已装在 `%USERPROFILE%\.dsh\profiles\desktop\node_modules\pstack-lite`，并在该 profile 的 `cordis.patch.yml` 末尾加了一条 `insert`。不重启 GUI 即可验证（期望 `pass=14 fail=0`）：
+
+```powershell
+node pstack-lite\tools\check_profile.mjs "$env:USERPROFILE\.dsh\profiles\desktop"
+```
+
+它顺手修了本项目 107 处非原子写：原先直接 `open(path,'w')` 写，中途崩就留半截文件；现在全部走「写 .tmp → rename」的原子写（`tools/_safeio.py`、`tools/safe_fs.mjs`）。迁移前后用原版脚本重跑做等价性比对，产物 **2,120,240 字节逐字节相同**（sha256 前 16 位 `306dfd68b5d38804`）。`tools/rule_check.mjs` 扫全仓 **VIOLATIONS 0**，且自检能抓到坏样本。
+
+回滚两行：
+
+```powershell
+Copy-Item "$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml.bak-pstack" "$env:USERPROFILE\.dsh\profiles\desktop\cordis.patch.yml" -Force
+Remove-Item "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\pstack-lite" -Recurse -Force
+```
+
+验证报告见 `pstack-lite/VERIFY.md`（11 项矩阵、六轮迭代、等价性 sha 表、四条已知剩余项），一键复跑 `pstack-lite\verify_all.ps1`。
