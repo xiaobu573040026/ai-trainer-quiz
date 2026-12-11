@@ -603,6 +603,16 @@ html,body{overflow-x:hidden}
 .kn-note{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 13px;border:1px solid rgba(59,130,246,.35);background:rgba(59,130,246,.09);border-radius:11px;font-size:12.5px;line-height:1.6}
 .kn-note b{font-weight:700;color:var(--pri,#3b82f6)}
 .kn-note .sp{flex:1}
+.kd-done{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0 0;padding:12px 14px;
+  border:1px solid color-mix(in srgb, var(--ok) 42%, transparent);background:color-mix(in srgb, var(--ok) 7%, var(--card));
+  border-radius:12px;font-size:13px;line-height:1.6}
+.kd-done .kd-t{font-size:13.5px}
+.kd-done .kd-s{color:var(--tx2);font-size:12.5px}
+.kd-done .sp{flex:1}
+.kd-done .kd-cd{color:var(--tx3);font-size:12px;font-variant-numeric:tabular-nums}
+.kw-row.justdone{border-color:color-mix(in srgb, var(--ok) 45%, transparent);background:color-mix(in srgb, var(--ok) 5%, var(--card))}
+.kw-row.justdone .nm::after{content:"刚练完";margin-left:7px;padding:1px 6px;border-radius:6px;font-size:11px;
+  background:color-mix(in srgb, var(--ok) 18%, transparent);color:var(--ok)}
 </style>
 </head>
 <body>
@@ -983,7 +993,9 @@ var S = {
   wrc:{}, wrcV:0, wrongSort:'n', wrongOnly:1, wrongQ:'', wrongType:'', wrongMode:'page', wrongIdx:0, wrongPer:10, wrongPage:0,
   know:'', knowTier:'60', knowQ:'', knowMod:'', knowSort:'pct', knowOnly:0, knowOpen:{},
   settings:{autoNext:false, showExp:true, showAns:false, showWhy:true, showGl:true, showRc:true, showKw:true, showTrap:true, font:15},
-  exam:null
+  exam:null,
+  /* 知识点练习会话：从知识点页进入时记录来源位置，练完自动回原位 */
+  knowDrill:null, kwJust:null
 };
 TYPES.forEach(function(t){ S.types[t]=1; });
 DIFFS.forEach(function(d){ S.diffs[d]=1; });
@@ -1016,7 +1028,8 @@ function save(){
       answers:S.answers, marks:S.marks, favs:S.favs, settings:S.settings,
       log:S.log.slice(-3000), srs:S.srs, recFilter:S.recFilter, ovr:S.ovr,
       wrc:S.wrc, wrcV:S.wrcV, wrongSort:S.wrongSort, wrongOnly:S.wrongOnly, wrongMode:S.wrongMode, wrongPer:S.wrongPer, wrongPage:S.wrongPage,
-      know:S.know, knowTier:S.knowTier, knowQ:S.knowQ, knowMod:S.knowMod, knowSort:S.knowSort
+      know:S.know, knowTier:S.knowTier, knowQ:S.knowQ, knowMod:S.knowMod, knowSort:S.knowSort,
+      knowDrill:S.knowDrill, kwJust:S.kwJust
     }));
   }catch(e){
     /* 配额满 / 隐私模式会让写入静默失败，用户以为存上了（P36）：至少提示一次 */
@@ -1067,6 +1080,8 @@ function load(){
     if(typeof o.knowMod==='string') S.knowMod=o.knowMod;
     if(o.knowSort) S.knowSort=o.knowSort;
     if(typeof o.knowOnly==='number') S.knowOnly=o.knowOnly;
+    if(o.knowDrill && typeof o.knowDrill==='object' && typeof o.knowDrill.aid==='string') S.knowDrill=o.knowDrill;
+    if(o.kwJust && typeof o.kwJust==='object' && typeof o.kwJust.aid==='string') S.kwJust=o.kwJust;
   }catch(e){}
 }
 
@@ -1371,6 +1386,8 @@ function renderQ(){
   h+='<button class="btn btn-pri" data-act="next">下一题'+SVG_RIGHT+'</button>';
   h+='</div>';
   card.innerHTML=h;
+  /* 知识点练习：池子练完就弹返回提示（必须在题卡渲染之后插入，否则插位找不到） */
+  syncKnowDone();
 }
 
 function renderGrid(){
@@ -2271,6 +2288,38 @@ window.__selftest=function(){
     renderStats(); refreshPool(true); renderQ(); renderWrong();
   })();
 
+
+  /* ---- 知识点练习：练完判定 + 返回原位 ---- */
+  (function(){
+    var bak = { view:S.view, scope:S.scope, know:S.know, kd:S.knowDrill, just:S.kwJust, a:S.answers,
+                tier:S.knowTier, q:S.knowQ, sort:S.knowSort, open:S.knowOpen, only:S.knowOnly, idx:S.idx };
+    var threw = null;
+    try{
+      var aid0 = (kwStat().rows[0]||{}).aid;
+      S.answers = {}; S.scope='all'; S.knowDrill=null; S.kwJust=null;
+      S.query=''; S.types={}; S.diffs={}; S.mods={};
+      TYPES.forEach(function(x){ S.types[x]=1; });
+      DIFFS.forEach(function(x){ S.diffs[x]=1; });
+      modsOf().forEach(function(x){ S.mods[x]=1; });
+      t('知识点练完：非知识点范围不判定', kwDrillDone()===null, 'null');
+      S.knowDrill = { aid:aid0, tier:'80', q:'zzz', mod:'', sort:'n', open:[aid0], scroll:7, t:Date.now() };
+      S.scope='know'; S.know=aid0; S.knowOnly=0;
+      refreshPool(true);
+      var poolN = POOL.length;
+      t('知识点练完：没答完不判定', kwDrillDone()===null, 'pool='+poolN);
+      for(var i=0;i<POOL.length;i++) S.answers[POOL[i].id] = { u:POOL[i].a, ok:true, t:i+1 };
+      var d = kwDrillDone();
+      t('知识点练完：全答完判定', !!d && d.n===poolN && d.ok===poolN, d? d.ok+'/'+d.n : 'null');
+      kwDrillBack();
+      t('知识点练完：返回还原档位与位置', S.view==='know' && !S.knowDrill && S.knowTier==='80' && S.knowQ==='zzz' && S.knowSort==='n' && !!S.knowOpen[aid0] && S.scope==='all', S.view+'/'+(S.knowDrill?'session':'cleared'));
+    }catch(e){ threw = String((e&&e.message)||e); }
+    t('知识点练完：返回流程不抛错', !threw, threw||'ok');
+    S.view=bak.view; S.answers=bak.a; S.know=bak.know; S.knowDrill=bak.kd; S.kwJust=bak.just;
+    S.knowTier=bak.tier; S.knowQ=bak.q; S.knowSort=bak.sort; S.knowOpen=bak.open; S.knowOnly=bak.only; S.idx=bak.idx;
+    S.scope=bak.scope;
+    setView(bak.view||'practice'); refreshPool(true); renderQ(); renderKnow();
+  })();
+
   save();
   var box=document.getElementById('selftest');
   box.textContent=JSON.stringify({total:items.length, fail:fail, items:items});
@@ -2311,6 +2360,7 @@ function init(){
   bindRecite();
   bindWrong();
   bindKnow();
+  bindKnowDone();
   loadKnowExtra();
   mergeExplainV2();
   bindHeader();
@@ -2933,9 +2983,13 @@ window.__knowApi = {
     renderKnow();
   },
   aidOf:kwAid,
+  done:kwDrillDone,
+  back:kwDrillBack,
+  tabDone:syncKnowDone,
+  drillState:function(){ return S.knowDrill; },
   extra:function(){ return KNOW_EX; },
   bar:function(){ syncKnowBar(); return POOL.length; },
-  reset:function(){ S.know=''; S.knowTier='60'; S.knowQ=''; S.knowMod=''; S.knowSort='pct'; S.knowOnly=0; S.knowOpen={}; save(); renderKnow(); }
+  reset:function(){ S.know=''; S.knowTier='60'; S.knowQ=''; S.knowMod=''; S.knowSort='pct'; S.knowOnly=0; S.knowOpen={}; S.knowDrill=null; S.kwJust=null; save(); renderKnow(); }
 };
 window.__wrcApi = {
   state:function(){ return S; },
@@ -3147,13 +3201,14 @@ function kwBodyHtml(r){
   return h;
 }
 
-function kwRowHtml(r, open){
+function kwRowHtml(r, open, just){
   var tags='';
   if(r.wrong) tags+='<span class="kw-tag bad">待巩固 '+r.wrong+' 题</span>';
   if(r.acc===100 && r.done>0) tags+='<span class="kw-tag good">已全对</span>';
   else if(r.acc>=0) tags+='<span class="kw-tag">正确率 '+r.acc+'%（'+r.ok+'/'+r.done+'）</span>';
   else tags+='<span class="kw-tag">未练</span>';
-  var h='<div class="kw-row'+(open?' open':'')+'" data-kaid="'+esc(r.aid)+'">';
+  if(just) tags+='<span class="kw-tag">刚练完 · 正确率 '+just.pc+'%（'+just.ok+'/'+just.n+'）</span>';
+  var h='<div class="kw-row'+(open?' open':'')+(just?' justdone':'')+'" data-kaid="'+esc(r.aid)+'">';
   h+='<div class="h" data-kact="toggle">';
   h+='<span class="aid">'+esc(r.aid)+'</span>';
   h+='<span class="nm">'+esc(r.name)+'</span>';
@@ -3193,8 +3248,13 @@ function renderKnowList(T, band, st){
     box.innerHTML='<div class="kw-empty">这一档里没有匹配的知识点。<br>试试换档位、清掉搜索、或关掉「只看待巩固」。</div>';
     return;
   }
-  var h='';
-  for(i=0;i<list.length;i++) h+=kwRowHtml(list[i], !!(S.knowOpen[list[i].aid]));
+  var h='', just=null;
+  if(S.kwJust && S.kwJust.aid && (Date.now()-(S.kwJust.t||0) < 30*60*1000) && S.kwJust.n){
+    just={ ok:S.kwJust.ok, n:S.kwJust.n, pc:Math.round(S.kwJust.ok/S.kwJust.n*100) };
+  }
+  for(i=0;i<list.length;i++){
+    h+=kwRowHtml(list[i], !!(S.knowOpen[list[i].aid]), (just && S.kwJust.aid===list[i].aid)? just : null);
+  }
   box.innerHTML=h;
 }
 
@@ -3243,6 +3303,128 @@ function renderKnow(){
   renderKnowList(T, band, st);
 }
 
+/* ---------- 知识点练习：练完提示 + 自动回到原位 ----------
+   场景：知识点页点「练这 N 题」→ 练习视图答题；池子里每题都作答过 → 弹提示并倒计时
+   自动回到知识点页同一个档位/筛选/展开状态/滚动位置，接着挑下一个知识点。
+   为什么要有：练完 30 题后停在最后一题的解析上，用户得自己切回知识点页、再重新找
+   那个知识点、再滚一遍列表。这一步完全是机械操作。 */
+
+/* 池子里每道题都作答过才算「练完」；返回 { aid, n, ok } 或 null */
+function kwDrillDone(){
+  if(S.scope!=='know' || !S.knowDrill) return null;
+  if(!POOL.length) return null;
+  var i, n=POOL.length, ok=0;
+  for(i=0;i<n;i++){
+    var a=S.answers[POOL[i].id];
+    if(!a) return null;
+    if(a.ok) ok++;
+  }
+  return { aid:S.knowDrill.aid, n:n, ok:ok };
+}
+
+var KD_TIMER=null, KD_LEFT=0;
+function kdStopTimer(){ if(KD_TIMER){ clearInterval(KD_TIMER); KD_TIMER=null; } }
+function kdStartTimer(){
+  if(KD_TIMER) return;
+  KD_LEFT=5;
+  KD_TIMER=setInterval(function(){
+    /* 用户已经切到别的视图（统计/知识点/错题本）说明不想回去，别抢他的屏 */
+    if(S.view!=='practice' || !kwDrillDone()){ kdStopTimer(); return; }
+    KD_LEFT--;
+    var el=$('#view-practice .kd-done .kd-cd');
+    if(el) el.textContent = KD_LEFT>0 ? (KD_LEFT+' 秒后自动回知识点页') : '正在返回…';
+    if(KD_LEFT<=0){ kdStopTimer(); kwDrillBack(); }
+  }, 1000);
+}
+
+/* 回到知识点页并还原进入练习前的位置 */
+function kwDrillBack(){
+  kdStopTimer();
+  var kd=S.knowDrill;
+  if(kd){
+    if(kd.tier==='60'||kd.tier==='80'||kd.tier==='full') S.knowTier=kd.tier;
+    if(typeof kd.q==='string') S.knowQ=kd.q;
+    S.knowMod = (typeof kd.mod==='string')? kd.mod : '';
+    S.knowSort = kd.sort || 'pct';
+    S.knowOpen = {};
+    (kd.open||[]).forEach(function(a){ if(a) S.knowOpen[a]=1; });
+    var st=kwDrillDone();
+    S.kwJust = st? { aid:kd.aid, ok:st.ok, n:st.n, t:Date.now() } : null;
+  }
+  S.knowDrill=null;
+  S.scope='all'; S.knowOnly=0; S.know='';
+  save();
+  setView('know');
+  renderChips();
+  /* 练习视图里还留着知识点提示条与练完卡：重画一次题卡让 syncKnowBar/syncKnowDone 把它们收掉 */
+  renderQ();
+  /* setView 会先把 #main 归零，所以滚动恢复必须放在它后面 */
+  var main=$('#main');
+  if(main && kd && typeof kd.scroll==='number') main.scrollTop=kd.scroll;
+  var nm = kd? (((ANCHOR.map[kd.aid]||{}).n) || kd.aid) : '';
+  toast(nm? '已回到知识点页 · '+nm+' 练完了，接着挑下一个' : '已回到知识点页');
+}
+
+function kdDoneHtml(st){
+  var nm=((ANCHOR.map[st.aid]||{}).n) || st.aid;
+  var pc=st.n? Math.round(st.ok/st.n*100) : 0;
+  return '<b class="kd-t">这个知识点练完了</b>'+
+    '<span class="kd-s">'+esc(nm)+' · '+st.n+' 题 · 答对 '+st.ok+' · 正确率 '+pc+'%</span>'+
+    '<span class="sp"></span>'+
+    '<span class="kd-cd">5 秒后自动回知识点页</span>'+
+    '<button class="kw-btn pri sm" type="button" data-kd="back">现在回去接着挑</button>'+
+    '<button class="kw-btn sm" type="button" data-kd="stay">留在这里看解析</button>'+
+    (st.ok<st.n ? '<button class="kw-btn sm" type="button" data-kd="wrong">只看做错的 '+(st.n-st.ok)+' 题</button>' : '');
+}
+
+/* 每次 renderQ 末尾维护这张卡（幂等：内容没变就不重绘，免得倒计时被重置） */
+function syncKnowDone(){
+  var wrap=$('#view-practice');
+  if(!wrap) return;
+  var st=kwDrillDone();
+  var card=wrap.querySelector('.kd-done');
+  if(!st){
+    if(card && card.parentNode) card.parentNode.removeChild(card);
+    kdStopTimer();
+    return;
+  }
+  if(!card){
+    card=document.createElement('div');
+    card.className='kd-done';
+    var qc=wrap.querySelector('#qCard');
+    if(qc && qc.parentNode===wrap) wrap.insertBefore(card, qc.nextSibling);
+    else wrap.appendChild(card);
+  }
+  var sig=st.aid+'|'+st.n+'|'+st.ok;
+  if(card.getAttribute('data-sig')!==sig){
+    card.setAttribute('data-sig', sig);
+    card.innerHTML=kdDoneHtml(st);
+  }
+  kdStartTimer();
+}
+
+function bindKnowDone(){
+  var v=$('#view-practice');
+  if(!v || v.__kdb) return;
+  v.__kdb=1;
+  v.addEventListener('click', function(e){
+    var b=e.target && e.target.closest? e.target.closest('[data-kd]') : null;
+    if(!b) return;
+    var act=b.getAttribute('data-kd');
+    if(act==='back'){ kwDrillBack(); }
+    else if(act==='stay'){
+      kdStopTimer();
+      var cd=v.querySelector('.kd-done .kd-cd');
+      if(cd) cd.textContent='已留在这里，想回去就点左边的按钮';
+      toast('留在练习页了，随时可以回去接着挑' );
+    }
+    else if(act==='wrong'){
+      var aid=(S.knowDrill && S.knowDrill.aid) || S.know;
+      if(aid) kwDrill(aid, true);
+    }
+  });
+}
+
 function kwDrill(aid, onlyWrong){
   var ids=[], i, q, r;
   for(i=0;i<BANK.length;i++){
@@ -3252,6 +3434,21 @@ function kwDrill(aid, onlyWrong){
     ids.push(q.id);
   }
   if(!ids.length){ toast(onlyWrong? '这个知识点下还没有错过的题' : '这个知识点下没有题目'); return; }
+  /* 记录「从知识点页哪个位置进来的」：练完要能原样回去。
+     若已经在同一个知识点的练习里点「只看做错的」，保留原位置（不回滚到练习页的滚动值）。 */
+  var _prev=S.knowDrill, _keep = !!(_prev && _prev.aid===aid && S.view!=='know');
+  if(_keep){ _prev.only=onlyWrong?1:0; }
+  else {
+    var _m=$('#main');
+    S.knowDrill={
+      aid:aid, only:onlyWrong?1:0,
+      tier:S.knowTier, q:S.knowQ||'', mod:S.knowMod||'', sort:S.knowSort||'pct',
+      open:Object.keys(S.knowOpen||{}),
+      scroll:_m? _m.scrollTop : 0,
+      t:Date.now()
+    };
+  }
+  S.kwJust=null;
   S.scope='know'; S.know=aid; S.knowOnly=onlyWrong?1:0;
   S.types={}; S.diffs={}; S.mods={};
   TYPES.forEach(function(t){ S.types[t]=1; });
