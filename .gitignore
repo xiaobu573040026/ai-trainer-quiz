@@ -16,3 +16,4 @@ Thumbs.db
 # 备份
 *.bak
 *.tmp
+.ghp/
