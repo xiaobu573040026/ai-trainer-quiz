@@ -403,7 +403,9 @@ src/ 下 11 张：01-practice（亮色练习）、02-dark（暗色答错反馈�
 2. **答案对不对**：官方复习题原件**不带答案**；答案由三方交叉仲裁而来（开源 md 版 / 刷题网页 / 作者答案表），并用官方《第 5 部分 模拟试卷》的参考答案做权威校验（190 题重合）。逐题规则与 25 道争议题见答案核对与争议清单.md。
 3. **难度对不对**：xlsx 题库页有「难度档 / 难度值」两列，可自行排序检查，或改 tools/score_difficulty.py 的权重重新算。
 4. **锚点对不对**：xlsx 题库页「知识锚点」列 + 「知识锚点」工作表，能逐题对回 126 个锚点；觉得归错了就改 tools/anchors_a.json 重跑 tools/assign_anchors.py。
-5. **系统有没有 bug**：浏览器打开 html，F12 控制台执行 window.__selftest()，看是不是 48/48 PASS。
+5. **系统有没有 bug**：浏览器打开 html，F12 控制台执行 window.__selftest()，看是不是 76 项全 PASS（也可以在地址后加 `?selftest=1`，标题会写成 `PASS | 自检 76`）。
+6. **解析与知识点讲解有没有水分**：`node scripts/node/check-explain-bank.mjs`，末行 `SUMMARY OK` 即通过——它会逐库统计已改写条数、空/短解析、模板残留、选项说明缺口，并检查 143 条知识点讲解的字段完整性。
+7. **错题本/分页/键盘这些交互**：作者本地跑 `node tools/wrc-e2e.mjs`（headless Chrome，64 条断言），脚本依赖本机 Chrome 路径，未随仓库分发。
 
 ---
 
