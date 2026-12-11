@@ -1,0 +1,249 @@
+<script>
+(function(){
+'use strict';
+
+/* ==================== 数据 ==================== */
+var DATA = JSON.parse(document.getElementById('ops-data').textContent);
+var BANK = DATA.bank, MOCK = DATA.mock;
+
+var MODS = [
+ {code:'1.1',name:'数据采集与处理',minutes:30,max:25,tpl:
+'# 数据处理类通用骨架（1.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("1.1.1.csv")\n' +
+'print(df.head()); print(df.shape); print(df.dtypes)\n' +
+'print(df.isnull().sum())          # 缺失值体检\n' +
+'\n' +
+'# 新列：按题面条件打标签（列名照抄题面）\n' +
+'df["RiskLevel"] = (df["DaysInHospital"] > 7).map({True:"高风险",False:"低风险"})\n' +
+'print(df["RiskLevel"].value_counts())\n' +
+'print(round(df["RiskLevel"].value_counts()["高风险"]/len(df)*100,2), "%")\n' +
+'\n' +
+'# 区间统计：pd.cut 分段 + groupby 计算比例\n' +
+'df["BMI_level"] = pd.cut(df["BMI"], [-1,18.5,24,28,999],\n' +
+'      labels=["偏瘦","正常","超重","肥胖"])\n' +
+'g = df.groupby("BMI_level")\n' +
+'print(g.size())                                  # 各区人数\n' +
+'print(g["RiskLevel"].apply(lambda s:(s=="高风险").mean()))  # 各区高风险比例\n' +
+'\n' +
+'# 截图：代码与输出同屏，存 JPG，命名 1.1.1-1 / -2 / -3\n',
+ tips:['先 print 结构再动手，题面字段名照抄（大小写也别改）','每个统计结果都配一张截图，命名 x.x.x-1、-2、-3','占比要带 % 与小数位，别只给一个裸数字','所有产物落在「准考证号+身份证后六位」文件夹']},
+
+ {code:'1.2',name:'业务模块效果优化',minutes:30,max:25,tpl:
+'# 效果优化类通用骨架（1.2.x）\n' +
+'import pandas as pd, matplotlib.pyplot as plt\n' +
+'plt.rcParams["font.sans-serif"] = ["SimHei"]\n' +
+'df = pd.read_csv("1.2.1.csv"); print(df.head())\n' +
+'\n' +
+'# 1) 现状指标：把题面给的 KPI 算出来\n' +
+'acc = (df["预测"] == df["真实"]).mean()\n' +
+'print("当前准确率", round(acc*100,2), "%")\n' +
+'\n' +
+'# 2) 找问题：按类别看错误分布，定位短板\n' +
+'bad = df[df["预测"] != df["真实"]]\n' +
+'print(bad.groupby("类别").size().sort_values(ascending=False))\n' +
+'\n' +
+'# 3) 给方案：数据/特征/阈值/后处理 四选一，写清预期收益\n' +
+'#    方案要能落地：改什么、怎么改、预计提升多少\n' +
+'plt.bar(bad["类别"].unique(), bad.groupby("类别").size())\n' +
+'plt.title("错误分布"); plt.savefig("1.2.1-1.jpg", dpi=150)\n',
+ tips:['效果优化题得分点在「诊断 + 方案」，不是把模型再训练一遍','先量化现状（准确率/召回/满意度），再指出短板，最后给可执行方案','方案必须写预期收益，例如「补齐长尾样本后准确率预计 +6pp」','图表题记得中文字体，否则方块乱码直接判错']},
+
+ {code:'2.1',name:'数据清洗和标注',minutes:20,max:15,tpl:
+'# 清洗与标注类通用骨架（2.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("2.1.1.csv")\n' +
+'print(df.head()); print(df.shape); print(df.isnull().sum())\n' +
+'\n' +
+'# 1) 缺失值：先统计再处理，别一上来就 dropna\n' +
+'print(df.isnull().mean().round(3))\n' +
+'df = df.dropna(subset=["关键列"])      # 关键列缺失才删行\n' +
+'df["数值列"] = df["数值列"].fillna(df["数值列"].median())\n' +
+'\n' +
+'# 2) 异常值：先看分布再定规则\n' +
+'q1, q3 = df["x"].quantile([.25,.75]); iqr = q3-q1\n' +
+'print("异常条数", ((df["x"] < q1-1.5*iqr) | (df["x"] > q3+1.5*iqr)).sum())\n' +
+'df = df[(df["x"] >= q1-1.5*iqr) & (df["x"] <= q3+1.5*iqr)]\n' +
+'\n' +
+'# 3) 类型转换与去重\n' +
+'df["日期"] = pd.to_datetime(df["日期"], errors="coerce")\n' +
+'df = df.drop_duplicates()\n' +
+'\n' +
+'# 4) 标注规则：写清标签定义 + 抽样校验\n' +
+'df["label"] = df["score"].apply(lambda v: 1 if v >= 4 else 0)\n' +
+'print(df["label"].value_counts())\n' +
+'\n' +
+'# 前后对比截图 + 清洗报告（条数、比例、规则）\n',
+ tips:['清洗题必答三件事：缺失多少、异常多少、清洗后剩多少','每条清洗规则都要能说出理由（为什么用中位数不用均值）','标注题要写标签定义与判定规则，最好抽样 10 条说明','前后对比截图是最容易被核对的，别省']},
+
+ {code:'2.2',name:'模型开发与测试',minutes:20,max:20,tpl:
+'# 模型开发与测试类通用骨架（2.2.x）\n' +
+'import pandas as pd, joblib\n' +
+'from sklearn.model_selection import train_test_split\n' +
+'from sklearn.linear_model import LogisticRegression\n' +
+'from sklearn.metrics import accuracy_score, confusion_matrix, classification_report\n' +
+'\n' +
+'df = pd.read_csv("2.2.1.csv")\n' +
+'print(df.head())                     # 细则：显示前五行\n' +
+'X = df.drop(columns=["target"]); y = df["target"]\n' +
+'Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)  # 细则：划分\n' +
+'\n' +
+'m = LogisticRegression(max_iter=1000).fit(Xtr, ytr)\n' +
+'pred = m.predict(Xte)\n' +
+'print("准确率", accuracy_score(yte, pred))\n' +
+'print(confusion_matrix(yte, pred))\n' +
+'print(classification_report(yte, pred))   # 错误分析素材\n' +
+'\n' +
+'joblib.dump(m, "2.2.1_model.pkl")         # 细则：模型文件命名与路径\n' +
+'open("2.2.1_results.txt","w").write("acc=" + str(accuracy_score(yte,pred)))\n' +
+'\n' +
+'# 错误分析 -> 纠正 -> 重新训练 -> 再存 X_results_rf / X_report\n' +
+'# 报告三块：性能评估 / 错误原因 / 改进建议\n',
+ tips:['模型题节奏：加载→划分→训练→评估→存模型→错误分析→纠正→再训→写报告','划分一定要写 random_state，否则结果不可复现，细则会扣','错误分析要具体到「哪一类样本被判错、为什么」，不能只贴混淆矩阵','pkl / txt / docx / html 四类交付物一个都不能缺']},
+
+ {code:'3.1',name:'数据分析与优化',minutes:20,max:15,tpl:
+'# 数据分析与优化类通用骨架（3.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("3.1.1.csv"); print(df.head())\n' +
+'\n' +
+'# 1) 描述统计：先回答「用户怎么用」\n' +
+'print(df.describe())\n' +
+'print(df["功能"].value_counts().head(3))       # 最常用前三\n' +
+'print(df["功能"].value_counts().tail(3))       # 较少使用\n' +
+'\n' +
+'# 2) 分组对比：找差异与异常\n' +
+'pivot = df.pivot_table(index="用户群", columns="功能", values="次数", aggfunc="mean")\n' +
+'print(pivot.round(2))\n' +
+'\n' +
+'# 3) 结论 + 优化建议（每条建议对应一个数据证据）\n' +
+'#    「X 功能使用率仅 4%，建议合并入口或做新手引导」\n' +
+'print(df.groupby("时段")["次数"].sum().sort_values(ascending=False))\n',
+ tips:['这类题是「从数据里读结论」，答案要能一句话说清','结论必须挂数据：说哪个功能最常用，就要给次数/占比','优化建议与数据一一对应，别写空话','别把「分析」写成「再训练一个模型」']},
+
+ {code:'3.2',name:'交互流程设计',minutes:20,max:20,tpl:
+'# 交互流程设计 + 代码验证（3.2.x）\n' +
+'# 交付通常是：流程图（或界面草图）+ 一段验证代码 + 说明文档\n' +
+'import numpy as np, joblib\n' +
+'from PIL import Image\n' +
+'\n' +
+'# 1) 模型加载（细则常见：模型加载代码正确 2 分）\n' +
+'model = joblib.load("model.pkl")\n' +
+'\n' +
+'# 2) 图片读取与预处理（细则：从指定路径加载图片、预处理 各 2 分）\n' +
+'img = Image.open("test.jpg").convert("RGB").resize((224,224))\n' +
+'arr = np.asarray(img, dtype=np.float32) / 255.0\n' +
+'arr = arr.reshape(1, 224, 224, 3)\n' +
+'\n' +
+'# 3) 推理与结果展示（含置信度、Top-K）\n' +
+'p = model.predict(arr)[0]\n' +
+'print("预测类别", p)\n' +
+'\n' +
+'# 4) 交互流程：输入 → 预处理 → 推理 → 结果页 → 反馈纠错\n' +
+'#    每步写清「谁在什么界面做什么动作」，并标异常分支\n',
+ tips:['交互设计题一半分在流程图：输入、处理、输出、异常、反馈五个节点齐全','验证代码要能跑出结果，光画流程不给分','结果展示要带置信度与兜底（低置信度给人工复核）','异常分支（图片格式不支持、模型加载失败）最常被漏']},
+
+ {code:'4.1',name:'培训大纲编写',minutes:10,max:5,tpl:
+'# 培训大纲（4.1.x）——纯笔答，10 分钟 5 分\n' +
+'# 五段结构，每段 1 句，凑满评分表的「内容点」：\n' +
+'# 1 培训目标：学完能独立完成 XX 操作\n' +
+'# 2 培训对象：新入职数据标注员 / 转岗人员，零基础\n' +
+'# 3 培训内容：按「环境 → 数据 → 操作 → 质检」四步列知识点\n' +
+'# 4 培训方法：讲授 + 演示 + 实操 + 复盘，课时分配写清\n' +
+'# 4 考核方式：实操任务 + 评分表，合格线 60 分\n' +
+'# 5 时间安排：2 课时理论 + 4 课时实操\n',
+ tips:['这题只有 1 条评分细则，但要求「每个内容点 1 分」，所以必须写得结构化','目标、对象、内容、方法、考核五块缺一块少一分','内容要贴合题目指定的工具（Label studio / Pandas / Matplotlib）','控制在 10 分钟内，别在 5 分题上耗 20 分钟']},
+
+ {code:'4.2',name:'业务指导',minutes:10,max:5,tpl:
+'# 业务指导（4.2.x）——纯笔答，10 分钟 5 分\n' +
+'# 按「场景 → 数据 → 流程 → 质量 → 风险」五段写：\n' +
+'# 1 场景理解：该业务的数据从哪来、要解决什么\n' +
+'# 2 采集要求：字段、频率、格式、来源系统\n' +
+'# 3 处理流程：清洗 → 标注 → 校验 → 入库，每步责任人\n' +
+'# 4 质量标准：准确率、完整率、一致性抽检比例\n' +
+'# 5 风险与合规：隐私脱敏、授权、留痕\n',
+ tips:['指导类要写「让对方能照做」的动作，不要写原理','必须提到隐私/合规，这是三级业务指导的固定得分点','采集要求写成清单（字段/频率/格式），最好像一份小规范','同样 10 分钟，写完检查有没有漏「风险」']}
+];
+
+/* ==================== 状态 ==================== */
+var LS = 'ai3ops_v1';
+var S = {
+  theme:'light', view:'bank',
+  filter:{ mod:'', st:'', q:'', sort:'seq' },
+  logs:{},            // code -> {best, count, at, last:{score,max,secs}, subs:{}, rub:{}, note}
+  mock:null,          // {startAt, left, done:{code:{score,rub}}, submitted}
+  cur:null            // 当前训练题 code
+};
+
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDate(ts){ var d=new Date(ts); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fmtSecs(s){ s=Math.max(0,Math.round(s)); return pad(Math.floor(s/60))+':'+pad(s%60); }
+function pct(a,b){ return b? Math.round(a/b*1000)/10 : 0; }
+
+function save(){
+  try{
+    localStorage.setItem(LS, JSON.stringify({ theme:S.theme, filter:S.filter, logs:S.logs, mock:S.mock }));
+  }catch(e){ toast('本机存储写入失败，这次进度没保存'); }
+}
+function load(){
+  try{
+    var o = JSON.parse(localStorage.getItem(LS) || 'null');
+    if(!o) return;
+    if(o.theme==='dark'||o.theme==='light') S.theme=o.theme;
+    if(o.filter && typeof o.filter==='object'){ ['mod','st','q','sort'].forEach(function(k){ if(typeof o.filter[k]==='string') S.filter[k]=o.filter[k]; }); }
+    if(o.logs && typeof o.logs==='object') S.logs=o.logs;
+    if(o.mock && typeof o.mock==='object') S.mock=o.mock;
+  }catch(e){}
+}
+function rec(code){ return S.logs[code] || null; }
+function bestPct(code){
+  var r = rec(code); if(!r || !r.last) return -1;
+  return pct(r.last.score, r.last.max);
+}
+
+/* ==================== 提示 / 弹层 ==================== */
+function toast(msg){
+  var w = $('#toastWrap'), el = document.createElement('div');
+  el.className='toast'; el.textContent=msg; w.appendChild(el);
+  setTimeout(function(){ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 320); }, 2100);
+}
+var modalCb = null;
+function confirmBox(title, body, okText, cb, danger){
+  $('#mTitle').textContent = title;
+  $('#mBody').innerHTML = body;
+  $('#mOk').textContent = okText || '确定';
+  $('#mOk').className = 'btn ' + (danger ? 'dgr' : 'pri');
+  $('#modalBg').classList.add('on');
+  modalCb = cb;
+}
+$('#mCancel').onclick = function(){ $('#modalBg').classList.remove('on'); modalCb=null; };
+$('#mOk').onclick = function(){ $('#modalBg').classList.remove('on'); var f=modalCb; modalCb=null; if(f) f(); };
+$('#modalBg').onclick = function(e){ if(e.target===this){ this.classList.remove('on'); modalCb=null; } };
+
+/* ==================== 导航 ==================== */
+function setView(v){
+  S.view = v;
+  $$('#nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  ['bank','train','mock','log','guide'].forEach(function(x){ var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v); });
+  if(v==='bank') renderBank();
+  if(v==='train') renderTrain();
+  if(v==='mock') renderMock();
+  if(v==='log') renderLog();
+  window.scrollTo(0,0);
+  if(v!=='train') S.cur = S.cur;
+  save();
+}
+$('#nav').onclick = function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.v==='train' && !S.cur){ toast('先从左边的题库里挑一道题'); setView('bank'); return; }
+  setView(b.dataset.v);
+};
+
+function applyTheme(){
+  document.body.classList.toggle('dark', S.theme==='dark');
+  $('#themeBtn').textContent = S.theme==='dark' ? '◑' : '◐';
+}
+$('#themeBtn').onclick = function(){ S.theme = S.theme==='dark'?'light':'dark'; applyTheme(); save(); };
+</script>

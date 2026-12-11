@@ -1,0 +1,381 @@
+
+/* ==================== 题库：筛选项 ==================== */
+function modInfo(code){
+  for(var i=0;i<MODS.length;i++) if(MODS[i].code===code) return MODS[i];
+  return {code:code, name:'其他', minutes:20, max:15, tpl:'', tips:[]};
+}
+function itemOf(code){
+  for(var i=0;i<BANK.length;i++) if(BANK[i].code===code) return BANK[i];
+  for(var j=0;j<MOCK.items.length;j++) if(MOCK.items[j].code===code) return MOCK.items[j];
+  return null;
+}
+function isPracticed(code){ var r=rec(code); return !!(r && r.last); }
+function isWeak(code){ var r=rec(code); if(!r||!r.last) return false; return pct(r.last.score, r.last.max) < 60; }
+function practicedN(modCode){
+  return BANK.filter(function(q){ return (!modCode || q.mod===modCode) && isPracticed(q.code); }).length;
+}
+function weakN(modCode){
+  return BANK.filter(function(q){ return (!modCode || q.mod===modCode) && isWeak(q.code); }).length;
+}
+
+function renderSide(){
+  var h = '';
+  var all = BANK.length, done = practicedN(''), weak = weakN('');
+  h += '<h4>练习状态</h4>';
+  var sts = [['','全部',all],['none','未练',all-done],['done','已练',done],['weak','薄弱',weak]];
+  sts.forEach(function(s){
+    h += '<div class="moditem '+(S.filter.st===s[0]?'on':'')+'" data-st="'+s[0]+'">'+s[1]+'<span class="n">'+s[2]+'</span></div>';
+  });
+  h += '<h4>模块（8 类 · 40 题 · 650 分）</h4>';
+  h += '<div class="moditem '+(S.filter.mod===''?'on':'')+'" data-mod="">全部模块<span class="n">'+all+'</span></div>';
+  MODS.forEach(function(m){
+    var n = BANK.filter(function(q){ return q.mod===m.code; }).length;
+    var d = practicedN(m.code);
+    var p = n? Math.round(d/n*100) : 0;
+    h += '<div class="moditem '+(S.filter.mod===m.code?'on':'')+'" data-mod="'+m.code+'">'+
+         '<span class="bar"><i style="width:'+p+'%"></i></span>'+
+         '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.name)+'</span>'+
+         '<span class="n">'+d+'/'+n+'</span></div>';
+  });
+  h += '<h4>快捷</h4>';
+  h += '<div class="moditem" data-act="random">随机抽一题练</div>';
+  h += '<div class="moditem" data-act="weakone">抽一道薄弱的</div>';
+  h += '<div class="moditem" data-act="reset">重置本题库进度</div>';
+  $('#side').innerHTML = h;
+}
+
+function renderBank(){
+  renderSide();
+  var list = BANK.slice();
+  var f = S.filter;
+  if(f.mod) list = list.filter(function(q){ return q.mod===f.mod; });
+  if(f.st==='none') list = list.filter(function(q){ return !isPracticed(q.code); });
+  if(f.st==='done') list = list.filter(function(q){ return isPracticed(q.code); });
+  if(f.st==='weak') list = list.filter(function(q){ return isWeak(q.code); });
+  var kw = (f.q||'').trim().toLowerCase();
+  if(kw){
+    list = list.filter(function(q){
+      var blob = (q.code+' '+q.name+' '+q.task+' '+q.rubric.map(function(r){return r.desc;}).join(' ')).toLowerCase();
+      return blob.indexOf(kw)>=0;
+    });
+  }
+  if(f.sort==='weak') list.sort(function(a,b){ return (bestPct(a.code)<0?101:bestPct(a.code)) - (bestPct(b.code)<0?101:bestPct(b.code)); });
+  else if(f.sort==='recent'){
+    list.sort(function(a,b){ var ra=rec(a.code), rb=rec(b.code); return (rb&&rb.at?rb.at:0)-(ra&&ra.at?ra.at:0); });
+  } else if(f.sort==='unpracticed'){
+    list.sort(function(a,b){ return (isPracticed(a.code)?1:0)-(isPracticed(b.code)?1:0) || a.seq-b.seq; });
+  } else list.sort(function(a,b){ return a.seq-b.seq; });
+
+  var doneAll = practicedN(''), tot = BANK.length;
+  var avg = 0, cnt = 0;
+  BANK.forEach(function(q){ var r=rec(q.code); if(r&&r.last){ avg += pct(r.last.score,r.last.max); cnt++; } });
+  $('#bankHead').innerHTML = '共 <b>'+list.length+'</b> 题（全库 '+tot+' 题） · 已练 '+doneAll+' · 平均得分率 '+
+    (cnt? (Math.round(avg/cnt*10)/10)+'%' : '—') + ' · 薄弱 '+weakN('');
+
+  if(!list.length){ $('#bankGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>没有符合条件的题</b>换个筛选或清空搜索</div>'; return; }
+
+  var h = '';
+  list.forEach(function(q){
+    var r = rec(q.code), bp = bestPct(q.code);
+    var tone = bp<0 ? '' : (bp>=80?'ok':bp>=60?'':'warn');
+    var toneCls = bp<0 ? '' : (bp>=80?'ok':bp>=60?'':'bad');
+    h += '<div class="qcard" data-code="'+q.code+'">'+
+      '<div class="top"><span class="qcode">'+esc(q.code)+'</span>'+
+      '<span class="badge">'+q.minutes+' min</span>'+
+      '<span class="badge pri">'+q.max+' 分</span>'+
+      (isWeak(q.code)?'<span class="badge bad">薄弱</span>':'')+
+      (isPracticed(q.code)&&!isWeak(q.code)?'<span class="badge ok">已练</span>':'')+
+      '<span class="sp" style="flex:1"></span>'+
+      '<span class="meta">'+(r&&r.count?r.count+' 次':'')+'</span></div>'+
+      '<div class="nm">'+esc(q.name)+'</div>'+
+      '<div class="ft"><span>'+esc(q.modName)+'</span><span>·</span><span>评分项 '+q.rubric.length+'</span>'+
+      '<span class="sp"></span><span>'+(bp<0?'未练':'最佳 '+r.last.score+'/'+r.last.max+' · '+bp+'%')+'</span></div>'+
+      '<div class="sbar"><i class="'+toneCls+'" style="width:'+(bp<0?0:bp)+'%"></i></div>'+
+    '</div>';
+  });
+  $('#bankGrid').innerHTML = h;
+}
+
+$('#side').addEventListener('click', function(e){
+  var it = e.target.closest('.moditem'); if(!it) return;
+  if(it.dataset.mod!==undefined && !it.dataset.act){
+    S.filter.mod = it.dataset.mod===''?'':it.dataset.mod;
+    renderBank(); save(); return;
+  }
+  if(it.dataset.st!==undefined && !it.dataset.act){
+    S.filter.st = it.dataset.st; renderBank(); save(); return;
+  }
+  var act = it.dataset.act;
+  if(act==='random'){ openTrain(BANK[Math.floor(Math.random()*BANK.length)].code); }
+  if(act==='weakone'){
+    var w = BANK.filter(function(q){ return isWeak(q.code); });
+    if(!w.length){ toast('还没有薄弱题，先练几道'); return; }
+    openTrain(w[Math.floor(Math.random()*w.length)].code);
+  }
+  if(act==='reset'){
+    confirmBox('重置本题库进度', '会清空 40 道题的得分、笔记、勾选与计时记录，<b>不可恢复</b>。', '确认重置', function(){
+      S.logs = {}; S.mock = null; save(); renderBank(); toast('已重置');
+    }, true);
+  }
+});
+
+$('#bankGrid').addEventListener('click', function(e){
+  var c = e.target.closest('.qcard'); if(!c) return;
+  openTrain(c.dataset.code);
+});
+$('#qSearch').addEventListener('input', function(){
+  S.filter.q = this.value; renderBank(); save();
+});
+$('#qSort').addEventListener('change', function(){ S.filter.sort = this.value; renderBank(); save(); });
+
+/* ==================== 训练页 ==================== */
+var TR = { code:null, left:0, timer:null, running:false, started:false };
+
+function hlTask(txt){
+  var t = esc(txt);
+  t = t.replace(/（(\d+)）/g, '\n（$1）');
+  t = t.replace(/([0-9]+\.[0-9]+\.[0-9]+\.(?:ipynb|pkl|txt|docx|html|jpg|JPG|csv))/g, '<span class="qcode">$1</span>');
+  t = t.replace(/“([\d.]{3,6}-[0-9]+)”/g, '“<span class="qcode">$1</span>”');
+  return t.replace(/\n{2,}/g,'\n');
+}
+
+function extractDeliv(q){
+  var out = [], seen = {};
+  var src = q.task + ' ' + q.skills + ' ' + q.quality;
+  var re = /([0-9]+\.[0-9]+\.[0-9]+\.(?:ipynb|pkl|txt|docx|html|JPG|jpg|csv))/g, m;
+  while((m = re.exec(src))){ if(!seen[m[1]]){ seen[m[1]]=1; out.push(m[1]); } }
+  var shots = [];
+  var re2 = /“([\d.]{3,6}-[0-9]+)”/g;
+  while((m = re2.exec(src))){ if(shots.indexOf(m[1])<0) shots.push(m[1]); }
+  return {files:out, shots:shots};
+}
+
+function rubOf(code, q){
+  var r = rec(code);
+  var base = {};
+  if(r && r.rub) base = r.rub;
+  return base;
+}
+
+function renderTrain(){
+  if(!S.cur){ $('#trainHost').innerHTML = '<div class="empty"><b>还没选题</b>回题库挑一道，或者点「随机抽一题练」</div>'; return; }
+  var q = itemOf(S.cur);
+  if(!q){ $('#trainHost').innerHTML = '<div class="empty"><b>题目不存在</b></div>'; return; }
+  var r = rec(q.code) || {};
+  var subs = r.subs || {}, rub = r.rub || {}, note = r.note || '';
+  var deliv = extractDeliv(q);
+  var mod = modInfo(q.mod);
+
+  var h = '';
+  h += '<div class="tr-top">'+
+    '<button class="btn sm" data-back>← 题库</button>'+
+    '<span class="qcode">'+esc(q.code)+'</span>'+
+    '<h2>'+esc(q.name)+'</h2>'+
+    '<span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+' 分</span>'+
+    '<span class="sp" style="flex:1"></span>'+
+    '<div class="timer" id="trTimer">'+fmtSecs(q.minutes*60)+'</div>'+
+    '<button class="btn" id="trStart">开始计时</button>'+
+    '<button class="btn sm" id="trReset">清零</button>'+
+  '</div>';
+
+  h += '<div class="tr-layout"><div>';
+
+  // 试题单
+  h += '<div class="card"><div class="card-h">试题单（原文）<span class="sp"></span><span class="badge">'+esc(q.modName)+'</span></div><div class="card-b">';
+  h += '<details class="fold"><summary>1. 场地设备要求</summary><div class="fb">'+esc(q.site)+'</div></details>';
+  h += '<details class="fold" open><summary>2. 工作任务（含子任务）</summary><div class="fb">'+hlTask(q.task)+'</div></details>';
+  if(q.skills) h += '<details class="fold" open><summary>3. 技能要求</summary><div class="fb">'+esc(q.skills)+'</div></details>';
+  if(q.quality) h += '<details class="fold"><summary>4. 质量指标</summary><div class="fb">'+esc(q.quality)+'</div></details>';
+  h += '</div></div>';
+
+  // 评分表
+  h += '<div class="card"><div class="card-h">评分表（考评员原表 · 逐项自评）<span class="sp"></span><span class="meta">合计 '+q.max+' 分 / '+q.rubric.length+' 项</span></div><div class="card-b">';
+  h += '<div id="rbList">';
+  q.rubric.forEach(function(row){
+    var v = rub[row.no] || 0;
+    h += '<div class="rbrow" data-no="'+row.no+'"><div class="rbno">M'+row.no+'</div>'+
+      '<div class="d">'+esc(row.desc)+'</div>'+
+      '<input type="number" class="rbscore" data-no="'+row.no+'" min="0" max="'+row.score+'" value="'+v+'">'+
+      '</div>';
+  });
+  h += '</div>';
+  h += '<div class="scorebar"><span class="meta">自评合计</span><span class="big" id="rbSum">0</span><span class="of">/ '+q.max+' 分</span><span class="sp"></span><span class="badge" id="rbPct">0%</span><button class="btn ok sm" id="rbFill">全部打满</button><button class="btn sm" id="rbClear">全部清 0</button></div>';
+  h += '</div></div>';
+  h += '</div>';
+
+  // 右侧
+  h += '<div class="tr-right">';
+
+  // 交付物
+  h += '<div class="card"><div class="card-h">这道题要交什么（自动从题面提取）</div><div class="card-b">';
+  if(deliv.files.length || deliv.shots.length){
+    h += '<div class="row wrap" style="gap:6px;margin-bottom:8px">';
+    deliv.files.forEach(function(f){ h += '<span class="badge pri">'+esc(f)+'</span>'; });
+    deliv.shots.forEach(function(f){ h += '<span class="badge warn">截图 '+esc(f)+'</span>'; });
+    h += '</div>';
+  }
+  h += '<div class="hint">'+'<span>①</span><div>全部产物存进桌面新建的文件夹，命名 <b>准考证号 + 身份证号后六位</b>；截图用 <b>JPG</b>，命名<b>严格按题号</b>。</div></div>';
+  h += '</div></div>';
+
+  // 子任务
+  if(q.subs && q.subs.length){
+    h += '<div class="card"><div class="card-h">子任务清单（勾选完成）<span class="sp"></span><span class="meta" id="subN">0 / '+q.subs.length+'</span></div><div class="card-b" id="subList">';
+    q.subs.forEach(function(s){
+      h += '<div class="subrow '+(subs[s.no]?'done':'')+'" data-sub="'+s.no+'"><div class="bx">'+(subs[s.no]?'✓':'')+'</div><div>('+s.no+') '+esc(s.text)+'</div></div>';
+    });
+    h += '</div></div>';
+  }
+
+  // 拿分要点
+  h += '<div class="card"><div class="card-h">拿分要点（'+esc(mod.name)+' 类通用）</div><div class="card-b"><ul style="margin:0;padding-left:18px;font-size:12.6px;line-height:1.8;color:var(--tx2)">';
+  mod.tips.forEach(function(t){ h += '<li>'+esc(t)+'</li>'; });
+  h += '</ul></div></div>';
+
+  // 模板
+  h += '<div class="card"><div class="card-h">参考代码模板</div><div class="card-b"><pre class="tmpl" id="tplBox">'+esc(mod.tpl)+'</pre>'+
+    '<div class="row" style="margin-top:8px"><button class="btn sm" id="tplCopy">复制模板</button><span class="meta">按题面字段名替换即可</span></div></div></div>';
+
+  // 笔记
+  h += '<div class="card"><div class="card-h">我的笔记 / 踩坑<span class="sp"></span><span class="meta" id="noteState"></span></div><div class="card-b">'+
+    '<textarea class="note" id="trNote" placeholder="记下这道题的关键函数、报错、自己踩的坑…（自动保存）">'+esc(note)+'</textarea></div></div>';
+
+  // 提交
+  h += '<div class="card"><div class="card-b"><div class="row"><button class="btn pri" id="trSubmit" style="flex:1">提交本次训练</button><button class="btn" id="trBackBank">回题库</button></div>'+
+    '<div class="meta" style="margin-top:8px">提交会记录得分、用时与勾选进度，历史最佳会保留。</div></div></div>';
+
+  h += '</div></div>';
+  $('#trainHost').innerHTML = h;
+
+  // 计时恢复
+  if(r.last && r.last.secs){ TR.left = q.minutes*60 - r.last.secs; if(TR.left<0) TR.left=0; }
+  else TR.left = q.minutes*60;
+  TR.code = q.code; TR.running = false; TR.started = false;
+  updTimer();
+  bindTrain();
+  updSum();
+  var sn0 = $('#subN'); if(sn0) sn0.textContent = document.querySelectorAll('#subList .subrow.done').length + ' / ' + q.subs.length;
+}
+
+function updTimer(){
+  var el = $('#trTimer'); if(!el) return;
+  var q = itemOf(TR.code);
+  el.textContent = fmtSecs(TR.left);
+  var total = q.minutes*60;
+  el.className = 'timer' + (TR.left<=0 ? ' bad' : (TR.left < total*0.25 ? ' warn' : ''));
+}
+
+function startTimer(){
+  var q = itemOf(TR.code);
+  if(TR.timer) return;
+  TR.running = true; TR.started = true;
+  $('#trStart').textContent = '暂停';
+  TR.timer = setInterval(function(){
+    TR.left -= 1; updTimer();
+    if(TR.left<=0){ clearInterval(TR.timer); TR.timer=null; TR.running=false; $('#trStart').textContent='已超时'; toast('时间到 —— 考场里这时候就该收尾了'); }
+  }, 1000);
+}
+function stopTimer(){
+  if(TR.timer){ clearInterval(TR.timer); TR.timer=null; }
+  TR.running = false;
+  var b = $('#trStart'); if(b) b.textContent = TR.started ? '继续计时' : '开始计时';
+}
+
+function readRub(){
+  var o = {};
+  $$('#rbList .rbscore').forEach(function(inp){
+    var v = Math.max(0, Math.min(parseInt(inp.max,10)||0, parseInt(inp.value,10)||0));
+    o[inp.dataset.no] = v;
+  });
+  return o;
+}
+function updSum(){
+  var q = itemOf(TR.code), o = readRub(), s = 0;
+  for(var k in o) s += o[k];
+  var el = $('#rbSum'); if(!el) return;
+  el.textContent = s;
+  var p = pct(s, q.max);
+  $('#rbPct').textContent = p + '%';
+  $('#rbPct').className = 'badge ' + (p>=80?'ok':p>=60?'':'bad');
+  $$('#rbList .rbrow').forEach(function(row){
+    var inp = $('.rbscore', row);
+    row.classList.toggle('full', parseInt(inp.value,10) === parseInt(inp.max,10));
+  });
+}
+
+function bindTrain(){
+  var q = itemOf(TR.code);
+  var back = function(){ stopTimer(); setView('bank'); };
+  var bb = $('[data-back]'); if(bb) bb.onclick = back;
+  var b2 = $('#trBackBank'); if(b2) b2.onclick = back;
+
+  $('#trStart').onclick = function(){
+    if(TR.running){ stopTimer(); }
+    else { startTimer(); }
+  };
+  $('#trReset').onclick = function(){
+    stopTimer(); TR.left = q.minutes*60; TR.started=false; updTimer();
+    var b=$('#trStart'); if(b) b.textContent='开始计时';
+  };
+
+  $$('#rbList .rbscore').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var mx = parseInt(inp.max,10)||0;
+      var v = parseInt(inp.value,10)||0;
+      if(v>mx){ inp.value = mx; }
+      if(v<0){ inp.value = 0; }
+      updSum();
+    });
+  });
+  $('#rbFill').onclick = function(){ $$('#rbList .rbscore').forEach(function(i){ i.value = i.max; }); updSum(); };
+  $('#rbClear').onclick = function(){ $$('#rbList .rbscore').forEach(function(i){ i.value = 0; }); updSum(); };
+
+  var sl = $('#subList');
+  if(sl) sl.addEventListener('click', function(e){
+    var row = e.target.closest('.subrow'); if(!row) return;
+    row.classList.toggle('done');
+    var bx = $('.bx', row); bx.textContent = row.classList.contains('done') ? '✓' : '';
+    var n = $$('#subList .subrow.done').length;
+    var sn = $('#subN'); if(sn) sn.textContent = n + ' / ' + q.subs.length;
+  });
+
+  var cp = $('#tplCopy');
+  if(cp) cp.onclick = function(){
+    var t = $('#tplBox').textContent;
+    if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('模板已复制'); }, function(){ toast('复制失败，手动选中'); });
+    else toast('当前环境不支持自动复制');
+  };
+
+  var nt = $('#trNote'), ns = $('#noteState');
+  var t0 = 0;
+  if(nt) nt.addEventListener('input', function(){
+    ns.textContent = '输入中…';
+    clearTimeout(t0);
+    t0 = setTimeout(function(){
+      var r = rec(q.code) || {count:0};
+      r.note = nt.value; r.at = Date.now();
+      S.logs[q.code] = r; save(); ns.textContent = '已保存 '+fmtDate(Date.now()).slice(11);
+    }, 500);
+  });
+
+  $('#trSubmit').onclick = function(){
+    var rub = readRub(), sum = 0;
+    for(var k in rub) sum += rub[k];
+    var subs = {};
+    $$('#subList .subrow').forEach(function(row){ if(row.classList.contains('done')) subs[row.dataset.sub]=1; });
+    var secs = q.minutes*60 - TR.left;
+    var old = rec(q.code) || {count:0, best:0};
+    var p = pct(sum, q.max);
+    var nr = {
+      count: (old.count||0)+1,
+      best: Math.max(old.best||0, sum),
+      at: Date.now(),
+      last: {score:sum, max:q.max, secs:Math.max(0,secs), pct:p},
+      subs: subs, rub: rub,
+      note: (rec(q.code)&&rec(q.code).note) || ''
+    };
+    S.logs[q.code] = nr; save(); stopTimer();
+    toast('已记录：'+sum+'/'+q.max+' 分（'+p+'%）');
+    if(p>=80) setTimeout(function(){ toast('这一题可以过了，换一道同类题巩固'); }, 1200);
+  };
+}
+</script>

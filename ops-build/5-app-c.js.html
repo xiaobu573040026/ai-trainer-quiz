@@ -1,0 +1,272 @@
+
+/* ==================== 模考 ==================== */
+var MK = { timer:null, left:0 };
+
+function mockTotalMax(){ return MOCK.items.reduce(function(a,b){ return a+b.max; },0); }
+function mockMinutes(){ return MOCK.items.reduce(function(a,b){ return a+b.minutes; },0); }
+
+function renderMock(){
+  var m = S.mock;
+  var h = '';
+  var running = !!(m && m.startedAt && !m.submitted);
+  var totalMin = mockMinutes(), totalMax = mockTotalMax();
+
+  h += '<div class="card"><div class="card-h">官方模拟试卷（第 6 部分）+ 实战计时<span class="sp"></span>'+
+    (running ? '<span class="badge warn">进行中</span>' : (m&&m.submitted?'<span class="badge ok">已交卷</span>':''))+'</div><div class="card-b">';
+  h += '<div class="row wrap" style="gap:10px;margin-bottom:10px">'+
+    '<span class="badge">'+MOCK.items.length+' 题</span><span class="badge">'+totalMax+' 分</span>'+
+    '<span class="badge">官方标注合计 '+totalMin+' min</span>'+
+    (m&&m.submitted?'<span class="badge ok">上次得分 '+m.score+' / '+totalMax+'</span>':'')+
+    '<span class="sp" style="flex:1"></span>';
+  if(!running) h += '<button class="btn pri" id="mkStart">'+(m&&m.submitted?'重新开考':'开始模拟考（120 分钟）')+'</button>';
+  else h += '<div class="timer" id="mkTimer">--:--</div><button class="btn dgr" id="mkSubmit">交卷</button>';
+  h += '</div>';
+  h += '<div class="hint"><span>!</span><div>模拟考只是把你的<b>自评</b>累加成整卷分，不判题。真实考场 120 分钟 6 题，顺序通常按题号；建议按 <b>25 分 → 20 分 → 15 分 → 5 分</b> 的性价比排。</div></div>';
+  h += '</div></div>';
+
+  h += '<div class="card"><div class="card-h">试卷题单</div><div class="card-b"><div class="mock-grid">';
+  MOCK.items.forEach(function(q, i){
+    var done = m && m.done && m.done[q.code];
+    h += '<div class="mock-item">'+
+      '<div class="t"><span class="qcode">'+esc(q.code)+'</span><span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+'</span>'+
+      (done?'<span class="badge ok">已评 '+done.score+'</span>':'')+'</div>'+
+      '<div class="nm">'+esc(q.name)+'</div>'+
+      '<div class="ft"><span>'+esc(q.modName||'')+'</span><span class="sp" style="flex:1"></span><button class="btn sm" data-mkopen="'+q.code+'">自评</button></div>'+
+      '<details class="fold" style="margin:8px 0 0"><summary>评分表（'+q.rubric.length+' 项）</summary><div class="fb" id="mkrb-'+q.code+'"></div></details>'+
+    '</div>';
+  });
+  h += '</div></div></div>';
+
+  if(m && m.submitted){
+    h += '<div class="card"><div class="card-h">上次成绩</div><div class="card-b">';
+    h += '<div class="stat-grid" style="margin:0 0 10px">'+
+      '<div class="stat"><div class="l">整卷得分</div><div class="v">'+m.score+'<span class="u">/ '+totalMax+'</span></div></div>'+
+      '<div class="stat"><div class="l">得分率</div><div class="v">'+pct(m.score,totalMax)+'<span class="u">%</span></div></div>'+
+      '<div class="stat"><div class="l">用时</div><div class="v">'+fmtSecs(m.usedSec||0)+'</div></div>'+
+      '<div class="stat"><div class="l">交卷时间</div><div class="v" style="font-size:14px">'+fmtDate(m.at)+'</div></div>'+
+    '</div>';
+    h += '<div class="meta">分项：'+MOCK.items.map(function(q){ var d=m.done&&m.done[q.code]; return esc(q.code)+' '+(d?d.score:0)+'/'+q.max; }).join('　')+'</div>';
+    h += '</div></div>';
+  }
+  $('#mockHost').innerHTML = h;
+
+  if(running){
+    var left = m.left || 0;
+    MK.left = left;
+    var tick = function(){
+      MK.left -= 1;
+      if(MK.left < 0) MK.left = 0;
+      S.mock.left = MK.left;
+      var el = $('#mkTimer');
+      if(el){ el.textContent = fmtSecs(MK.left); el.className = 'timer' + (MK.left<=0?' bad':(MK.left<600?' warn':'')); }
+      if(MK.left<=0){ clearInterval(MK.timer); MK.timer=null; toast('时间到，请交卷'); }
+    };
+    var el0 = $('#mkTimer'); if(el0) el0.textContent = fmtSecs(MK.left);
+    if(MK.timer) clearInterval(MK.timer);
+    MK.timer = setInterval(tick, 1000);
+  } else if(MK.timer){ clearInterval(MK.timer); MK.timer=null; }
+
+  var bs = $('#mkStart');
+  if(bs) bs.onclick = function(){
+    S.mock = { startedAt: Date.now(), left: 120*60, done:{}, submitted:false };
+    save(); renderMock(); toast('开考：120 分钟，6 题 100 分');
+  };
+  var bsub = $('#mkSubmit');
+  if(bsub) bsub.onclick = function(){
+    var m2 = S.mock; if(!m2) return;
+    var score = 0;
+    MOCK.items.forEach(function(q){ var d=m2.done&&m2.done[q.code]; score += d? d.score : 0; });
+    confirmBox('确认交卷', '当前自评合计 <b>'+score+' / '+totalMaxMax()+'</b> 分。交卷后本次成绩会写进记录。', '交卷', function(){
+      var used = Math.max(0, 120*60 - (m2.left||0));
+      m2.submitted = true; m2.score = score; m2.at = Date.now(); m2.usedSec = used;
+      S.mock = m2; save(); if(MK.timer){ clearInterval(MK.timer); MK.timer=null; }
+      renderMock(); toast('交卷完成：'+score+' 分');
+    }, false);
+  };
+  function totalMaxMax(){ return mockTotalMax(); }
+
+  $$('[data-mkopen]').forEach(function(b){
+    b.onclick = function(){
+      var code = b.dataset.mkopen, q = itemOf(code);
+      var box = document.getElementById('mkrb-'+code);
+      if(!box) return;
+      if(box.dataset.built) return;
+      var hh = '';
+      q.rubric.forEach(function(row){
+        var cur = (S.mock && S.mock.done && S.mock.done[code] && S.mock.done[code].rub && S.mock.done[code].rub[row.no]) || 0;
+        hh += '<div class="rbrow"><div class="rbno">M'+row.no+'</div><div class="d">'+esc(row.desc)+'</div>'+
+          '<input type="number" class="rbscore mkin" data-code="'+code+'" data-no="'+row.no+'" max="'+row.score+'" min="0" value="'+cur+'" style="width:58px"></div>';
+      });
+      hh += '<div class="scorebar" style="margin-top:6px"><span class="meta">本题自评</span><span class="big" id="mksum-'+code+'">0</span><span class="of">/ '+q.max+'</span><span class="sp"></span><button class="btn sm" data-mksave="'+code+'">保存本题</button></div>';
+      box.innerHTML = hh;
+      box.dataset.built = '1';
+      var upd = function(){
+        var s=0; $$('.mkin[data-code="'+code+'"]', box).forEach(function(i){ s += parseInt(i.value,10)||0; });
+        var el = document.getElementById('mksum-'+code); if(el) el.textContent = s;
+      };
+      $$('.mkin', box).forEach(function(i){ i.oninput = function(){ if(parseInt(i.value,10)>parseInt(i.max,10)) i.value=i.max; if(i.value<0) i.value=0; upd(); }; });
+      upd();
+      $('[data-mksave="'+code+'"]', box).onclick = function(){
+        if(!S.mock || S.mock.submitted){ toast('没在考试中，或已交卷'); return; }
+        var rub = {}; s = 0;
+        $$('.mkin[data-code="'+code+'"]', box).forEach(function(i){ var v=parseInt(i.value,10)||0; rub[i.dataset.no]=v; s+=v; });
+        S.mock.done[code] = { score:s, rub:rub };
+        save(); toast(code+' 已记 '+s+'/'+q.max);
+        renderMock();
+      };
+    };
+  });
+}
+
+/* ==================== 记录 ==================== */
+function renderLog(){
+  var n = 0, sumP = 0, secs = 0, weak = 0;
+  BANK.forEach(function(q){
+    var r = rec(q.code); if(r && r.last){ n++; sumP += pct(r.last.score, r.last.max); secs += r.last.secs||0; }
+    if(isWeak(q.code)) weak++;
+  });
+  var avg = n ? Math.round(sumP/n*10)/10 : 0;
+
+  var h = '';
+  h += '<div class="stat-grid">'+
+    '<div class="stat"><div class="l">已练题数</div><div class="v">'+n+'<span class="u">/ '+BANK.length+'</span></div></div>'+
+    '<div class="stat"><div class="l">平均得分率</div><div class="v">'+(n?avg:'—')+'<span class="u">%</span></div></div>'+
+    '<div class="stat"><div class="l">累计训练时长</div><div class="v">'+Math.round(secs/60)+'<span class="u">分钟</span></div></div>'+
+    '<div class="stat"><div class="l">薄弱题</div><div class="v">'+weak+'<span class="u">道</span></div></div>'+
+  '</div>';
+
+  // 模块掌握度
+  h += '<div class="card"><div class="card-h">模块掌握度<span class="sp"></span><span class="meta">按最近一次自评得分率</span></div><div class="card-b" style="padding:0">';
+  h += '<table class="tb"><thead><tr><th>模块</th><th>题数</th><th>已练</th><th>平均</th><th style="width:34%">掌握度</th><th>薄弱</th></tr></thead><tbody>';
+  MODS.forEach(function(m){
+    var items = BANK.filter(function(q){ return q.mod===m.code; });
+    var dn = 0, sp = 0, wk = 0;
+    items.forEach(function(q){ var r=rec(q.code); if(r&&r.last){ dn++; sp+=pct(r.last.score,r.last.max); } if(isWeak(q.code)) wk++; });
+    var a = dn? Math.round(sp/dn*10)/10 : 0;
+    var cls = !dn ? 'dim' : (a>=80?'ok':a>=60?'warn':'bad');
+    h += '<tr><td><b>'+esc(m.name)+'</b> <span class="meta">'+m.code+'</span></td><td>'+items.length+'</td><td>'+dn+'</td>'+
+      '<td><span class="pill '+cls+'">'+(dn? a+'%':'—')+'</span></td>'+
+      '<td><div class="sbar" style="margin:0"><i class="'+(cls==='dim'?'':cls)+'" style="width:'+a+'%"></i></div></td>'+
+      '<td>'+(wk? '<span class="pill bad">'+wk+'</span>' : '<span class="meta">0</span>')+'</td></tr>';
+  });
+  h += '</tbody></table></div></div>';
+
+  // 明细
+  var rows = BANK.map(function(q){ return {q:q, r:rec(q.code)}; }).filter(function(x){ return x.r && x.r.last; });
+  rows.sort(function(a,b){ return (b.r.at||0)-(a.r.at||0); });
+  h += '<div class="card"><div class="card-h">训练明细<span class="sp"></span>'+
+    '<button class="btn sm" id="logExport">导出</button><button class="btn sm" id="logImport">导入</button><button class="btn sm dgr" id="logClear">清空</button>'+
+    '<input type="file" id="logFile" accept=".json" style="display:none"></div><div class="card-b" style="padding:0">';
+  if(!rows.length){
+    h += '<div class="empty"><b>还没有训练记录</b>去题库挑一道题，做完自评提交就会出现在这里</div>';
+  } else {
+    h += '<table class="tb"><thead><tr><th>题号</th><th>名称</th><th>次数</th><th>最佳</th><th>最近</th><th>用时</th><th>时间</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      var q = x.q, r = x.r, p = pct(r.last.score, r.last.max);
+      var cls = p>=80?'ok':p>=60?'warn':'bad';
+      h += '<tr><td><span class="qcode">'+esc(q.code)+'</span></td><td>'+esc(q.name.slice(0,26))+'</td>'+
+        '<td>'+r.count+'</td><td>'+r.best+'/'+q.max+'</td>'+
+        '<td><span class="pill '+cls+'">'+r.last.score+' · '+p+'%</span></td>'+
+        '<td>'+fmtSecs(r.last.secs||0)+'</td><td class="meta">'+fmtDate(r.at)+'</td>'+
+        '<td><button class="btn sm" data-go="'+q.code+'">再练</button></td></tr>';
+    });
+    h += '</tbody></table>';
+  }
+  h += '</div></div>';
+
+  // 模考历史
+  if(S.mock && S.mock.submitted){
+    h += '<div class="card"><div class="card-h">模拟考记录</div><div class="card-b"><div class="kv">'+
+      '<div class="k">得分</div><div>'+S.mock.score+' / '+mockTotalMax()+'（'+pct(S.mock.score,mockTotalMax())+'%）</div>'+
+      '<div class="k">用时</div><div>'+fmtSecs(S.mock.usedSec||0)+'</div>'+
+      '<div class="k">时间</div><div>'+fmtDate(S.mock.at)+'</div></div></div></div>';
+  }
+  $('#logHost').innerHTML = h;
+
+  $$('#logHost [data-go]').forEach(function(b){ b.onclick = function(){ openTrain(b.dataset.go); }; });
+  var ex = $('#logExport'); if(ex) ex.onclick = exportAll;
+  var im = $('#logImport'); if(im) im.onclick = function(){ $('#logFile').click(); };
+  var fl = $('#logFile'); if(fl) fl.onchange = function(){ importAll(this.files[0]); };
+  var cl = $('#logClear'); if(cl) cl.onclick = function(){
+    confirmBox('清空训练记录','将删除全部 40 题的得分、勾选、笔记与计时，以及模考记录，<b>不可恢复</b>。','确认清空',function(){
+      S.logs = {}; S.mock = null; save(); renderLog(); toast('已清空');
+    }, true);
+  };
+}
+
+function exportAll(){
+  var data = { app:'ai3ops', v:1, at:Date.now(), logs:S.logs, mock:S.mock };
+  var blob = new Blob(['\ufeff'+JSON.stringify(data,null,1)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '实操训练记录-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast('已导出');
+}
+function importAll(file){
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try{
+      var o = JSON.parse(String(fr.result).replace(/^\ufeff/,''));
+      if(!o || o.app!=='ai3ops'){ toast('不是本系统的记录文件'); return; }
+      var n = 0;
+      if(o.logs && typeof o.logs==='object'){
+        for(var k in o.logs){ var src=o.logs[k], dst=S.logs[k]||{count:0,best:0};
+          dst.count = Math.max(dst.count||0, src.count||0);
+          dst.best = Math.max(dst.best||0, src.best||0);
+          if(!dst.at || (src.at||0) > (dst.at||0)){ dst.at=src.at; dst.last=src.last; dst.subs=src.subs; dst.rub=src.rub; }
+          if(src.note && !dst.note) dst.note = src.note;
+          S.logs[k]=dst; n++;
+        }
+      }
+      if(o.mock && (!S.mock || (o.mock.submitted && !S.mock.submitted))) S.mock = o.mock;
+      save(); renderLog(); renderBank(); toast('已合并 '+n+' 条记录');
+    }catch(e){ toast('文件解析失败'); }
+  };
+  fr.readAsText(file);
+}
+
+function openTrain(code){
+  stopTimer();
+  S.cur = code; save();
+  setView('train'); renderTrain();
+}
+
+/* ==================== 键盘 ==================== */
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){
+    if($('#modalBg').classList.contains('on')){ $('#modalBg').classList.remove('on'); modalCb=null; return; }
+    if(S.view==='train' && !$('#trNote') || (S.view==='train' && document.activeElement!==$('#trNote'))){
+      if(S.view==='train'){ stopTimer(); setView('bank'); }
+    }
+  }
+});
+
+/* ==================== 启动 ==================== */
+load();
+applyTheme();
+renderBank();
+renderMock();
+renderLog();
+setView('bank');
+save();
+
+window.__opsApi = {
+  state:function(){ return S; },
+  bank:function(){ return BANK; },
+  mods:function(){ return MODS; },
+  rec:rec, open:openTrain, view:setView, render:function(){ renderBank(); renderMock(); renderLog(); },
+  submit:function(code, rub){
+    stopTimer();
+    var q = itemOf(code); S.cur = code; renderTrain();
+    if(rub){ $$('#rbList .rbscore').forEach(function(i){ if(rub[i.dataset.no]!==undefined) i.value=rub[i.dataset.no]; }); updSum(); }
+    $('#trSubmit').click();
+    return rec(code);
+  },
+  reset:function(){ S.logs={}; S.mock=null; save(); renderBank(); renderLog(); },
+  deliv:extractDeliv, item:itemOf
+};
+})();
+</script>
