@@ -375,5 +375,47 @@ details.ans>summary b{color:var(--tx)}
   .tb.ansrb td:nth-child(2)::before{content:"第 ";font-size:11px}
   .tb.ansrb td:nth-child(3){font-size:12.5px;line-height:1.7}
 }
+/* ==================== 手机：左右侧抽屉（2026-12-12） ==================== */
+.mdraw-mask{position:fixed;inset:0;background:rgba(6,13,25,.5);z-index:64;opacity:0;pointer-events:none;transition:opacity .2s}
+body[data-mdr] .mdraw-mask{opacity:1;pointer-events:auto}
+.drawer-x{display:none!important}
+.mdr-head{display:none}
+@media (max-width:760px){
+  html{overflow-x:hidden}
+  body{overflow-x:hidden;max-width:100%}
+  .op-shell{padding:10px 10px 76px}
+  .card{border-radius:11px}
+  .qcard{border-radius:11px;padding:12px}
+  /* 左抽屉：题库的模块筛选 */
+  .bank-layout{grid-template-columns:1fr;gap:0}
+  .side{position:fixed;top:0;left:0;bottom:0;width:min(86vw,332px);z-index:70;transform:translateX(-102%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);box-shadow:0 0 40px rgba(6,13,25,.3);padding:0 12px 90px;border-radius:0;margin:0}
+  body[data-mdr="l"] .side{transform:translateX(0)}
+  .side .card{box-shadow:none;border:0;background:transparent}
+  .side .card-b{padding:0}
+  /* 右抽屉：训练页的评分表 / 笔记 / 提交 */
+  .tr-layout{grid-template-columns:1fr;gap:0}
+  .tr-right{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(92vw,430px);z-index:70;transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-left:1px solid var(--line);box-shadow:0 0 40px rgba(6,13,25,.3);padding:0 12px 90px;margin:0;border-radius:0}
+  body[data-mdr="r"] .tr-right{transform:translateX(0)}
+  .drawer-x{display:inline-flex!important}
+  /* 抽屉顶部收起条（sticky） */
+  .mdr-head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;padding:11px 0;margin:0 0 9px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .mdr-head b{font-size:13px;color:var(--tx)}
+  .mdr-head .sp{flex:1}
+  .mdr-head button{padding:6px 12px;font-size:12.5px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx2);cursor:pointer}
+  /* 代码满屏折行，不再横向滚动 */
+  .code{overflow:hidden}
+  .code pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:12px;padding:11px 11px 12px}
+  /* 表格：手机上不再横向压缩，改成卡片 */
+  .tw{overflow-x:visible}
+  .tw table.tb{min-width:0}
+  .tb:not(.terms):not(.ansrb){display:block}
+  .tb:not(.terms):not(.ansrb) thead{display:none}
+  .tb:not(.terms):not(.ansrb) tbody,.tb:not(.terms):not(.ansrb) tr{display:block}
+  .tb:not(.terms):not(.ansrb) tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .tb:not(.terms):not(.ansrb) td{display:flex;gap:8px;padding:2px 0;border:0;font-size:12.5px;line-height:1.7;align-items:baseline;white-space:normal}
+  .tb:not(.terms):not(.ansrb) td[data-l]::before{content:attr(data-l);flex:none;width:76px;color:var(--tx3);font-size:11.5px}
+  .rbrow{grid-template-columns:24px minmax(0,1fr) 50px}
+  .modal{width:100%}
+}
 </style>
 </head>

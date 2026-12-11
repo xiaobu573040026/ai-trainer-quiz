@@ -375,6 +375,48 @@ details.ans>summary b{color:var(--tx)}
   .tb.ansrb td:nth-child(2)::before{content:"第 ";font-size:11px}
   .tb.ansrb td:nth-child(3){font-size:12.5px;line-height:1.7}
 }
+/* ==================== 手机：左右侧抽屉（2026-12-12） ==================== */
+.mdraw-mask{position:fixed;inset:0;background:rgba(6,13,25,.5);z-index:64;opacity:0;pointer-events:none;transition:opacity .2s}
+body[data-mdr] .mdraw-mask{opacity:1;pointer-events:auto}
+.drawer-x{display:none!important}
+.mdr-head{display:none}
+@media (max-width:760px){
+  html{overflow-x:hidden}
+  body{overflow-x:hidden;max-width:100%}
+  .op-shell{padding:10px 10px 76px}
+  .card{border-radius:11px}
+  .qcard{border-radius:11px;padding:12px}
+  /* 左抽屉：题库的模块筛选 */
+  .bank-layout{grid-template-columns:1fr;gap:0}
+  .side{position:fixed;top:0;left:0;bottom:0;width:min(86vw,332px);z-index:70;transform:translateX(-102%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-right:1px solid var(--line);box-shadow:0 0 40px rgba(6,13,25,.3);padding:0 12px 90px;border-radius:0;margin:0}
+  body[data-mdr="l"] .side{transform:translateX(0)}
+  .side .card{box-shadow:none;border:0;background:transparent}
+  .side .card-b{padding:0}
+  /* 右抽屉：训练页的评分表 / 笔记 / 提交 */
+  .tr-layout{grid-template-columns:1fr;gap:0}
+  .tr-right{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(92vw,430px);z-index:70;transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-left:1px solid var(--line);box-shadow:0 0 40px rgba(6,13,25,.3);padding:0 12px 90px;margin:0;border-radius:0}
+  body[data-mdr="r"] .tr-right{transform:translateX(0)}
+  .drawer-x{display:inline-flex!important}
+  /* 抽屉顶部收起条（sticky） */
+  .mdr-head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;padding:11px 0;margin:0 0 9px;background:var(--bg);border-bottom:1px solid var(--line)}
+  .mdr-head b{font-size:13px;color:var(--tx)}
+  .mdr-head .sp{flex:1}
+  .mdr-head button{padding:6px 12px;font-size:12.5px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--tx2);cursor:pointer}
+  /* 代码满屏折行，不再横向滚动 */
+  .code{overflow:hidden}
+  .code pre{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;font-size:12px;padding:11px 11px 12px}
+  /* 表格：手机上不再横向压缩，改成卡片 */
+  .tw{overflow-x:visible}
+  .tw table.tb{min-width:0}
+  .tb:not(.terms):not(.ansrb){display:block}
+  .tb:not(.terms):not(.ansrb) thead{display:none}
+  .tb:not(.terms):not(.ansrb) tbody,.tb:not(.terms):not(.ansrb) tr{display:block}
+  .tb:not(.terms):not(.ansrb) tr{padding:10px 12px;border-bottom:1px solid var(--line)}
+  .tb:not(.terms):not(.ansrb) td{display:flex;gap:8px;padding:2px 0;border:0;font-size:12.5px;line-height:1.7;align-items:baseline;white-space:normal}
+  .tb:not(.terms):not(.ansrb) td[data-l]::before{content:attr(data-l);flex:none;width:76px;color:var(--tx3);font-size:11.5px}
+  .rbrow{grid-template-columns:24px minmax(0,1fr) 50px}
+  .modal{width:100%}
+}
 </style>
 </head>
 
@@ -405,6 +447,7 @@ details.ans>summary b{color:var(--tx)}
         <div class="card" style="margin-bottom:12px">
           <div class="card-b" style="padding:11px 13px">
             <div class="row wrap">
+              <button class="btn sm drawer-x" id="openSide">模块筛选</button>
               <div style="flex:1;min-width:200px"><input type="text" id="qSearch" placeholder="搜题号、名称、关键词（如 缺失值 / Logistic / 截图）"></div>
               <select id="qSort" style="width:auto">
                 <option value="seq">按题库顺序</option>
@@ -814,10 +857,41 @@ function setView(v){
   if(v==='mock') renderMock();
   if(v==='log') renderLog();
   if(v==='learn') renderLearn();
+  mdrSet('');
   window.scrollTo(0,0);
   if(v!=='train') S.cur = S.cur;
   save();
 }
+/* ==================== 手机左右抽屉（≤760px） ==================== */
+var mdrMask = document.createElement('div');
+mdrMask.className = 'mdraw-mask';
+document.body.appendChild(mdrMask);
+function mdrSet(side){
+  if(side) document.body.setAttribute('data-mdr', side);
+  else document.body.removeAttribute('data-mdr');
+}
+function mdrHead(label){
+  var d = document.createElement('div');
+  d.className = 'mdr-head';
+  d.innerHTML = '<b>' + label + '</b><span class="sp"></span><button type="button" data-mdr-close>收起 ✕</button>';
+  return d;
+}
+function mdrOpen(side){
+  mdrSet(side);
+  var box = document.querySelector(side === 'l' ? '.side' : '.tr-right');
+  if(box && !box.querySelector('.mdr-head')) box.insertBefore(mdrHead(side === 'l' ? '模块筛选' : '评分表 / 笔记 / 提交'), box.firstChild);
+}
+mdrMask.onclick = function(){ mdrSet(''); };
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('#openSide')){ mdrOpen('l'); return; }
+  if(t.closest('#openRight')){ mdrOpen('r'); return; }
+  if(t.closest('[data-mdr-close]')){ mdrSet(''); }
+});
+window.addEventListener('keydown', function(e){ if(e.key === 'Escape') mdrSet(''); });
+window.addEventListener('resize', function(){ if(window.innerWidth > 760) mdrSet(''); });
+
 $('#nav').onclick = function(e){
   var b = e.target.closest('button'); if(!b) return;
   if(b.dataset.v==='train' && !S.cur){ toast('先从左边的题库里挑一道题'); setView('bank'); return; }
@@ -1080,6 +1154,7 @@ function renderTrain(){
     '<h2>'+esc(q.name)+'</h2>'+
     '<span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+' 分</span>'+
     '<span class="sp" style="flex:1"></span>'+
+    '<button class="btn sm drawer-x" id="openRight">评分表</button>'+
     '<div class="timer" id="trTimer">'+fmtSecs(q.minutes*60)+'</div>'+
     '<button class="btn" id="trStart">开始计时</button>'+
     '<button class="btn sm" id="trReset">清零</button>'+
@@ -1625,6 +1700,17 @@ function renderMock(){
 }
 
 /* ==================== 记录 ==================== */
+/* 手机端表格卡片化：给 td 打上列名，CSS 用 td[data-l]::before 显示 */
+function tagTbl(root){
+  $$('table.tb', root || document).forEach(function(t){
+    if(t.classList.contains('terms') || t.classList.contains('ansrb')) return;
+    var ths = $$('thead th', t).map(function(x){ return x.textContent.trim(); });
+    if(!ths.length) return;
+    $$('tbody tr', t).forEach(function(tr){
+      $$('td', tr).forEach(function(td, i){ if(!td.dataset.l && ths[i]) td.dataset.l = ths[i]; });
+    });
+  });
+}
 function renderLog(){
   var n = 0, sumP = 0, secs = 0, weak = 0;
   BANK.forEach(function(q){
@@ -1688,6 +1774,7 @@ function renderLog(){
       '<div class="k">时间</div><div>'+fmtDate(S.mock.at)+'</div></div></div></div>';
   }
   $('#logHost').innerHTML = h;
+  tagTbl($('#logHost'));
 
   $$('#logHost [data-go]').forEach(function(b){ b.onclick = function(){ openTrain(b.dataset.go); }; });
   var ex = $('#logExport'); if(ex) ex.onclick = exportAll;

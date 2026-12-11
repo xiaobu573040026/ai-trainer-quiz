@@ -1,12 +1,11 @@
 #!/usr/bin/env node
-// 把 ops-build/ 的分片合并成单文件实操系统；数据来自 src-evidence-ops/{ops-bank,ops-mock,learn}.json
-// 用法：node scripts/node/build-ops.mjs（在仓库根或用绝对路径调用均可，产物写在仓库根）
+// 把 .ops-build/ 的分片合并成单文件实操系统；数据来自 src/ops-bank.json + src/ops-mock.json + src/learn.json
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..');
-const B = (f) => fs.readFileSync(path.join(root, 'ops-build', f), 'utf8');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const B = (f) => fs.readFileSync(path.join(root, '.ops-build', f), 'utf8');
 const strip = (s) => s.replace(/^\s*<script>\s*/, '').replace(/\s*<\/script>\s*$/, '');
 
 const head = B('1-head.html');
@@ -19,9 +18,9 @@ js = js.replace('var rub = {}; s = 0;', 'var rub = {}, s = 0;');
 js = js.replace("(function(){", "(function(){").replace("'use strict';", "'use strict';\ntry{");
 js = js.replace(/\}\)\(\);\s*$/, "}catch(e){window.__bootErr=String((e&&e.stack)||e);document.documentElement.setAttribute('data-boot-error','1');}\n})();");
 
-const bank = JSON.parse(fs.readFileSync(path.join(root, 'src-evidence-ops/ops-bank.json'), 'utf8'));
-const mock = JSON.parse(fs.readFileSync(path.join(root, 'src-evidence-ops/ops-mock.json'), 'utf8'));
-const learn = JSON.parse(fs.readFileSync(path.join(root, 'src-evidence-ops/learn.json'), 'utf8'));
+const bank = JSON.parse(fs.readFileSync(path.join(root, 'src/ops-bank.json'), 'utf8'));
+const mock = JSON.parse(fs.readFileSync(path.join(root, 'src/ops-mock.json'), 'utf8'));
+const learn = JSON.parse(fs.readFileSync(path.join(root, 'src/learn.json'), 'utf8'));
 const data = JSON.stringify({ bank: bank, mock: { items: mock } });
 const learnData = JSON.stringify(learn);
 

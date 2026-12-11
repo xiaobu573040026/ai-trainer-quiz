@@ -249,6 +249,7 @@ function renderTrain(){
     '<h2>'+esc(q.name)+'</h2>'+
     '<span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+' 分</span>'+
     '<span class="sp" style="flex:1"></span>'+
+    '<button class="btn sm drawer-x" id="openRight">评分表</button>'+
     '<div class="timer" id="trTimer">'+fmtSecs(q.minutes*60)+'</div>'+
     '<button class="btn" id="trStart">开始计时</button>'+
     '<button class="btn sm" id="trReset">清零</button>'+

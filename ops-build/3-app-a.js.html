@@ -239,10 +239,41 @@ function setView(v){
   if(v==='mock') renderMock();
   if(v==='log') renderLog();
   if(v==='learn') renderLearn();
+  mdrSet('');
   window.scrollTo(0,0);
   if(v!=='train') S.cur = S.cur;
   save();
 }
+/* ==================== 手机左右抽屉（≤760px） ==================== */
+var mdrMask = document.createElement('div');
+mdrMask.className = 'mdraw-mask';
+document.body.appendChild(mdrMask);
+function mdrSet(side){
+  if(side) document.body.setAttribute('data-mdr', side);
+  else document.body.removeAttribute('data-mdr');
+}
+function mdrHead(label){
+  var d = document.createElement('div');
+  d.className = 'mdr-head';
+  d.innerHTML = '<b>' + label + '</b><span class="sp"></span><button type="button" data-mdr-close>收起 ✕</button>';
+  return d;
+}
+function mdrOpen(side){
+  mdrSet(side);
+  var box = document.querySelector(side === 'l' ? '.side' : '.tr-right');
+  if(box && !box.querySelector('.mdr-head')) box.insertBefore(mdrHead(side === 'l' ? '模块筛选' : '评分表 / 笔记 / 提交'), box.firstChild);
+}
+mdrMask.onclick = function(){ mdrSet(''); };
+document.addEventListener('click', function(e){
+  var t = e.target;
+  if(!t || !t.closest) return;
+  if(t.closest('#openSide')){ mdrOpen('l'); return; }
+  if(t.closest('#openRight')){ mdrOpen('r'); return; }
+  if(t.closest('[data-mdr-close]')){ mdrSet(''); }
+});
+window.addEventListener('keydown', function(e){ if(e.key === 'Escape') mdrSet(''); });
+window.addEventListener('resize', function(){ if(window.innerWidth > 760) mdrSet(''); });
+
 $('#nav').onclick = function(e){
   var b = e.target.closest('button'); if(!b) return;
   if(b.dataset.v==='train' && !S.cur){ toast('先从左边的题库里挑一道题'); setView('bank'); return; }

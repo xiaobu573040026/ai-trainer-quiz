@@ -119,6 +119,17 @@ function renderMock(){
 }
 
 /* ==================== 记录 ==================== */
+/* 手机端表格卡片化：给 td 打上列名，CSS 用 td[data-l]::before 显示 */
+function tagTbl(root){
+  $$('table.tb', root || document).forEach(function(t){
+    if(t.classList.contains('terms') || t.classList.contains('ansrb')) return;
+    var ths = $$('thead th', t).map(function(x){ return x.textContent.trim(); });
+    if(!ths.length) return;
+    $$('tbody tr', t).forEach(function(tr){
+      $$('td', tr).forEach(function(td, i){ if(!td.dataset.l && ths[i]) td.dataset.l = ths[i]; });
+    });
+  });
+}
 function renderLog(){
   var n = 0, sumP = 0, secs = 0, weak = 0;
   BANK.forEach(function(q){
@@ -182,6 +193,7 @@ function renderLog(){
       '<div class="k">时间</div><div>'+fmtDate(S.mock.at)+'</div></div></div></div>';
   }
   $('#logHost').innerHTML = h;
+  tagTbl($('#logHost'));
 
   $$('#logHost [data-go]').forEach(function(b){ b.onclick = function(){ openTrain(b.dataset.go); }; });
   var ex = $('#logExport'); if(ex) ex.onclick = exportAll;
