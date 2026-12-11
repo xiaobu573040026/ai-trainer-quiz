@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>人工智能训练师三级 · 实操训练系统（2026 广东）</title>
+<style>
+:root{
+  color-scheme: light;
+  --bg:#eef3fd; --bg2:#ffffff; --card:#ffffff; --line:#c2cfe8; --line2:#e2eaf8;
+  --tx:#0d1526; --tx2:#31405c; --tx3:#53617c;
+  --pri:#1a49d8; --pri-soft:#e6edff; --pri-line:#a3bcf6;
+  --ok:#0a7443; --ok-soft:#e2f6ea;
+  --warn:#8f5400; --warn-soft:#fdeedb;
+  --bad:#bd2020; --bad-soft:#fdeaea;
+  --code-bg:#f6f9ff; --code-tx:#101c33;
+  --hl-k:#a01b8c; --hl-s:#0a7443; --hl-n:#a24c00; --hl-c:#53617c; --hl-f:#1440c4; --hl-b:#8a2e00;
+  --sh:0 1px 2px rgba(13,21,38,.07),0 8px 24px rgba(13,21,38,.09);
+}
+body.dark{
+  color-scheme: dark;
+  --bg:#0a1120; --bg2:#111b2f; --card:#131e35; --line:#31446a; --line2:#243350;
+  --tx:#f2f7ff; --tx2:#c4d2ea; --tx3:#93a6c6;
+  --pri:#82abff; --pri-soft:#16264a; --pri-line:#3f63a8;
+  --ok:#4fdfa0; --ok-soft:#0e2f22;
+  --warn:#ffc66b; --warn-soft:#33240c;
+  --bad:#ff8a8a; --bad-soft:#3a1717;
+  --code-bg:#0b1425; --code-tx:#eaf2ff;
+  --hl-k:#f08ae8; --hl-s:#6ee7a8; --hl-n:#ffbe7a; --hl-c:#93a6c6; --hl-f:#8fb8ff; --hl-b:#ffa07a;
+  --sh:0 1px 2px rgba(0,0,0,.4),0 10px 28px rgba(0,0,0,.5);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--tx);
+  font:15px/1.72 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input,textarea,select{font:inherit;color:inherit}
+a{color:var(--pri);text-decoration:none}
+h1,h2,h3,h4{margin:0;font-weight:650;letter-spacing:-.01em}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line);border-radius:9px}
+::-webkit-scrollbar-thumb:hover{background:var(--tx3)}
+
+/* ---------- 外壳 ---------- */
+.op-top{
+  position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;
+  padding:11px 18px;background:color-mix(in srgb,var(--bg2) 88%,transparent);
+  backdrop-filter:saturate(1.6) blur(10px);border-bottom:1px solid var(--line);
+}
+.op-brand{display:flex;align-items:center;gap:9px;font-weight:700;font-size:14.5px;white-space:nowrap}
+.op-brand .dot{width:9px;height:9px;border-radius:3px;background:linear-gradient(135deg,var(--pri),#7b5cff)}
+.op-brand small{font-weight:500;color:var(--tx3);font-size:11.5px;letter-spacing:.02em}
+.op-nav{display:flex;gap:3px;margin-left:6px;background:var(--bg);border:1px solid var(--line);border-radius:11px;padding:3px}
+.op-nav button{border:0;background:transparent;padding:6px 13px;border-radius:8px;font-size:13px;color:var(--tx2);white-space:nowrap;transition:.15s}
+.op-nav button:hover{color:var(--tx)}
+.op-nav button.on{background:var(--card);color:var(--pri);box-shadow:var(--sh);font-weight:600}
+.op-sp{flex:1}
+.op-icon{border:1px solid var(--line);background:var(--card);width:32px;height:32px;border-radius:9px;display:grid;place-items:center;font-size:14px}
+.op-shell{max-width:1440px;margin:0 auto;padding:18px 18px 60px}
+.view{display:none}
+.view.on{display:block}
+
+/* ---------- 通用件 ---------- */
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--sh)}
+.card+.card{margin-top:14px}
+.card-h{display:flex;align-items:center;gap:9px;padding:12px 15px;border-bottom:1px solid var(--line2);font-weight:640;font-size:13.5px}
+.card-h .sp{flex:1}
+.card-b{padding:15px}
+.meta{color:var(--tx3);font-size:12px}
+.btn{border:1px solid var(--line);background:var(--card);padding:7px 13px;border-radius:9px;font-size:13px;transition:.15s;white-space:nowrap}
+.btn:hover{border-color:var(--pri-line);color:var(--pri)}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.btn.pri:hover{filter:brightness(1.06);color:#fff}
+.btn.ok{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 40%,transparent);color:var(--ok);font-weight:600}
+.btn.dgr{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad)}
+.btn.sm{padding:4px 9px;font-size:12px;border-radius:7px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:2px 7px;border-radius:6px;font-size:11.5px;font-weight:600;background:var(--bg);color:var(--tx2);border:1px solid var(--line)}
+.badge.pri{background:var(--pri-soft);color:var(--pri);border-color:var(--pri-line)}
+.badge.ok{background:var(--ok-soft);color:var(--ok);border-color:color-mix(in srgb,var(--ok) 35%,transparent)}
+.badge.warn{background:var(--warn-soft);color:var(--warn);border-color:color-mix(in srgb,var(--warn) 35%,transparent)}
+.badge.bad{background:var(--bad-soft);color:var(--bad);border-color:color-mix(in srgb,var(--bad) 35%,transparent)}
+.chip{border:1px solid var(--line);background:var(--card);padding:5px 11px;border-radius:20px;font-size:12.5px;color:var(--tx2);transition:.15s}
+.chip:hover{border-color:var(--pri-line);color:var(--pri)}
+.chip.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.chip .n{opacity:.62;font-size:11px;margin-left:4px}
+.row{display:flex;align-items:center;gap:9px}
+.wrap{flex-wrap:wrap}
+.sw{position:relative;width:38px;height:21px;border-radius:20px;background:var(--line);border:0;transition:.18s;flex:none}
+.sw::after{content:"";position:absolute;top:2.5px;left:2.5px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.18s;box-shadow:0 1px 3px rgba(0,0,0,.24)}
+.sw.on{background:var(--pri)}
+.sw.on::after{transform:translateX(17px)}
+input[type=text],input[type=number],textarea,select{
+  background:var(--bg2);border:1px solid var(--line);border-radius:9px;padding:7px 10px;outline:none;transition:.15s;width:100%
+}
+input:focus,textarea:focus,select:focus{border-color:var(--pri);box-shadow:0 0 0 3px var(--pri-soft)}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:6px 12px;font-size:13px}
+.kv .k{color:var(--tx3);white-space:nowrap}
+.empty{padding:36px 18px;text-align:center;color:var(--tx3);font-size:13px;line-height:1.9}
+.empty b{display:block;color:var(--tx2);font-size:14px;margin-bottom:4px}
+
+/* ---------- 题库 ---------- */
+.bank-layout{display:grid;grid-template-columns:248px minmax(0,1fr);gap:14px;align-items:start}
+.bank-layout>*,.tr-layout>*{min-width:0}
+@media (max-width:900px){.bank-layout{grid-template-columns:1fr}}
+.side{position:sticky;top:74px}
+.side .card-b{padding:11px}
+.side h4{font-size:12px;color:var(--tx3);font-weight:600;margin:10px 0 6px;letter-spacing:.04em}
+.side h4:first-child{margin-top:2px}
+.moditem{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:8px;font-size:12.5px;color:var(--tx2);cursor:pointer}
+.moditem:hover{background:var(--bg)}
+.moditem.on{background:var(--pri-soft);color:var(--pri);font-weight:600}
+.moditem .n{margin-left:auto;font-size:11px;color:var(--tx3)}
+.moditem .bar{height:3px;border-radius:3px;background:var(--line);overflow:hidden;width:34px;flex:none}
+.moditem .bar i{display:block;height:100%;background:var(--pri)}
+.bank-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:13px 14px;cursor:pointer;transition:.16s;box-shadow:var(--sh);position:relative;overflow:hidden}
+.qcard:hover{border-color:var(--pri-line);transform:translateY(-1px)}
+.qcard .top{display:flex;align-items:center;gap:7px;margin-bottom:7px}
+.qcode{font:600 11.5px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--pri);background:var(--pri-soft);padding:2px 6px;border-radius:5px}
+.qcard .nm{font-weight:620;font-size:13.5px;line-height:1.5;margin-bottom:9px;min-height:40px}
+.qcard .ft{display:flex;align-items:center;gap:8px;font-size:11.5px;color:var(--tx3);border-top:1px dashed var(--line2);padding-top:8px}
+.qcard .ft .sp{flex:1}
+.sbar{height:4px;border-radius:4px;background:var(--line);margin-top:8px;overflow:hidden}
+.sbar i{display:block;height:100%;background:var(--pri);border-radius:4px;transition:.3s}
+.sbar i.ok{background:var(--ok)}
+.sbar i.warn{background:var(--warn)}
+.sbar i.bad{background:var(--bad)}
+
+/* ---------- 单题训练 ---------- */
+.tr-top{display:flex;align-items:center;gap:11px;flex-wrap:wrap;margin-bottom:13px}
+.tr-top h2{font-size:16px}
+.timer{display:flex;align-items:center;gap:6px;padding:5px 11px;border-radius:9px;background:var(--bg);border:1px solid var(--line);font:600 13.5px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.timer.warn{background:var(--warn-soft);border-color:color-mix(in srgb,var(--warn) 40%,transparent);color:var(--warn)}
+.timer.bad{background:var(--bad-soft);border-color:color-mix(in srgb,var(--bad) 40%,transparent);color:var(--bad);animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.55}}
+.tr-layout{display:grid;grid-template-columns:minmax(0,1fr) 430px;gap:14px;align-items:start}
+@media (max-width:1080px){.tr-layout{grid-template-columns:1fr}}
+.tr-right{padding-right:2px}
+.full-wrap>.tr-right{position:static}
+@media (min-width:1081px){.tr-right{position:sticky;top:74px;align-self:start}}
+.sec+.sec{margin-top:10px}
+.sec-h{display:flex;align-items:center;gap:7px;font-size:12.5px;font-weight:640;color:var(--tx2);margin-bottom:6px}
+.sec-h .sp{flex:1}
+.doc{font-size:13px;line-height:1.78;color:var(--tx);white-space:pre-wrap;word-break:break-word}
+.doc .em{color:var(--pri);font-weight:600}
+.subrow{display:flex;gap:8px;padding:7px 9px;border-radius:9px;border:1px solid var(--line2);margin-bottom:6px;align-items:flex-start;font-size:12.5px;line-height:1.66;background:var(--bg2);cursor:pointer;transition:.14s}
+.subrow:hover{border-color:var(--pri-line)}
+.subrow.done{background:var(--ok-soft);border-color:color-mix(in srgb,var(--ok) 32%,transparent)}
+.subrow .bx{width:16px;height:16px;border:1.5px solid var(--line);border-radius:5px;flex:none;margin-top:2px;display:grid;place-items:center;font-size:10px;color:#fff}
+.subrow.done .bx{background:var(--ok);border-color:var(--ok)}
+.rbrow{display:grid;grid-template-columns:34px 1fr 62px;gap:8px;align-items:start;padding:7px 8px;border-radius:9px;font-size:12.3px;line-height:1.6;border:1px solid transparent}
+.rbrow:hover{background:var(--bg);border-color:var(--line2)}
+.rbno{font:600 11px/1.7 ui-monospace,Menlo,monospace;color:var(--tx3);text-align:center}
+.rbrow .d{color:var(--tx2)}
+.rbrow.full .d{color:var(--tx)}
+.rbrow.full{background:var(--ok-soft)}
+.rbscore{width:62px;padding:3px 6px!important;text-align:center;font-size:12.5px!important}
+.scorebar{display:flex;align-items:center;gap:9px;padding:9px 11px;border-radius:10px;background:var(--bg);border:1px solid var(--line);margin-top:8px}
+.scorebar .big{font:700 19px/1 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums}
+.scorebar .of{color:var(--tx3);font-size:12px}
+.scorebar .sp{flex:1}
+.note{width:100%;min-height:76px;resize:vertical;font-size:12.5px;line-height:1.7}
+pre.tmpl{background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:12.5px/1.75 ui-monospace,SFMono-Regular,Menlo,monospace;overflow:auto;white-space:pre;color:var(--code-tx);margin:0}
+pre.tmpl b{color:var(--pri);font-weight:600}
+.hint{display:flex;gap:7px;padding:9px 11px;border-radius:9px;background:var(--warn-soft);border:1px solid color-mix(in srgb,var(--warn) 30%,transparent);font-size:12.3px;line-height:1.68;color:var(--tx2)}
+.hint b{color:var(--warn)}
+.oknote{display:flex;gap:7px;padding:9px 11px;border-radius:9px;background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);font-size:12.3px;line-height:1.68;color:var(--tx2)}
+.fold{border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-bottom:8px;background:var(--bg2)}
+.fold>summary{padding:8px 11px;font-size:12.5px;font-weight:600;color:var(--tx2);cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px}
+.fold>summary::-webkit-details-marker{display:none}
+.fold>summary::before{content:"▸";font-size:10px;color:var(--tx3);transition:.15s}
+.fold[open]>summary::before{transform:rotate(90deg)}
+.fold .fb{padding:0 11px 11px;font-size:12.8px;line-height:1.78;color:var(--tx2);white-space:pre-wrap}
+
+/* ---------- 模考 ---------- */
+.mock-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:11px}
+.mock-item{border:1px solid var(--line);border-radius:11px;padding:11px 12px;background:var(--bg2)}
+.mock-item .t{display:flex;gap:7px;align-items:center;margin-bottom:5px}
+.mock-item .nm{font-size:13px;font-weight:600;line-height:1.5;margin-bottom:7px}
+.mock-item .ft{display:flex;gap:7px;align-items:center;font-size:11.5px;color:var(--tx3)}
+
+/* ---------- 记录 ---------- */
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:11px;margin-bottom:14px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;box-shadow:var(--sh)}
+.stat .l{font-size:11.5px;color:var(--tx3);letter-spacing:.02em}
+.stat .v{font:700 23px/1.35 ui-monospace,Menlo,monospace;font-variant-numeric:tabular-nums;margin-top:2px}
+.stat .u{font-size:11.5px;color:var(--tx3);margin-left:3px;font-weight:500}
+table.tb{width:100%;border-collapse:collapse;font-size:12.5px}
+table.tb th{text-align:left;font-weight:600;color:var(--tx3);font-size:11.5px;padding:7px 9px;border-bottom:1px solid var(--line);white-space:nowrap;background:var(--bg)}
+table.tb td{padding:7px 9px;border-bottom:1px solid var(--line2);vertical-align:middle}
+table.tb tr:hover td{background:var(--bg)}
+.pill{display:inline-block;padding:1px 7px;border-radius:20px;font-size:11px;font-weight:600;font-variant-numeric:tabular-nums}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.bad{background:var(--bad-soft);color:var(--bad)}
+.pill.dim{background:var(--bg);color:var(--tx3)}
+
+/* ---------- 攻略 ---------- */
+.guide-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(330px,1fr));gap:14px}
+.guide-grid .card+.card{margin-top:0}
+.guide-grid .span2{grid-column:span 2}
+@media (max-width:900px){.guide-grid .span2{grid-column:span 1}}
+.guide-grid ul{margin:0;padding-left:19px;font-size:13px;line-height:1.85;color:var(--tx2)}
+.guide-grid li{margin:3px 0}
+.guide-grid li b{color:var(--tx)}
+.step{display:flex;gap:10px;margin-bottom:11px}
+.step .n{width:22px;height:22px;border-radius:50%;background:var(--pri-soft);color:var(--pri);font:700 11.5px/22px ui-monospace,Menlo,monospace;text-align:center;flex:none}
+.step .c{font-size:13px;line-height:1.7;color:var(--tx2)}
+.step .c b{color:var(--tx)}
+
+/* ---------- 弹层/提示 ---------- */
+.toast-wrap{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none}
+.toast{background:var(--tx);color:var(--bg2);padding:9px 15px;border-radius:10px;font-size:13px;box-shadow:0 8px 26px rgba(0,0,0,.28);animation:tin .22s ease-out both}
+@keyframes tin{from{opacity:0;transform:translateY(8px)}}
+.modal-bg{position:fixed;inset:0;background:rgba(12,15,22,.5);backdrop-filter:blur(3px);z-index:80;display:none;place-items:center;padding:18px}
+.modal-bg.on{display:grid}
+.modal{background:var(--card);border:1px solid var(--line);border-radius:15px;max-width:520px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.35);overflow:hidden}
+.modal h3{font-size:15px;padding:14px 16px 0}
+.modal .mb{padding:11px 16px 4px;font-size:13px;line-height:1.75;color:var(--tx2)}
+.modal .mf{display:flex;gap:8px;justify-content:flex-end;padding:13px 16px 15px}
+@media (max-width:640px){
+  .op-top{padding:9px 12px;gap:8px}
+  .op-brand small{display:none}
+  .op-shell{padding:12px 12px 60px}
+  .op-nav button{padding:6px 9px;font-size:12.5px}
+  .tr-layout{grid-template-columns:1fr}
+  .tr-right{position:static;max-height:none}
+  .bank-grid{grid-template-columns:1fr}
+}
+
+/* ---------- 代码块与高亮 ---------- */
+.code{position:relative;background:var(--code-bg);border:1px solid var(--line);border-radius:11px;overflow:auto}
+.code pre{margin:0;padding:12px 14px;font:13px/1.78 ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;color:var(--code-tx);white-space:pre;tab-size:4}
+.code .hl-k{color:var(--hl-k);font-weight:600}
+.code .hl-s{color:var(--hl-s)}
+.code .hl-n{color:var(--hl-n)}
+.code .hl-c{color:var(--hl-c);font-style:italic}
+.code .hl-f{color:var(--hl-f)}
+.code .hl-b{color:var(--hl-b)}
+.code-bar{display:flex;align-items:center;gap:8px;padding:7px 11px;border-bottom:1px solid var(--line2);background:var(--bg2);font-size:12px;color:var(--tx3)}
+.code-bar .sp{flex:1}
+
+/* ---------- 表格横向容器 ---------- */
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:10px}
+.tw table.tb{min-width:540px}
+
+/* ---------- 阅读增强 ---------- */
+.doc{font-size:14px;line-height:1.85}
+.card-b{line-height:1.78}
+.side h4{font-size:12.5px;color:var(--tx2)}
+.meta{color:var(--tx3);font-size:12.5px}
+.guide-grid ul{font-size:13.5px;line-height:1.9;color:var(--tx2)}
+.step .c{font-size:13.5px}
+
+/* ---------- 移动端 / 窄屏 ---------- */
+@media (max-width:760px){
+  .op-top{flex-wrap:wrap;row-gap:7px;padding:9px 12px;gap:8px}
+  .op-brand{flex:1 1 auto;font-size:13.5px;min-width:0}
+  .op-sp{display:none}
+  .op-nav{order:6;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:var(--bg2);border-radius:9px}
+  .op-nav button{padding:8px 1px;font-size:12.5px;text-align:center}
+  .op-shell{padding:12px 12px 78px}
+  .bank-layout,.tr-layout,.guide-grid,.mock-grid{grid-template-columns:1fr}
+  .side{position:static}
+  .stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .card-h{font-size:13px;padding:11px 13px}
+  .card-b{padding:13px}
+  .tr-top h2{font-size:15px;line-height:1.4}
+  .timer{font-size:13px}
+  .rbrow{grid-template-columns:26px minmax(0,1fr) 54px;gap:6px;padding:6px 5px;font-size:12px}
+  .rbscore{width:54px}
+  .doc{font-size:13.5px;line-height:1.8}
+  .guide-grid .span2{grid-column:span 1}
+  .modal{max-width:100%;border-radius:13px}
+  .toast-wrap{left:8px;right:8px;transform:none;align-items:stretch;bottom:14px}
+  .toast{text-align:center}
+  .bank-grid{grid-template-columns:1fr}
+  .qcard .nm{min-height:0}
+  .tw table.tb{min-width:480px}
+  .code pre{font-size:12.5px}
+}
+@media (max-width:420px){
+  .op-nav button{font-size:11.5px;letter-spacing:-.02em}
+  .stat-grid{grid-template-columns:1fr}
+  .tr-top{gap:7px}
+  .chip{padding:4px 9px;font-size:12px}
+}
+
+/* 攻略页长内容不顶宽卡片 */
+.step{flex-wrap:nowrap}
+.step .c{flex:1 1 auto;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.guide-grid .card,.guide-grid .card-b{min-width:0}
+.guide-grid .card-b{overflow-wrap:anywhere}
+.guide-grid pre,.guide-grid code,.guide-grid .kbd{white-space:pre-wrap;word-break:break-word}
+
+/* ==================== 学习页 ==================== */
+.learn-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.learn-tabs{display:flex;gap:6px;flex-wrap:wrap}
+.learn-tabs button{padding:7px 13px;border:1px solid var(--line);background:var(--card);color:var(--tx2);border-radius:999px;font-size:13px;cursor:pointer;transition:.15s}
+.learn-tabs button:hover{border-color:var(--pri);color:var(--pri)}
+.learn-tabs button.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+.learn-tools{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px}
+.learn-tools input[type=text]{flex:1;min-width:170px;max-width:420px}
+.learn-tools select{width:auto;min-width:150px}
+.learn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;align-items:start}
+.learn-grid .card+.card{margin-top:0}
+.learn-grid .step .c span{display:block;margin-top:3px;color:var(--tx2)}
+.kp-list{margin:0;padding-left:0;list-style:none}
+.kp-list li{padding:9px 0;border-bottom:1px dashed var(--line)}
+.kp-list li:last-child{border-bottom:none}
+.kp-list li b{display:block;font-size:13.5px;color:var(--tx);margin-bottom:3px}
+.kp-list li span{font-size:13px;line-height:1.78;color:var(--tx2)}
+details.ans{background:var(--card);border:1px solid var(--line);border-radius:12px;margin-bottom:10px;overflow:hidden}
+details.ans>summary{cursor:pointer;padding:11px 13px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:13.5px;list-style:none;line-height:1.6}
+details.ans>summary::-webkit-details-marker{display:none}
+details.ans>summary::before{content:'\25B8';color:var(--tx3);font-size:11px;flex:none}
+details.ans[open]>summary::before{content:'\25BE'}
+details.ans[open]>summary{border-bottom:1px solid var(--line)}
+details.ans>summary b{color:var(--tx)}
+.ans-body{padding:0 13px 12px}
+.ans-row{padding:10px 0;font-size:13px;line-height:1.78;border-bottom:1px dashed var(--line)}
+.ans-row:last-child{border-bottom:none}
+.ans-row>b{display:block;color:var(--tx);margin-bottom:5px;font-size:12.8px}
+.ans-row>span{color:var(--tx2)}
+.ans-ul{margin:0;padding-left:18px;color:var(--tx2)}
+.ans-ul li{margin:4px 0}
+@media (max-width:760px){
+  .learn-grid{grid-template-columns:1fr}
+  .learn-tools input[type=text]{max-width:none;width:100%}
+  .learn-tools select{flex:1;min-width:120px}
+  .learn-tabs button{flex:1;text-align:center;padding:8px 6px;font-size:12.5px}
+  .ans-row .tw table.tb{min-width:420px}
+}
+
+/* ==================== 训练档位 ==================== */
+.tier-bar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;background:var(--card);border:1px solid var(--line);border-radius:11px}
+.tier-btn{padding:6px 12px;border:1px solid var(--line);background:var(--bg2);color:var(--tx2);border-radius:999px;font-size:12.8px;cursor:pointer;transition:.15s}
+.tier-btn:hover{border-color:var(--pri);color:var(--pri)}
+.tier-btn.on{background:var(--pri);border-color:var(--pri);color:#fff;font-weight:600}
+@media (max-width:760px){
+  .tier-bar{gap:6px}
+  .tier-btn{flex:1;text-align:center;padding:7px 6px;font-size:12.5px}
+  .tier-bar .meta{display:none}
+}
+
+/* ---------- 学习页页签：手机上横向滚动不换行 ---------- */
+.learn-tabs{display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.learn-tabs button{white-space:nowrap;flex:0 0 auto}
+@media (max-width:760px){
+  .learn-tabs{flex-wrap:nowrap;margin:0 -12px 10px;padding:0 12px 3px}
+  .learn-tabs button{padding:7px 12px;font-size:12.5px;border-radius:999px}
+  /* 术语表：手机上改成一行一卡，不再横向压缩 */
+  .tw table.tb.terms{min-width:0}
+  .tb.terms thead{display:none}
+  .tb.terms tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:11px 12px;border-bottom:1px solid var(--line)}
+  .tb.terms td{display:block;padding:0;border:0}
+  .tb.terms td:nth-child(1){grid-column:1;font-size:11.5px;color:var(--tx3)}
+  .tb.terms td:nth-child(2){grid-column:1;font-size:14px}
+  .tb.terms td:nth-child(3){grid-column:1;font-size:11.5px;color:var(--tx3)}
+  .tb.terms td:nth-child(4){grid-column:1 / -1;font-size:12.5px;line-height:1.75;color:var(--tx2)}
+  .tb.terms td:nth-child(5){grid-column:2;grid-row:1;align-self:center}
+  .tb.terms td:nth-child(5) button{font-size:11.5px;padding:4px 8px}
+  /* 评分点表：配分 + 序号做成左右两列标题行 */
+  .tw table.tb.ansrb{min-width:0}
+  .tb.ansrb thead{display:none}
+  .tb.ansrb tr{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;align-items:start;padding:8px 10px;border-bottom:1px solid var(--line)}
+  .tb.ansrb td{display:block;padding:0;border:0}
+  .tb.ansrb td:nth-child(1){font-weight:700;color:var(--pri);white-space:nowrap}
+  .tb.ansrb td:nth-child(1)::after{content:" 分";font-size:11px;font-weight:400;color:var(--tx3)}
+  .tb.ansrb td:nth-child(2){white-space:nowrap;font-size:11.5px;color:var(--tx3)}
+  .tb.ansrb td:nth-child(2)::before{content:"第 ";font-size:11px}
+  .tb.ansrb td:nth-child(3){font-size:12.5px;line-height:1.7}
+}
+</style>
+</head>
+
+<body>
+<div class="op-top">
+  <div class="op-brand"><span class="dot"></span>人工智能训练师三级 · 实操训练<small>2026 广东 · 盈培认定</small></div>
+  <div class="op-nav" id="nav">
+    <button data-v="bank" class="on">题库</button>
+    <button data-v="train">训练</button>
+    <button data-v="mock">模考</button>
+    <button data-v="log">记录</button>
+    <button data-v="learn">学习</button>
+    <button data-v="guide">攻略</button>
+  </div>
+  <div class="op-sp"></div>
+  <a class="op-icon" id="theoryJump" href="%E4%BA%BA%E5%B7%A5%E6%99%BA%E8%83%BD%E8%AE%AD%E7%BB%83%E5%B8%88%E4%B8%89%E7%BA%A7%E5%88%B7%E9%A2%98%E7%B3%BB%E7%BB%9F-2026%E5%B9%BF%E4%B8%9C.html" target="_blank" rel="noopener" title="理论刷题系统" style="text-decoration:none;color:var(--tx2)">理论</a>
+  <button class="op-icon" id="themeBtn" title="切换主题">◐</button>
+</div>
+
+<div class="op-shell">
+  <!-- ============ 题库 ============ -->
+  <div class="view on" id="view-bank">
+    <div class="bank-layout">
+      <div class="side">
+        <div class="card"><div class="card-b" id="side"></div></div>
+      </div>
+      <div>
+        <div class="card" style="margin-bottom:12px">
+          <div class="card-b" style="padding:11px 13px">
+            <div class="row wrap">
+              <div style="flex:1;min-width:200px"><input type="text" id="qSearch" placeholder="搜题号、名称、关键词（如 缺失值 / Logistic / 截图）"></div>
+              <select id="qSort" style="width:auto">
+                <option value="seq">按题库顺序</option>
+                <option value="weak">按得分率低→高</option>
+                <option value="recent">按最近练过</option>
+                <option value="unpracticed">先未练过</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div id="bankHead" class="meta" style="margin:0 2px 9px"></div>
+        <div class="bank-grid" id="bankGrid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ 单题训练 ============ -->
+  <div class="view" id="view-train"><div id="trainHost"></div></div>
+
+  <!-- ============ 模考 ============ -->
+  <div class="view" id="view-mock"><div id="mockHost"></div></div>
+
+  <!-- ============ 记录 ============ -->
+  <div class="view" id="view-log"><div id="logHost"></div></div>
+
+  <!-- ============ 学习（做题思路 / 知识点 / 术语 / 标准答案） ============ -->
+  <div class="view" id="view-learn">
+    <div class="learn-bar">
+      <div class="learn-tabs" id="learnTabs">
+        <button data-lt="tips" class="on">做题思路</button>
+        <button data-lt="kp">知识点</button>
+        <button data-lt="term">专业术语</button>
+        <button data-lt="ans">标准答案</button>
+      </div>
+      <span class="meta" id="learnSub"></span>
+    </div>
+    <div id="learnHost"></div>
+  </div>
+
+  <!-- ============ 攻略 ============ -->
+  <div class="view" id="view-guide">
+    <div class="guide-grid">
+      <div class="card">
+        <div class="card-h">考场全流程（按官方通知单还原）</div>
+        <div class="card-b">
+          <div class="step"><div class="n">1</div><div class="c"><b>进场核对通知单。</b>监考发「操作技能考核通知单」，上面列 6 道题号、名称、时长、配分（合计 100 分、120 分钟）。先看<b>哪几道是笔答、哪几道要跑代码</b>，再排顺序。</div></div>
+          <div class="step"><div class="n">2</div><div class="c"><b>先建考生文件夹。</b>桌面新建文件夹，命名 <b>准考证号 + 身份证号后六位</b>（如 M0001 + 123456 → <span class="qcode">M0001123456</span>）。整场所有产物都进这个文件夹，命名错等于白做。</div></div>
+          <div class="step"><div class="n">3</div><div class="c"><b>逐题补全 ipynb。</b>每道题配一个同名 notebook（如 <span class="qcode">1.1.1.ipynb</span>），里面只留空单元格。你的任务是补代码 → 运行 → 看输出。</div></div>
+          <div class="step"><div class="n">4</div><div class="c"><b>截图命名比答案还重要。</b>结果截图存 <b>JPG</b>，命名 <span class="qcode">题号-序号</span>（如 <span class="qcode">1.1.1-1</span>、<span class="qcode">1.1.1-2</span>、<span class="qcode">1.1.1-3</span>）。截图要<b>连代码带输出一起截</b>，只截结果不给分。</div></div>
+          <div class="step"><div class="n">5</div><div class="c"><b>交付物齐全。</b>模型题通常要 <span class="qcode">X_model.pkl</span>、<span class="qcode">X_results.txt</span>、<span class="qcode">X_report.txt</span>、<span class="qcode">X.docx</span>（写进答题卷）、<span class="qcode">X.html</span>（整份 notebook 导出）。缺一样扣一样。</div></div>
+          <div class="step"><div class="n">6</div><div class="c"><b>笔答/口答题写满结构。</b>培训大纲、业务指导这类 5 分题只给一个评分点，但要求「内容点齐全」——按<b>目标 / 对象 / 内容 / 方法 / 考核</b>五段写，每段一句，凑够 5 个点。</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">评分表怎么给分（读完就懂为什么扣分）</div>
+        <div class="card-b">
+          <ul>
+            <li><b>按项给分，不给同情分。</b>每条细则写明「XX 正确得 N 分」，没做到就是 0，不看整体感觉。</li>
+            <li><b>代码分与结果分是两笔。</b>如「读取数据集代码正确得 1 分」与「截图数据正确得 1 分」——代码写了但没截图，只拿一半。</li>
+            <li><b>截图内容必须对得上。</b>「根据数据」一栏是考评员按你截图里的数字核对；截图糊、截错列、单位不对都算错。</li>
+            <li><b>文件名进细则。</b>「2.2.2_model.pkl 保存在考生文件夹得 2 分」——保存路径错、文件名错都直接扣。</li>
+            <li><b>模型题必考「错误分析与纠正」。</b>2.2.x 每题都有「分析错误案例原因并纠正、重新训练」的细则，只训练不分析拿不全。</li>
+            <li><b>报告要有结论不只有数字。</b>「测试报告」细则普遍要求模型性能评估 + 错误分析 + 改进建议三块。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card span2">
+        <div class="card-h">Python 速查（考场只考这几类操作）</div>
+        <div class="card-b">
+          <pre class="tmpl"><b># 1 读数据 / 看结构</b>
+import pandas as pd, numpy as np
+df = pd.read_csv('patient_data.csv')
+print(df.head()); print(df.shape); print(df.dtypes)
+print(df.isnull().sum())
+
+<b># 2 分组统计 + 占比（1.1.x / 3.1.x 必用）</b>
+hi = df[df['DaysInHospital'] &gt; 7]
+print(len(hi), round(len(hi)/len(df)*100, 2))
+print(df.groupby('BMI_level')['Risk'].agg(['count','mean']))
+
+<b># 3 分箱（区间统计）</b>
+df['BMI_level'] = pd.cut(df['BMI'], bins=[-1,18.5,24,28,999],
+      labels=['偏瘦','正常','超重','肥胖'])
+
+<b># 4 清洗（2.1.x）</b>
+df = df.dropna(); df = df.drop_duplicates()
+df['x'] = pd.to_numeric(df['x'], errors='coerce')
+
+<b># 5 建模（2.2.x）</b>
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LogisticRegression
+X_tr,X_te,y_tr,y_te = train_test_split(X,y,test_size=.2,random_state=42)
+m = LogisticRegression(max_iter=1000).fit(X_tr,y_tr)
+print(m.score(X_te,y_te))
+
+<b># 6 存模型 / 出报告（交付物）</b>
+import joblib; joblib.dump(m,'2.2.1_model.pkl')
+with open('2.2.1_results.txt','w') as f: f.write(str(acc))
+
+<b># 7 画图（截图题）</b>
+import matplotlib.pyplot as plt
+plt.rcParams['font.sans-serif']=['SimHei']
+plt.bar(x, y); plt.title('...'); plt.savefig('1.1.1-2.jpg',dpi=150)</pre>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">最容易丢的 8 分（真实评分表里的原话）</div>
+        <div class="card-b">
+          <ul>
+            <li>「<b>数据集正确加载</b>得 1 分」——没 print head，考评员看不到你加载了。</li>
+            <li>「<b>显示前五行的数据</b>得 1 分」——head() 写了但没输出，等于没做。</li>
+            <li>「<b>训练集与测试集的准确划分</b>得 1 分」——忘了 random_state 或 test_size 写反。</li>
+            <li>「<b>创建新列 'RiskLevel'</b>」——列名写错一个字母就 0 分，按题面原样抄。</li>
+            <li>「<b>保存到考生文件夹</b>」——存到默认工作目录，路径不在考生文件夹里。</li>
+            <li>「<b>截图命名 'X-1'</b>」——命成 1 或 X_1，机器/人工核对时对不上题号。</li>
+            <li>「<b>分析错误案例原因</b>」——只贴混淆矩阵，没写「为什么这部分判错」。</li>
+            <li>「<b>导出 html</b>」——notebook 有输出但没 File→Export，交付物缺失。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">时间怎么分（120 分钟 / 100 分）</div>
+        <div class="card-b">
+          <div class="kv">
+            <div class="k">25 分 × 2 题</div><div>1.1.x 数据处理（30min）+ 1.2.x 效果优化（30min）→ 这两题吃一半分，先做。</div>
+            <div class="k">20 分 × 2 题</div><div>2.2.x 模型开发（20min）+ 3.2.x 交互流程（20min）→ 模型题最费时，留足。</div>
+            <div class="k">15 分 × 2 题</div><div>2.1.x 清洗标注（20min）+ 3.1.x 数据分析（20min）。</div>
+            <div class="k">5 分 × 2 题</div><div>4.1.x 培训大纲（10min）+ 4.2.x 业务指导（10min）→ 纯笔答，最后写，别超 15 分钟。</div>
+          </div>
+          <div class="hint" style="margin-top:11px"><b>节奏</b>：单题超过标注时长 1.5 倍就跳，最后回补。宁可每题少拿 2 分，不要有一题 0 分。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">数据来源与可信度（这套题是什么）</div>
+        <div class="card-b">
+          <ul>
+            <li><b>题面 100% 来自官方认定包</b>：国家职业技能标准 4-04-05-05 配套的《第 4 部分 3 级 操作技能复习题》（40 题）与《第 6 部分 3 级 操作技能模拟试卷》（6 题 100 分整卷），从 .doc 二进制逐字还原。</li>
+            <li><b>40 题按 8 个模块编组</b>：1.1 数据采集与处理（25 分）、1.2 业务模块效果优化（25 分）、2.1 数据清洗和标注（15）、2.2 模型开发与测试（20）、3.1 数据分析与优化（15）、3.2 交互流程设计（20）、4.1 培训大纲编写（5）、4.2 业务指导（5）。</li>
+            <li><b>评分表是原文</b>：M1…Mn 的每条配分与描述都是考评员用的原表，不是估算。</li>
+            <li><b>网上流传的「2026 实操真题」不可信</b>：多份（人人文库、原创力、360 文库）内容是 AI 生成的营销文档，特征是夸张设定（城市 NOA、12 平方公里园区、Krippendorff α 0.95）与官方「补全 ipynb + 截图命名」体系完全不同。</li>
+            <li><b>考场真实题目会轮换</b>：同一模块内 5 道题场景不同（医疗/农业/金融/电商/交通），但<b>操作套路一致</b>——所以练的是「套路 + 交付物」，不是背题。</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast-wrap" id="toastWrap"></div>
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <h3 id="mTitle"></h3>
+    <div class="mb" id="mBody"></div>
+    <div class="mf">
+      <button class="btn" id="mCancel">取消</button>
+      <button class="btn pri" id="mOk">确定</button>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="ops-data">{"bank":[{"code":"1.1.1","name":"智能医疗系统中的业务数据处理流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某医疗机构计划引入智能医疗系统，以提升诊断效率和准确性。通过分析患者的历史数据，使用机器学习算法预测患者的健康风险，从而辅助医生进行诊断和治疗。为此，该机构需要设计一套全面的业务数据处理流程，确保数据处理的高效性和准确性，为人工智能模型提供可靠的输入数据。\n我们提供一个患者数据集（patient_data.csv），包含以下字段：\nPatientID: 患者ID\nAge: 年龄\nBMI: 体重指数\nBloodPressure: 血压\nCholesterol: 胆固醇水平\nDaysInHospital: 住院天数\n你作为人工智能训练师，根据提供的数据集和Python代码框架（1.1.1.ipynb），完成以下数据的统计和分析，为智能医疗系统提供可靠的数据支持。\n（1）通过补全并运行Python代码（1.1.1.ipynb）分别统计住院天数超过7天的患者数量以及其占比。这类患者被定义为高风险患者，反之为低风险患者。将上述统计结果截图以JPG的格式保存，命名为“1.1.1-1”。\n（2）通过补全并运行Python代码（1.1.1. ipynb）统计不同BMI区间中高风险患者的比例和统计不同BMI区间中的患者数。BMI区间分类设置为：偏瘦（低于18.5），正常（18.5～23.9），超重（24.0～27.9），肥胖（28.0及以上），将上述统计结果截图以JPG的格式保存，命名为“1.1.1-2”。\n（3）通过补全并运行Python代码（1.1.1. ipynb）统计不同年龄区间中高风险患者的比例和统计不同年龄区间中的患者数。年龄区间分类设置为：年龄区间分类设置为：≤25岁，26-35岁，36-45岁，46-55岁，56-65岁，＞65岁，将上述统计结果截图以JPG的格式保存，命名为“1.1.1-3”。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程；","quality":"（1）设计出的业务数据底层逻辑清晰，有效合理。","rubric":[{"no":1,"score":1,"desc":"1.1.1-1.JPG中数据正确得1分；"},{"no":2,"score":1,"desc":"1.1.1-2.JPG中数据正确得1分；"},{"no":3,"score":1,"desc":"1.1.1-3.JPG中数据正确得1分；"},{"no":4,"score":1,"desc":"读取数据集代码正确得1分；"},{"no":5,"score":3,"desc":"创建新列'RiskLevel'，根据住院天数判断风险等级代码正确得3分；"},{"no":6,"score":2,"desc":"统计不同风险等级的患者数量代码正确得2分；"},{"no":7,"score":1,"desc":"计算高风险患者占比代码正确得1分；"},{"no":8,"score":1,"desc":"计算低风险患者占比代码正确得1分；"},{"no":9,"score":4,"desc":"根据年龄值划分指定区间代码正确得4分；"},{"no":10,"score":2,"desc":"计算每个BMI区间中高风险患者的比例代码正确得2分；"},{"no":11,"score":1,"desc":"统计每个BMI区间的患者数量代码正确得1分；"},{"no":12,"score":4,"desc":"根据年龄值分配年龄区间标签代码正确得4分；"},{"no":13,"score":2,"desc":"算每个年龄区间中高风险患者的比例代码正确得2分；"},{"no":14,"score":1,"desc":"统计每个年龄区间的患者数量代码正确得1分；"}],"max":25,"mod":"1.1","modName":"数据采集与处理","seq":0,"subs":[{"no":1,"text":"通过补全并运行Python代码（1.1.1.ipynb）分别统计住院天数超过7天的患者数量以及其占比。这类患者被定义为高风险患者，反之为低风险患者。将上述统计结果截图以JPG的格式保存，命名为“1.1.1-1”。"},{"no":2,"text":"通过补全并运行Python代码（1.1.1. ipynb）统计不同BMI区间中高风险患者的比例和统计不同BMI区间中的患者数。BMI区间分类设置为：偏瘦（低于18.5），正常（18.5～23.9），超重（24.0～27.9），肥胖（28.0及以上），将上述统计结果截图以JPG的格式保存，命名为“1.1.1-2”。"},{"no":3,"text":"通过补全并运行Python代码（1.1.1. ipynb）统计不同年龄区间中高风险患者的比例和统计不同年龄区间中的患者数。年龄区间分类设置为：年龄区间分类设置为：≤25岁，26-35岁，36-45岁，46-55岁，56-65岁，＞65岁，将上述统计结果截图以JPG的格式保存，命名为“1.1.1-3”。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"1.1.2","name":"智能农业系统中的业务数据采集和处理流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某农业公司计划引入智能农业系统，通过安装在农田中的各种传感器（如温度传感器、湿度传感器、土壤传感器等）实时监控农田环境，收集数据并进行分析，以优化作物管理和提高产量。为此，公司需要设计并实现一套数据采集和处理流程，确保数据的高效采集、传输和处理，为智能分析提供可靠的数据支持。\n我们提供一个传感器数据集（sensor_data.csv），包含以下字段：\nSensorID: 传感器ID\nTimestamp: 时间戳\nSensorType: 传感器类型（Temperature温度, Humidity湿度, SoilMoisture土壤水分, SoilPH土壤酸碱度, Light光传感器）\nValue: 传感器读数\nLocation: 传感器安装位置：\n你作为智能农业系统的人工智能训练师，根据提供的sensor_data.csv数据集和Python代码框架（1.1.2.ipynb），完成以下数据的采集和处理任务，为智能农业系统提供可靠的数据支持。请按照以下要求完成任务，确保结果准确并保存相应的截图。\n（1）传感器数据统计：\n通过补全并运行Python代码（1.1.2.ipynb）分别统计每种传感器的数据数量和平均值。将上述统计结果截图以JPG的格式保存，命名为“1.1.2-1”。\n（2）按位置统计温度和湿度数据：\n通过补全并运行Python代码（1.1.2.ipynb）统计每个位置的温度和湿度传感器数据的平均值。将上述统计结果截图以JPG的格式保存，命名为“1.1.2-2”。\n（3）数据清洗和异常值处理：\n通过补全并运行Python代码（1.1.2.ipynb）对数据进行清洗，处理异常值。具体要求如下：\n将明显异常的温度（< -10 或 > 50）和湿度（< 0 或 > 100）数据进行标记并统计。\n对缺失值使用前面数据的值（如果前面值没有采用后面数据的值）进行填补。\n将清洗后的数据保存为新文件cleaned_sensor_data.csv。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据采集流程\n（2）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程","quality":"（1）设计出的业务数据底层逻辑清晰，有效合理。\n（2）数据完整性：每个传感器数据记录数应完整，缺失值尽量少。\n（3）数据准确性：传感器数据应合理，与参考数据偏差小。","rubric":[{"no":1,"score":2,"desc":"1.1.2-1.JPG中数据正确得2分；"},{"no":2,"score":2,"desc":"1.1.2-2.JPG中数据正确得2分；"},{"no":3,"score":1,"desc":"cleaned_sensor_data.csv文件中数据正确得1分；"},{"no":4,"score":2,"desc":"读取数据集代码正确得2分；"},{"no":5,"score":3,"desc":"对传感器类型进行分组，并计算每个组的数据数量和平均值代码正确，每空1分，总计得3分；"},{"no":6,"score":2,"desc":"筛选出温度和湿度数据，然后按位置和传感器类型分组，计算每个组的平均值代码正确得2分；"},{"no":7,"score":3,"desc":"标记异常值代码正确，每空1分，总计得3分；"},{"no":8,"score":2,"desc":"输出异常值数量代码正确得2分；"},{"no":9,"score":4,"desc":"使用前向填充和后向填充的方法填补缺失值代码正确，每空1分，总计得4分；"},{"no":10,"score":4,"desc":"删除用于标记异常值的列，并将清洗后的数据保存到新的CSV文件中代码正确，每空1分，总计得4分；"}],"max":25,"mod":"1.1","modName":"数据采集与处理","seq":1,"subs":[{"no":1,"text":"传感器数据统计： 通过补全并运行Python代码（1.1.2.ipynb）分别统计每种传感器的数据数量和平均值。将上述统计结果截图以JPG的格式保存，命名为“1.1.2-1”。"},{"no":2,"text":"按位置统计温度和湿度数据： 通过补全并运行Python代码（1.1.2.ipynb）统计每个位置的温度和湿度传感器数据的平均值。将上述统计结果截图以JPG的格式保存，命名为“1.1.2-2”。"},{"no":3,"text":"数据清洗和异常值处理： 通过补全并运行Python代码（1.1.2.ipynb）对数据进行清洗，处理异常值。具体要求如下： 将明显异常的温度（< -10 或 > 50）和湿度（< 0 或 > 100）数据进行标记并统计。 对缺失值使用前面数据的值（如果前面值没有采用后面数据的值）进行填补。 将清洗后的数据保存为新文件cleaned_sensor_data.csv。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"1.1.3","name":"金融机构信用评估系统中的业务数据审核流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某金融机构计划引入智能信用评估系统，通过分析客户的历史交易数据和信用记录，使用机器学习算法预测客户的信用风险等级，从而辅助贷款审批和风险控制。为了确保数据的准确性和可靠性，该机构需要设计并实现一套全面的业务数据审核流程，确保数据在进入信用评估系统之前经过严格的审核和清洗。\n我们提供一个客户信用数据集（credit_data.csv），包含以下字段：\nCustomerID: 客户ID\nName: 客户姓名\nAge: 年龄\nIncome: 收入\nLoanAmount: 贷款金额\nLoanTerm: 贷款期限（月）\nCreditScore: 信用评分\nDefault: 是否违约（0: 否，1: 是）\nTransactionHistory: 历史交易记录（JSON格式）\n你作为人工智能训练师，根据提供的credit_data.csv数据集和Python代码框架（1.1.3.ipynb），完成以下数据的审核和处理任务，确保数据的准确性和可靠性。请按照以下要求完成任务，确保结果准确并保存相应的截图。\n（1）数据完整性审核：\n通过运行Python代码（1.1.3.ipynb）检查数据集中的每个字段是否存在缺失值和重复值。将上述审核结果截图以JPG的格式保存，命名为“1.1.3-1”。\n（2）数据合理性审核：\n通过运行Python代码（1.1.3.ipynb）审核以下字段的合理性：\n年龄：应在18到70岁之间。\n收入：应大于2000。\n贷款金额：应小于收入的5倍。\n信用评分：应在300到850之间。\n对不合理的数据进行标记，并将审核结果截图以JPG的格式保存，命名为“1.1.3-2”。\n（3）通过运行Python代码（1.1.3.ipynb）对数据进行清洗，处理异常值。具体要求如下：\n将不合理的数据进行标记，并对异常值所在行进行删除；\n清洗后的数据保存为新文件cleaned_credit_data.csv。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程；\n（2）能结合人工智能技术要求和业务特征，设计整套业务数据审核流程","quality":"（1）完整性指标：数据集中无缺失值和重复记录。\n（2）合理性指标：所有数据点符合业务规则，无异常值存在。\n（3）清洗效果指标：清洗后的数据集完整、合理，且适于建模分析。","rubric":[{"no":1,"score":2,"desc":"数据缺失值统计代码正确得2分"},{"no":2,"score":2,"desc":"数据重复值统计代码正确得2分"},{"no":3,"score":1,"desc":"1.1.3-1.jpg中CustomerID缺失值统计正确：得1分；"},{"no":4,"score":1,"desc":"1.1.3-1.jpg中Name缺失值统计正确：得1分；"},{"no":5,"score":1,"desc":"1.1.3-1.jpg中Age缺失值统计正确：得1分；"},{"no":6,"score":1,"desc":"1.1.3-1.jpg中Income缺失值统计正确：得1分；"},{"no":7,"score":1,"desc":"1.1.3-1.jpg中LoanAmount缺失值统计正确：得1分；"},{"no":8,"score":1,"desc":"1.1.3-1.jpg中LoanTerm缺失值统计正确：得1分；"},{"no":9,"score":1,"desc":"1.1.3-1.jpg中CreditScore缺失值统计正确：得1分；"},{"no":10,"score":1,"desc":"1.1.3-1.jpg中Default缺失值统计正确：得1分；"},{"no":11,"score":1,"desc":"1.1.3-1.jpg中TransactionHistory缺失值统计正确：得1分；"},{"no":12,"score":2,"desc":"Age数据的合理性审核代码正确得2分；"},{"no":13,"score":2,"desc":"Income数据的合理性审核代码正确得2分；"},{"no":14,"score":2,"desc":"LoanAmount数据的合理性审核代码正确得2分；"},{"no":15,"score":2,"desc":"CreditScore数据的合理性审核代码正确得2分；"},{"no":16,"score":1,"desc":"数据合理性检查结果(1.1.3-2.jpg)正确：得1分；"},{"no":17,"score":2,"desc":"保存清洗后的代码正确得2分"},{"no":18,"score":1,"desc":"保存cleaned_credit_data.csv文件成功：得1分；"}],"max":25,"mod":"1.1","modName":"数据采集与处理","seq":2,"subs":[{"no":1,"text":"数据完整性审核： 通过运行Python代码（1.1.3.ipynb）检查数据集中的每个字段是否存在缺失值和重复值。将上述审核结果截图以JPG的格式保存，命名为“1.1.3-1”。"},{"no":2,"text":"数据合理性审核： 通过运行Python代码（1.1.3.ipynb）审核以下字段的合理性： 年龄：应在18到70岁之间。 收入：应大于2000。 贷款金额：应小于收入的5倍。 信用评分：应在300到850之间。 对不合理的数据进行标记，并将审核结果截图以JPG的格式保存，命名为“1.1.3-2”。"},{"no":3,"text":"通过运行Python代码（1.1.3.ipynb）对数据进行清洗，处理异常值。具体要求如下： 将不合理的数据进行标记，并对异常值所在行进行删除； 清洗后的数据保存为新文件cleaned_credit_data.csv。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"1.1.4","name":"电商平台用户行为分析系统的数据采集与处理流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某电商平台希望通过用户行为数据分析，了解用户购物习惯、购买倾向等，从而优化产品推荐系统，提高用户满意度和销售额。作为数据分析师，您需要设计一套全面的业务数据采集与处理流程，确保数据在进入用户行为分析系统之前经过严格的采集、清洗和预处理。\n我们提供一个用户行为数据集（user_behavior_data.csv），包含以下字段：\nUserID: 用户ID\nUserName: 用户名\nAge: 年龄\nGender: 性别（Male/Female）\nLocation: 位置\nLastLogin: 上次登录时间\nPurchaseAmount: 购买金额\nPurchaseCategory: 购买类别（例如，电子产品、服装、食品等）\nReviewScore: 用户评价评分（1-5）\nLoginFrequency: 登录频率（每日、每周、每月）\n你作为人工智能训练师，根据提供的user_behavior_data.csv数据集和Python代码框架（1.1.4.ipynb），完成以下数据的采集与处理任务，确保数据的准确性和可靠性。请按照以下要求完成任务，确保结果准确并保存相应的截图。\n（1）数据采集：\n通过运行Python代码（1.1.4.ipynb），从本地文件user_behavior_data.csv中读取数据，并将数据加载到DataFrame中。打印前5条数据。\n（2）数据清洗与预处理：\n通过运行Python代码（1.1.4.ipynb）对数据进行清洗和预处理，具体要求如下：\n处理缺失值：对缺失值进行填充或删除。\n数据类型转换：确保每个字段的数据类型正确。\n处理异常值：删除不合理的年龄、购买金额和评价评分。\n数据标准化：对购买金额和评价评分进行标准化处理。\n清洗后的数据保存为新文件cleaned_user_behavior_data.csv。\n（3）数据统计：\n通过运行Python代码（1.1.4.ipynb），完成以下数据统计任务：\n统计每个购买类别的用户数。\n统计不同性别的平均购买金额。\n统计不同年龄段的用户数（18-25岁、26-35岁、36-45岁、46-55岁、56-65岁、65岁以上）。\n将统计结果分别截图以JPG的格式保存，分别命名为“1.1.4-1”、“1.1.4-2”、“1.1.4-3”。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据采集流程\n（2）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程","quality":"（1）完整性指标：数据集中无缺失值和重复记录。\n（2）合理性指标：所有数据点符合业务规则，无异常值存在。\n（3）清洗效果指标：清洗后的数据集完整、合理，且适于建模分析。","rubric":[{"no":1,"score":2,"desc":"从本地文件中读取数据的代码正确得2分"},{"no":2,"score":2,"desc":"打印数据的前5条记录的代码正确得2分"},{"no":3,"score":2,"desc":"处理缺失值的代码正确得2分；"},{"no":4,"score":2,"desc":"Age数据类型转换的代码正确得2分；"},{"no":5,"score":2,"desc":"PurchaseAmount数据类型转换的代码正确得2分；"},{"no":6,"score":2,"desc":"ReviewScore数据类型转换的代码正确得2分；"},{"no":7,"score":2,"desc":"处理异常值的代码正确得2分；"},{"no":8,"score":2,"desc":"PurchaseAmount数据标准化的代码正确2分；"},{"no":9,"score":2,"desc":"ReviewScore数据标准化的代码正确得2分；"},{"no":10,"score":1,"desc":"保存清洗后的数据的代码正确得1分；"},{"no":11,"score":2,"desc":"统计每个购买类别的用户数的代码正确得2分；"},{"no":12,"score":2,"desc":"统计不同性别的平均购买金额的代码正确得2分；"},{"no":13,"score":2,"desc":"统计不同年龄段的用户数的代码正确得2分；"}],"max":25,"mod":"1.1","modName":"数据采集与处理","seq":3,"subs":[{"no":1,"text":"数据采集： 通过运行Python代码（1.1.4.ipynb），从本地文件user_behavior_data.csv中读取数据，并将数据加载到DataFrame中。打印前5条数据。"},{"no":2,"text":"数据清洗与预处理： 通过运行Python代码（1.1.4.ipynb）对数据进行清洗和预处理，具体要求如下： 处理缺失值：对缺失值进行填充或删除。 数据类型转换：确保每个字段的数据类型正确。 处理异常值：删除不合理的年龄、购买金额和评价评分。 数据标准化：对购买金额和评价评分进行标准化处理。 清洗后的数据保存为新文件cleaned_user_behavior_data.csv。"},{"no":3,"text":"数据统计： 通过运行Python代码（1.1.4.ipynb），完成以下数据统计任务： 统计每个购买类别的用户数。 统计不同性别的平均购买金额。 统计不同年龄段的用户数（18-25岁、26-35岁、36-45岁、46-55岁、56-65岁、65岁以上）。 将统计结果分别截图以JPG的格式保存，分别命名为“1.1.4-1”、“1.1.4-2”、“1.1.4-3”。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"1.1.5","name":"智能交通系统的数据采集、处理和审核流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某智能交通系统希望通过车辆的行驶数据，利用人工智能技术进行交通流量预测和拥堵预警。你作为人工智能训练师，需要设计一套全面的业务数据采集、处理和审核流程，确保数据在进入交通流量分析系统之前经过严格的采集、清洗、审核和预处理。这里提供一个车辆行驶数据集（vehicle_traffic_data.csv），包含以下字段：\nVehicleID: 车辆ID\nDriverName: 驾驶员姓名\nAge: 年龄\nGender: 性别（Male/Female）\nSpeed: 车速（km/h）\nTravelDistance: 行驶距离（km）\nTravelTime: 行驶时间（min）\nTrafficEvent: 交通事件（Normal, Accident, Traffic Jam, Breakdown）\n你作为人工智能训练师，根据提供的vehicle_traffic_data.csv数据集和Python代码框架（1.1.5.ipynb），完成以下数据的采集、处理和审核任务，确保数据的准确性和可靠性。请按照以下要求完成任务，确保结果准确并保存相应的截图。\n（1）数据采集：\n通过运行Python代码（1.1.5.ipynb），从本地文件vehicle_traffic_data.csv中读取数据，并将数据加载到DataFrame中。显示前5行数据截图以JPG的格式保存，命名为“1.1.5-1”。\n（2）数据清洗与预处理： \n通过运行Python代码（1.1.5.ipynb）对数据进行清洗和预处理，具体要求如下：\n处理缺失值：对缺失值进行删除。\n数据类型转换：确保每个字段的数据类型正确。\n处理异常值：删除不合理的年龄、车速、行驶距离和行驶时间。\n清洗后的数据保存为新文件cleaned_vehicle_traffic_data.csv。\n（3）数据合理性审核： 通过运行Python代码审核以下字段的合理性：\n年龄：应在18到70岁之间。\n车速：应在0到200 km/h之间。\n行驶距离：应在1到1000 km之间。\n行驶时间：应在1到1440分钟（24小时）之间。\n对不合理的数据进行标记，并将审核结果截图以JPG的格式保存，命名为“1.1.5-2”。\n（4）数据统计：\n通过运行Python代码（1.1.5.ipynb），完成以下数据统计任务：\n统计每种交通事件的发生次数。\n统计不同性别的平均车速、行驶距离和行驶时间。\n统计不同年龄段的驾驶员数（18-25岁、26-35岁、36-45岁、46-55岁、56-65岁、65岁以上）。\n将统计结果分别截图以JPG的格式保存，分别命名为“1.1.5-3”、“1.1.5-4”、“1.1.5-5”。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据采集流程；\n（2）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程；\n（3）能结合人工智能技术要求和业务特征，设计整套业务数据审核流程；","quality":"（1）数据完整性：数据无缺失，每项记录完整。\n（2）数据合理性：所有数值在合理范围内，无异常点。\n（3）数据一致性：字段类型正确，数据格式统一。\n（4）分析准确性：统计结果反映真实数据分布，无偏差。","rubric":[{"no":1,"score":2,"desc":"从本地文件中读取数据的代码正确得2分"},{"no":2,"score":2,"desc":"打印数据的前5条记录得代码正确：得2分"},{"no":3,"score":2,"desc":"处理缺失值的代码正确得2分；"},{"no":4,"score":1,"desc":"Age数据类型转换的代码得1分；"},{"no":5,"score":1,"desc":"Speed数据类型转换的代码正确得1分；"},{"no":6,"score":1,"desc":"TravelDistance数据类型转换的代码正确得1分；"},{"no":7,"score":1,"desc":"TravelTime数据类型转换的代码正确得1分；"},{"no":8,"score":2,"desc":"处理异常值的代码正确得2分；"},{"no":9,"score":1,"desc":"保存清洗后的数据代码正确得1分；"},{"no":10,"score":1,"desc":"cleaned_vehicle_traffic_data.csv文件正确：得1分；"},{"no":11,"score":2,"desc":"审核字段合理性代码正确得2分；"},{"no":12,"score":2,"desc":"统计每种交通事件的发生次数代码正确得2分；"},{"no":13,"score":2,"desc":"统计不同性别的平均车速、行驶距离和行驶时间代码正确得2分；"},{"no":14,"score":5,"desc":"统计不同年龄段的驾驶员数代码正确得5分：每空1分，总计得5分；"}],"max":25,"mod":"1.1","modName":"数据采集与处理","seq":4,"subs":[{"no":1,"text":"数据采集： 通过运行Python代码（1.1.5.ipynb），从本地文件vehicle_traffic_data.csv中读取数据，并将数据加载到DataFrame中。显示前5行数据截图以JPG的格式保存，命名为“1.1.5-1”。"},{"no":2,"text":"数据清洗与预处理： 通过运行Python代码（1.1.5.ipynb）对数据进行清洗和预处理，具体要求如下： 处理缺失值：对缺失值进行删除。 数据类型转换：确保每个字段的数据类型正确。 处理异常值：删除不合理的年龄、车速、行驶距离和行驶时间。 清洗后的数据保存为新文件cleaned_vehicle_traffic_data.csv。"},{"no":3,"text":"数据合理性审核： 通过运行Python代码审核以下字段的合理性： 年龄：应在18到70岁之间。 车速：应在0到200 km/h之间。 行驶距离：应在1到1000 km之间。 行驶时间：应在1到1440分钟（24小时）之间。 对不合理的数据进行标记，并将审核结果截图以JPG的格式保存，命名为“1.1.5-2”。"},{"no":4,"text":"数据统计： 通过运行Python代码（1.1.5.ipynb），完成以下数据统计任务： 统计每种交通事件的发生次数。 统计不同性别的平均车速、行驶距离和行驶时间。 统计不同年龄段的驾驶员数（18-25岁、26-35岁、36-45岁、46-55岁、56-65岁、65岁以上）。 将统计结果分别截图以JPG的格式保存，分别命名为“1.1.5-3”、“1.1.5-4”、“1.1.5-5”。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"1.2.1","name":"顾客评价情感识别业务模块效果优化","minutes":30,"site":"（1）人工智能训练师主机1台。","task":"在某电商平台的顾客评价情感识别中，用户反映的主要问题包括：情感识别准确性不高，导致分析结果偏差；响应速度慢，用户需长时间等待识别结果；用户界面不友好，操作复杂；缺乏定制化服务，无法满足特定需求。这些问题影响了用户的购物体验和满意度，需进行优化。 \n（1）请列举顾客评价情感识别业务模块中用户反映最强烈的两个问题，并解释这两个问题为什么会让用户感到不满，影响他们的使用体验。\n将上述答案写在1.2.1.docx答题卷上，题号为“1.2.1-1”。\n（2）请设计一个优化顾客评价情感识别业务模块的方案，包括关键的实施步骤和你期望的优化效果。要求方案具体、可行，能够有效提升用户体验和服务质量。\n将上述答案写在1.2.1.docx答题卷上，题号为“1.2.1-2”。","skills":"（1）能够结合业务知识，识别业务流程中单一模块的问题； \n（2）能够结合人工智能技术设计业务模块优化方案并推动实现。","quality":"（1）深刻理解数据，细致分析。","rubric":[{"no":1,"score":6,"desc":"1.2.1-1每列举1个问题+3分，总共6分；"},{"no":2,"score":6,"desc":"1.2.1-1每列举1个问题包含合理解释+3分，总共6分；"},{"no":3,"score":3,"desc":"1.2.1-2每列举1个关键步骤+1分，总共3分；"},{"no":4,"score":6,"desc":"1.2.1-2每列举1个关键步骤详细可行+2分，总共6分；"},{"no":5,"score":4,"desc":"1.2.1-2每列举1个期望的优化效果+1分，总共4分；"}],"max":25,"mod":"1.2","modName":"业务模块效果优化","seq":5,"subs":[{"no":1,"text":"请列举顾客评价情感识别业务模块中用户反映最强烈的两个问题，并解释这两个问题为什么会让用户感到不满，影响他们的使用体验。 将上述答案写在1.2.1.docx答题卷上，题号为“1.2.1-1”。"},{"no":2,"text":"请设计一个优化顾客评价情感识别业务模块的方案，包括关键的实施步骤和你期望的优化效果。要求方案具体、可行，能够有效提升用户体验和服务质量。 将上述答案写在1.2.1.docx答题卷上，题号为“1.2.1-2”。"}]},{"code":"1.2.2","name":"老年人健康监测与管理服务业务模块效果优化","minutes":30,"site":"（1）人工智能训练师主机1台。","task":"某智慧养老平台的心率监测模块目前存在数据准确性不高、异常预警响应慢等问题，影响了老年人健康监测的体验和服务质量。作为人工智能训练师，你需要结合业务知识和人工智能技术，对该模块进行优化设计与实现。\n（1）列出心率监测模块当前存在的具体问题，如数据准确性、异常预警响应等；简述这些问题对老年人健康监测的影响；指出导致这些问题的主要技术或流程原因。\n将上述答案写在1.2.2.docx答题卷上，题号为“1.2.2-1”。\n（2）简述针对心率监测模块问题的优化方案，可涉及技术、流程等方面；列出优化方案的关键实施步骤，如数据采集、预处理、模型训练等；概述如何协调团队资源以确保优化方案的实现，并简述预期效果。\n将上述答案写在1.2.2.docx答题卷上，题号为“1.2.2-2”。","skills":"（1）能够结合业务知识，识别业务流程中单一模块的问题； \n（2）能够结合人工智能技术设计业务模块优化方案并推动实现。","quality":"（1）深刻理解数据，细致分析。","rubric":[{"no":1,"score":4,"desc":"1.2.2-1心率监测模块存在的问题，每列出1个+2分，总共4分；"},{"no":2,"score":4,"desc":"1.2.2-1对老年人健康监测的影响，每列出1个+2分，总共4分；"},{"no":3,"score":4,"desc":"1.2.2-1导致问题的主要技术或流程原因，每列出1个+2分，总共4分；"},{"no":4,"score":6,"desc":"1.2.2-2优化方案，每列出1个+2分，总共6分；"},{"no":5,"score":6,"desc":"1.2.2-2优化方案的关键实施步骤，每列出1个+2分，总共6分；"},{"no":6,"score":1,"desc":"1.2.2-2清晰概述团队资源协调方式，确保方案实施，并简述合理的预期效果；"}],"max":25,"mod":"1.2","modName":"业务模块效果优化","seq":6,"subs":[{"no":1,"text":"列出心率监测模块当前存在的具体问题，如数据准确性、异常预警响应等；简述这些问题对老年人健康监测的影响；指出导致这些问题的主要技术或流程原因。 将上述答案写在1.2.2.docx答题卷上，题号为“1.2.2-1”。"},{"no":2,"text":"简述针对心率监测模块问题的优化方案，可涉及技术、流程等方面；列出优化方案的关键实施步骤，如数据采集、预处理、模型训练等；概述如何协调团队资源以确保优化方案的实现，并简述预期效果。 将上述答案写在1.2.2.docx答题卷上，题号为“1.2.2-2”。"}]},{"code":"1.2.3","name":"智慧金融服务业务模块效果优化","minutes":30,"site":"（1）人工智能训练师主机1台。","task":"某智慧金融服务平台在数据处理和异常预警方面目前存在明显短板，具体表现为数据准确性不高、异常预警响应慢等，这些问题直接削弱了用户金融健康监测的体验和服务质量。作为人工智能训练师，你的任务是融合金融业务知识与人工智能技术，对该平台的相关模块进行优化设计与实现。\n（1）请列举智慧金融服务业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。\n将上述答案写在1.2.3.docx答题卷上，题号为“1.2.3-1”。\n（2）假设你要优化智慧金融服务业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。\n将上述答案写在1.2.3.docx答题卷上，题号为“1.2.3-2”。","skills":"（1）能够结合业务知识，识别业务流程中单一模块的问题； \n（2）能够结合人工智能技术设计业务模块优化方案并推动实现。","quality":"（1）深刻理解数据，细致分析。","rubric":[{"no":1,"score":6,"desc":"1.2.3-1智慧金融服务业务模块中用户反映最强烈的问题，每列出1个+2分，总共6分；"},{"no":2,"score":6,"desc":"1.2.3-1对每个问题进行合理解释，说明为什么会让用户感到不满，以及如何影响他们的使用体验，每个解释+2分，总共6分；"},{"no":3,"score":6,"desc":"1.2.3-2设计出合理的优化方案包含关键的实施步骤，每列出1个+2分，总共6分；"},{"no":4,"score":6,"desc":"1.2.3-2对每个实施步骤进行详细的描述和解释，每个解释+2分，总共6分；"},{"no":5,"score":1,"desc":"1.2.3-2清晰描述期望的优化效果，包括用户体验和服务质量的提升,总共1分；"}],"max":25,"mod":"1.2","modName":"业务模块效果优化","seq":7,"subs":[{"no":1,"text":"请列举智慧金融服务业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。 将上述答案写在1.2.3.docx答题卷上，题号为“1.2.3-1”。"},{"no":2,"text":"假设你要优化智慧金融服务业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。 将上述答案写在1.2.3.docx答题卷上，题号为“1.2.3-2”。"}]},{"code":"1.2.4","name":"智能卖点生成系统业务模块效果优化","minutes":30,"site":"（1）人工智能训练师主机1台。","task":"针对智能卖点生成系统，目前用户反馈中存在卖点生成不准确、缺乏个性化定制等一些显著的问题，这些问题直接影响了用户的使用体验和系统的服务质量。作为人工智能训练师，任务是结合人工智能技术和业务知识，对该系统的相关模块进行优化设计与实现。\n（1）请列举智能卖点生成系统业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。\n将上述答案写在1.2.4.docx答题卷上，题号为“1.2.4-1”。\n（2）假设你要优化智能卖点生成系统业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。\n将上述答案写在1.2.4.docx答题卷上，题号为“1.2.4-2”。","skills":"（1）能够结合业务知识，识别业务流程中单一模块的问题； \n（2）能够结合人工智能技术设计业务模块优化方案并推动实现。","quality":"（1）深刻理解数据，细致分析。","rubric":[{"no":1,"score":6,"desc":"1.2.4-1智能卖点生成系统业务模块中用户反映最强烈的问题，每列出1个+2分，总共6分；"},{"no":2,"score":6,"desc":"1.2.4-1对每个问题进行合理解释，说明为什么会让用户感到不满，以及如何影响他们的使用体验，每个解释+2分，总共6分；"},{"no":3,"score":6,"desc":"1.2.4-2针对智能卖点生成系统的优化方案包括关键的实施步骤，每列出1个+2分，总共6分；"},{"no":4,"score":6,"desc":"1.2.4-2对每个实施步骤进行详细的描述和解释，每个描述和解释+2分，总共6分；"},{"no":5,"score":1,"desc":"1.2.4-2清晰描述期望的优化效果，包括用户体验和服务质量的提升，总共1分；"}],"max":25,"mod":"1.2","modName":"业务模块效果优化","seq":8,"subs":[{"no":1,"text":"请列举智能卖点生成系统业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。 将上述答案写在1.2.4.docx答题卷上，题号为“1.2.4-1”。"},{"no":2,"text":"假设你要优化智能卖点生成系统业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。 将上述答案写在1.2.4.docx答题卷上，题号为“1.2.4-2”。"}]},{"code":"1.2.5","name":"腾讯云智能数智人系统业务模块效果优化","minutes":30,"site":"（1）人工智能训练师主机1台。","task":"针对腾讯云智能数智人系统，目前用户反馈中存在一些显著的问题，如数智人响应不准确、缺乏个性化交互能力等，这些问题直接影响了用户的使用体验和系统的服务质量。作为人工智能训练师，任务是结合人工智能技术和业务知识，对该系统的相关模块进行优化设计与实现。\n（1）请列举腾讯云智能数智人系统业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。\n将上述答案写在1.2.5.docx答题卷上，题号为“1.2.5-1”。\n（2）设你要优化腾讯云智能数智人系统业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。\n将上述答案写在1.2.5.docx答题卷上，题号为“1.2.5-2”。","skills":"（1）能够结合业务知识，识别业务流程中单一模块的问题； \n（2）能够结合人工智能技术设计业务模块优化方案并推动实现。","quality":"（1）深刻理解数据，细致分析","rubric":[{"no":1,"score":6,"desc":"1.2.5-1腾讯云智能数智人系统业务模块中用户反映最强烈的问题，每列出1个+2分，总共6分；"},{"no":2,"score":6,"desc":"1.2.5-1对每个问题进行合理解释，说明为什么会让用户感到不满，以及如何影响他们的使用体验，每个解释+2分，总共6分；"},{"no":3,"score":6,"desc":"1.2.5-2提供了针对腾讯云智能数智人系统的优化方案，包括关键的实施步骤，每列出1个+2分，总共6分；"},{"no":4,"score":6,"desc":"1.2.5-2对每个实施步骤进行详细的描述和解释，每个描述和解释+2分，总共6分；"},{"no":5,"score":1,"desc":"1.2.5-2清晰描述期望的优化效果，包括用户体验和服务质量的提升，总共1分；"}],"max":25,"mod":"1.2","modName":"业务模块效果优化","seq":9,"subs":[{"no":1,"text":"请列举腾讯云智能数智人系统业务模块中用户反映最强烈的几个问题，并解释这些问题为什么会让用户感到不满，影响他们的使用体验。 将上述答案写在1.2.5.docx答题卷上，题号为“1.2.5-1”。"},{"no":2,"text":"设你要优化腾讯云智能数智人系统业务模块，以提升用户体验和服务质量。请设计一个优化方案，列出关键的实施步骤，并描述你期望的优化效果。 将上述答案写在1.2.5.docx答题卷上，题号为“1.2.5-2”。"}]},{"code":"2.1.1","name":"智慧交通中燃油效率模型的数据清洗和标注流程设计","minutes":20,"site":"(1)人工智能训练师主机 1 台； \n(2)Python 编译环境； \n(3)汽车燃油效率数据集（auto-mpg.csv）；","task":"在现代交通中，燃油效率（MPG）是衡量汽车性能和交通系统优化的重要指标之一。高效的燃油利用不仅能够降低车辆运营成本，还能减少碳排放，促进环保。开发一个用于预测汽车燃油效率的模型可以帮助智慧交通系统优化路线规划和车辆调度，从而提升整体交通效率和减少能源消耗。此外，这样的模型还可以帮助消费者做出更明智的购车决策，并帮助厂商优化汽车设计。\n现要求根据提供的汽车燃油效率数据集，补全2.1.1.ipynb代码。选择合适的特征，开发一个燃油效率预测模型。在开发预测模型之前，首先要对数据进行数据清洗和标注，请完成下面的数据预处理任务，并设计一套标注流程规范：\n(1)正确加载数据集，并显示前五行的数据及数据类型。\n(2)检查数据集中的缺失值并删除缺失值所在的行。\n(3)将“horsepower”列转换为数值类型，并处理转换中的异常值。\n(4)对数值型数据进行标准化处理，确保数据在同一量纲下进行分析。\n(5)根据业务需求和数据特性，选择对燃油效率预测最有用的特征：选择以下特征：'cylinders'、'displacement'、'horsepower'、'weight'、'acceleration'、'model year'、'origin'\n(6)将“mpg”设为目标变量并标注；\n(7)对数据进行标注和划分；\n(8)保存处理后的数据，并命名为：2.1.1_cleaned_data.csv，保存到考生文件夹；\n(9)制定数据清洗和标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.1.docx”，保存到考生文件夹；\n(10)将以上代码以及运行结果，以html格式保存并命名为2.1.1.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计数据清洗和标注流程； \n（2）能结合人工智能技术要求和业务特征，制定数据清洗和标注规范。","quality":"（1）深入理解业务，训练符合业务需求的模型","rubric":[{"no":1,"score":1,"desc":"数据集正确加载得1分；"},{"no":2,"score":2,"desc":"检查缺失值得1分，删除缺失值得1分，总计得2分；"},{"no":3,"score":1,"desc":"处理转换中的异常值得1分；"},{"no":4,"score":1,"desc":"对数据进行标准化处理得1分；"},{"no":5,"score":1,"desc":"选择特征得1分；"},{"no":6,"score":2,"desc":"创建自变量得1分，目标变量得1分，总计得2分；"},{"no":7,"score":1,"desc":"数据集划分得1分；"},{"no":8,"score":1,"desc":"保存处理后的数据得1分；"},{"no":9,"score":2,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得2分"},{"no":10,"score":3,"desc":"回答数据标注规范：每回答正确1个规范点，得1分，最高得3分"}],"max":15,"mod":"2.1","modName":"数据清洗和标注","seq":10,"subs":[]},{"code":"2.1.2","name":"低碳生活行为影响因素数据清洗和标注流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）大学生低碳生活行为的影响因素数据集。","task":"在应对气候变化的背景下，了解和促进低碳生活行为变得越来越重要。现要求根据提供的“大学生低碳生活行为的影响因素数据集”，选择合适的特征，开发一个预测大学生低碳生活行为的模型。提供的数据集样本数据包含300多个关于大学生低碳生活行为的自变量和因变量。自变量为主观规范、知觉行为控制、低碳行为态度，中介变量为行为意愿，因变量为低碳生活行为。同时，性别、生源地、月生活费作为控制变量进行研究。在开发预测模型之前，首先要对数据进行数据清洗和标注。补全2.1.2.ipynb代码。完成下面的数据预处理任务，并设计一套标注流程规范：\n（1）正确加载数据集，并显示前五行的数据；\n（2）检查数据集中的缺失值，使用删除包含缺失值的行的办法处理，记录缺失值处理后的数据行数；\n（3）检查数据集中的重复值并删除所有重复值，并记录删除的行数；\n（4）对数值型数据进行标准化处理，确保数据在同一量纲下进行分析；\n（5）根据业务需求和数据特性，选择对低碳生活行为预测最有用的特征，将“低碳行为积极性”设为目标变量并标注。选择以下特征：\n1.您的性别○男性 ○女性\n2.您的年级○大一 ○大二 ○大三 ○大四\n3.您的生源地○农村 ○城镇（乡镇） ○地县级城市 ○省会城市及直辖市\n4.您的月生活费○≦1,000元 ○1,001-2,000元 ○2,001-3,000元 ○≧3,001元\n5.您进行过绿色低碳的相关生活方式吗?\n6.您觉得“低碳”，与你的生活关系密切吗？\n7.低碳生活是否会成为未来的主流生活方式？\n8.您是否认为低碳生活会提高您的生活质量？\n（6）对数据进行划分（8:2）；\n（7）保存处理后的数据，并命名为：2.1.2_cleaned_data.csv，保存到考生文件夹；\n（8）制定数据清洗和标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.2.docx”，保存到考生文件夹；\n（9）将以上代码以及运行结果，以html格式保存并命名为2.1.2.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计数据清洗和标注流程； \n（2）能结合人工智能技术要求和业务特征，制定数据清洗和标注规范。","quality":"（1）数据预处理步骤完整，方法选择合理； \n（2）代码实现正确，结果符合预期。","rubric":[{"no":1,"score":1,"desc":"数据集正确加载得1分；"},{"no":2,"score":2,"desc":"删除缺失值所在行正确得1分，获取处理前和处理后的数据行数正确得1分，总计得2分；"},{"no":3,"score":1,"desc":"删除重复的数据正确得1分；"},{"no":4,"score":1,"desc":"对数据进行标准化处理正确得1分；"},{"no":5,"score":1,"desc":"选择特征正确得1分；"},{"no":6,"score":1,"desc":"创建目标变量正确得1分；"},{"no":7,"score":1,"desc":"数据划分正确得1分；"},{"no":8,"score":2,"desc":"合并处理后的数据正确得1分，保存处理后的数据正确得1分，总计得2分；"},{"no":9,"score":2,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得2分；"},{"no":10,"score":3,"desc":"回答数据标注规范：每回答正确1个规范点，得1分，最高得3分；"}],"max":15,"mod":"2.1","modName":"数据清洗和标注","seq":11,"subs":[{"no":1,"text":"正确加载数据集，并显示前五行的数据；"},{"no":2,"text":"检查数据集中的缺失值，使用删除包含缺失值的行的办法处理，记录缺失值处理后的数据行数；"},{"no":3,"text":"检查数据集中的重复值并删除所有重复值，并记录删除的行数；"},{"no":4,"text":"对数值型数据进行标准化处理，确保数据在同一量纲下进行分析；"},{"no":5,"text":"根据业务需求和数据特性，选择对低碳生活行为预测最有用的特征，将“低碳行为积极性”设为目标变量并标注。选择以下特征： 1.您的性别○男性 ○女性 2.您的年级○大一 ○大二 ○大三 ○大四 3.您的生源地○农村 ○城镇（乡镇） ○地县级城市 ○省会城市及直辖市 4.您的月生活费○≦1,000元 ○1,001-2,000元 ○2,001-3,000元 ○≧3,001元 5.您进行过绿色低碳的相关生活方式吗? 6.您觉得“低碳”，与你的生活关系密切吗？ 7.低碳生活是否会成为未来的主流生活方式？ 8.您是否认为低碳生活会提高您的生活质量？"},{"no":6,"text":"对数据进行划分（8:2）；"},{"no":7,"text":"保存处理后的数据，并命名为：2.1.2_cleaned_data.csv，保存到考生文件夹；"},{"no":8,"text":"制定数据清洗和标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.2.docx”，保存到考生文件夹；"},{"no":9,"text":"将以上代码以及运行结果，以html格式保存并命名为2.1.2.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"2.1.3","name":"信用评分模型数据清洗和标注流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Finance数据集。","task":"互联网金融飞速发展，使得个人金融理财变得越来越容易。而其中信用评分技术是一种对贷款申请人（信用卡申请人）做风险评估分值的统计模型，可以根据客户提供的资料、客户的历史数据、第三方平台数据（芝麻分、京东、微信等），对客户的信用进行评估。现要求根据提供的Finance数据集，选择合适的特征，开发一个申请的评分模型，对未来一段时间内借贷人出现违约的概率进行预测，对客户信用进行评估打分。提供的数据集样本数据一共15000条，10个自变量，1个因变量（SeriousDlqin2yrs）。在开发评分模型之前，首先要对数据进行数据清洗，请补全2.1.3.ipynb代码完成下面的数据预处理任务，并设计一套标注流程规范：\n（1）正确加载数据集，并显示前五行的数据；\n（2）检查数据集中的异常值并处理异常值，使用箱线图检测异常值，使用IQR方法处理异常值；\n设置图像的尺寸为12英寸宽和8英寸高；\n将画布分成3行4列，总共可以容纳12个子图；\n（3）检查数据集中的重复值并删除所有重复值，并记录删除的行数；\n（4）对数据进行归一化处理；\n（5）创建新的特征IncomeToDebtRatio，MonthlyIncome，并添加到数据集中；\n（6）将SeriousDlqin2yrs设为目标变量并标注；\n（7）对数据进行划分；\n（8）保存处理后的数据，并命名为：2.1.3_cleaned_data.csv，保存到考生文件夹；\n（9）制定数据清洗和特征工程规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.3.docx”，保存到考生文件夹；\n（10）将以上代码以及运行结果，以html格式保存并命名为2.1.3.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能进行数据清洗和特征工程，包括缺失值处理、异常值处理、数据标准化和特征创建； \n（2）能使用Python编程实现上述数据预处理和特征工程步骤。","quality":"（1）数据预处理步骤完整，方法选择合理。 \n（2）代码实现正确，结果符合预期","rubric":[{"no":1,"score":1,"desc":"数据集正确加载，显示前五行的数据得1分；报错或无显示不得分；"},{"no":2,"score":2,"desc":"使用IQR方法处理和移除异常值正确得2分；"},{"no":3,"score":1,"desc":"正确处理重复值得1分；"},{"no":4,"score":1,"desc":"对数据进行归一化处理得1分；"},{"no":5,"score":1,"desc":"设定目标变量正确得1分；"},{"no":6,"score":2,"desc":"定义特征正确得1分，标注目标变量正确得1分，总计得2分；"},{"no":7,"score":1,"desc":"数据划分正确得1分；"},{"no":8,"score":1,"desc":"保存处理后的数据得1分；"},{"no":9,"score":3,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得3分；"},{"no":10,"score":2,"desc":"回答特征工程规范：每回答正确1个规范点，得1分，最高得2分；"}],"max":15,"mod":"2.1","modName":"数据清洗和标注","seq":12,"subs":[{"no":1,"text":"正确加载数据集，并显示前五行的数据；"},{"no":2,"text":"检查数据集中的异常值并处理异常值，使用箱线图检测异常值，使用IQR方法处理异常值； 设置图像的尺寸为12英寸宽和8英寸高； 将画布分成3行4列，总共可以容纳12个子图；"},{"no":3,"text":"检查数据集中的重复值并删除所有重复值，并记录删除的行数；"},{"no":4,"text":"对数据进行归一化处理；"},{"no":5,"text":"创建新的特征IncomeToDebtRatio，MonthlyIncome，并添加到数据集中；"},{"no":6,"text":"将SeriousDlqin2yrs设为目标变量并标注；"},{"no":7,"text":"对数据进行划分；"},{"no":8,"text":"保存处理后的数据，并命名为：2.1.3_cleaned_data.csv，保存到考生文件夹；"},{"no":9,"text":"制定数据清洗和特征工程规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.3.docx”，保存到考生文件夹；"},{"no":10,"text":"将以上代码以及运行结果，以html格式保存并命名为2.1.3.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"2.1.4","name":"医疗研究数据清洗和标注设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）职业人群体检数据集。","task":"随着医学技术的进步和医疗资源的丰富，医疗研究在改善患者治疗效果、提升医疗服务质量方面起到了重要作用。研究人员通过分析大量患者的治疗数据，能够评估不同治疗方案的效果，发现潜在的健康问题，并提出针对性的治疗建议。这不仅可以帮助患者获得更好的治疗效果，还能为医疗机构优化资源配置、提升服务水平提供重要依据。\n现提供一份医疗研究数据集，训练集样本数据一共5441条记录。请补全2.1.4.ipynb代码，完成下面的数据预处理任务：\n1、加载数据集，查看表的数据类型，表结构和显示每一列的空缺值数量；\n2、将“就诊日期”和“诊断日期”规范为“yyyy-mm-dd”格式，并将“病人ID”列名改为“患者ID”，显示修改后的表结构；\n3、增加“诊断延迟”（诊断日期-就诊日期）和“病程”（当前日期-诊断日期）两列，删除不合理的数据（如负数，年龄为几百岁等）；\n4、检查数据集中的重复值并删除所有重复值，并记录删除的行数；\n5、对数据段[年龄，体重，身高]进行归一化处理；\n6、统计不同疾病类型的治疗结果分布，并画出柱状图；\n7、分析年龄和疾病严重程度的关系，绘制出散点图；\n8、保存处理后的数据，并命名为：2.1.4_cleaned_data.csv，保存到考生文件夹；\n9、制定数据清洗和数据标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.4.docx”，保存到考生文件夹；\n10、将以上代码以及运行结果，以html格式保存并命名为2.1.4.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计数据清洗和标注流程； \n（2）能结合人工智能技术要求和业务特征，制定数据清洗和标注规范。","quality":"（1）深入理解业务，训练符合业务需求的模型。","rubric":[{"no":1,"score":2,"desc":"加载数据集并指定编码为gbk正确得1分，查看表结构基本信息正确得1分，总计得2分；"},{"no":2,"score":1,"desc":"修改列名正确得1分；"},{"no":3,"score":2,"desc":"增加列操作正确得1分，删除不合理数据得1分，总计得2分；"},{"no":4,"score":1,"desc":"删除重复值正确得1分；"},{"no":5,"score":1,"desc":"数据归一化处理得1分；"},{"no":6,"score":1,"desc":"绘制柱状图正确得1分；"},{"no":7,"score":1,"desc":"正确绘制散点图得1分；"},{"no":8,"score":1,"desc":"保存处理后的数据正确得1分；"},{"no":9,"score":2,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得2分；"},{"no":10,"score":3,"desc":"回答数据标注规范：每回答正确1个规范点，得1分，最高得3分；"}],"max":15,"mod":"2.1","modName":"数据清洗和标注","seq":13,"subs":[]},{"code":"2.1.5","name":"健康与营养咨询数据预处理与数据规范设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）健康咨询客户数据集。","task":"在健康与营养咨询领域，客户的健康数据是评估其饮食和生活方式建议的重要依据。通过对客户健康数据的分析，可以帮助健康咨询师更准确地评估客户的健康状况，并制定个性化的营养和健康管理计划。现提供一份健康咨询客户数据集。请补全2.1.5.ipynb代码，完成下面的数据预处理任务：\n（1）加载数据集：查看表的数据类型，表结构和显示每一列的空缺值数量；\n（2）缺失值处理：对于含有缺失值的行进行删除操作；\n（3）数据类型转换：将“Your age”列的数据类型转换为整数类型，并处理其中的异常值；\n（4）数据去重：检查数据集中的重复值并删除所有重复值，并记录删除的行数；\n（5）数据归一化处理：对“如何形容你的当前健身水平？”（How do you describe your current level of fitness ?）列中的数据进行归一化处理；\n（6）绘制健身频率分布的饼图；\n（7）对数据进行标注划分；\n（8）保存处理后的数据，并命名为：2.1.5_cleaned_data.csv，保存到考生文件夹；\n（9）制定数据清洗和数据标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.5.docx”，保存到考生文件夹；\n（10）将以上代码以及运行结果，以html格式保存并命名为2.1.5.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计数据清洗和标注流程； \n（2）能结合人工智能技术要求和业务特征，制定数据清洗和标注规范。","quality":"（1）深入理解业务，训练符合业务需求的模型。","rubric":[{"no":1,"score":2,"desc":"数据集正确加载的1分，查看表结构基本信息得1分，总共2分；"},{"no":2,"score":1,"desc":"查看每一列的空缺值数量正确得1分；"},{"no":3,"score":1,"desc":"删除含有缺失值的行正确得1分；"},{"no":4,"score":1,"desc":"将“Your age”列的数据类型转换为整数类型并处理异常值得1分；"},{"no":5,"score":1,"desc":"删除所有重复值正确得1分；"},{"no":6,"score":1,"desc":"对数据进行归一化处理得1分；"},{"no":7,"score":1,"desc":"绘制健身频率分布的饼图得1分；"},{"no":8,"score":1,"desc":"对数据集进行划分正确得1分；"},{"no":9,"score":1,"desc":"保存处理后的数据正确得1分；"},{"no":10,"score":2,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得2分；"},{"no":11,"score":3,"desc":"回答数据标注规范：每回答正确1个规范点，得1分，最高得3分；"}],"max":15,"mod":"2.1","modName":"数据清洗和标注","seq":14,"subs":[{"no":1,"text":"加载数据集：查看表的数据类型，表结构和显示每一列的空缺值数量；"},{"no":2,"text":"缺失值处理：对于含有缺失值的行进行删除操作；"},{"no":3,"text":"数据类型转换：将“Your age”列的数据类型转换为整数类型，并处理其中的异常值；"},{"no":4,"text":"数据去重：检查数据集中的重复值并删除所有重复值，并记录删除的行数；"},{"no":5,"text":"数据归一化处理：对“如何形容你的当前健身水平？”（How do you describe your current level of fitness ?）列中的数据进行归一化处理；"},{"no":6,"text":"绘制健身频率分布的饼图；"},{"no":7,"text":"对数据进行标注划分；"},{"no":8,"text":"保存处理后的数据，并命名为：2.1.5_cleaned_data.csv，保存到考生文件夹；"},{"no":9,"text":"制定数据清洗和数据标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.5.docx”，保存到考生文件夹；"},{"no":10,"text":"将以上代码以及运行结果，以html格式保存并命名为2.1.5.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"2.2.1","name":"智能信用评分Logistic回归模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Finance数据集。","task":"互联网金融飞速发展，使得个人金融理财变得越来越容易。而其中信用评分技术是一种对贷款申请人（信用卡申请人）做风险评估分值的统计模型，可以根据客户提供的资料、客户的历史数据、第三方平台数据（芝麻分、京东、微信等），对客户的信用进行评估。现要求根据提供的finance数据集，补全2.2.1.ipynb代码。选择合适的特征，开发一个申请的评分模型，利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n（1）正确加载数据集，显示前五行的数据。\n（2）使用Logistic模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.1_model.pkl保存到考生文件夹，结果文件以2.2.1_results.txt保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，命名2.2.1_report.txt，保存到考生文件夹\n（4）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.1.docx”，保存到考生文件夹。\n（5）运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.1_results_xg.txt保存到考生文件夹。\n（6）将以上代码以及运行结果，以html格式保存并命名为2.2.1.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。\n数据集说明：\nUnnamed: 0 - 索引号。\nSeriousDlqin2yrs - 个人在过去两年内是否出现过严重的拖欠（1 表示有严重拖欠，0 表示没有）。\nRevolvingUtilizationOfUnsecuredLines - 这是指个人未偿还的信用额度与总信用额度的比例。\nage - 客户的年龄。\nNumberOfTime30-59DaysPastDueNotWorse - 在过去一段时间内，贷款逾期30至59天的次数。\nDebtRatio - 债务比率。\nMonthlyIncome - 客户的月收入。\nNumberOfOpenCreditLinesAndLoans - 正在使用的信贷账户或贷款的数量。\nNumberOfTimes90DaysLate - 贷款逾期超过90天的次数。\nNumberRealEstateLoansOrLines - 持有的房地产相关贷款或信贷的数量。\nNumberOfTime60-89DaysPastDueNotWorse - 贷款逾期60至89天的次数。\nNumberOfDependents - 家庭中依赖该个人的人数。","skills":"(1) 能维护日常训练集与测试集。 \n(2) 能使用工具对算法进行训练。 \n(3) 能使用测试工具对人工智能产品的使用进行测试。 \n(4) 能对测试结果进行分析，编写测试报告。 \n(5) 能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1) 深入理解业务，训练符合业务需求的模型。 \n(2) 数据预处理步骤完整，方法选择合理。 \n(3) 代码实现正确，结果符合预期。 \n(4) 测试结果分析全面，报告详细。","rubric":[{"no":1,"score":2,"desc":"正确加载数据集，得1分，显示前五行的数据，得1分，总计得2分；"},{"no":2,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":3,"score":2,"desc":"初始化 Logistic 回归模型得2分；"},{"no":4,"score":2,"desc":"训练 Logistic 回归模型得2分；"},{"no":5,"score":1,"desc":"正确保存Logistic 回归模型文件得1分；"},{"no":6,"score":1,"desc":"使用 Logistic 回归模型在测试集上进行预测得1分；"},{"no":7,"score":2,"desc":"正确计算Logistic 回归模型的准确率得2分；"},{"no":8,"score":2,"desc":"正确处理数据不平衡问题得2分；"},{"no":9,"score":2,"desc":"模型重新训练得2分"},{"no":10,"score":1,"desc":"正确生成新预测结果得1分；"},{"no":11,"score":1,"desc":"正确分析新的测试结果得1分；"},{"no":12,"score":3,"desc":"正确填写2.2.1.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20,"mod":"2.2","modName":"模型开发与测试","seq":15,"subs":[{"no":1,"text":"正确加载数据集，显示前五行的数据。"},{"no":2,"text":"使用Logistic模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.1_model.pkl保存到考生文件夹，结果文件以2.2.1_results.txt保存到考生文件夹。"},{"no":3,"text":"使用测试工具对模型进行测试，并记录测试结果，命名2.2.1_report.txt，保存到考生文件夹"},{"no":4,"text":"对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.1.docx”，保存到考生文件夹。"},{"no":5,"text":"运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.1_results_xg.txt保存到考生文件夹。"},{"no":6,"text":"将以上代码以及运行结果，以html格式保存并命名为2.2.1.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。 数据集说明： Unnamed: 0 - 索引号。 SeriousDlqin2yrs - 个人在过去两年内是否出现过严重的拖欠（1 表示有严重拖欠，0 表示没有）。 RevolvingUtilizationOfUnsecuredLines - 这是指个人未偿还的信用额度与总信用额度的比例。 age - 客户的年龄。 NumberOfTime30-59DaysPastDueNotWorse - 在过去一段时间内，贷款逾期30至59天的次数。 DebtRatio - 债务比率。 MonthlyIncome - 客户的月收入。 NumberOfOpenCreditLinesAndLoans - 正在使用的信贷账户或贷款的数量。 NumberOfTimes90DaysLate - 贷款逾期超过90天的次数。 NumberRealEstateLoansOrLines - 持有的房地产相关贷款或信贷的数量。 NumberOfTime60-89DaysPastDueNotWorse - 贷款逾期60至89天的次数。 NumberOfDependents - 家庭中依赖该个人的人数。"}]},{"code":"2.2.2","name":"智慧交通中燃油效率随机森林模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）汽车燃油效率数据集（auto-mpg.csv）。","task":"在现代交通中，燃油效率（MPG）是衡量汽车性能和交通系统优化的重要指标之一。高效的燃油利用不仅能够降低车辆运营成本，还能减少碳排放，促进环保。开发一个用于预测汽车燃油效率的模型可以帮助智慧交通系统优化路线规划和车辆调度，从而提升整体交通效率和减少能源消耗。此外，这样的模型还可以帮助消费者做出更明智的购车决策，并帮助厂商优化汽车设计。\n现要求根据提供的汽车燃油效率数据集，补全2.2.2.ipynb代码。选择合适的特征，开发一个燃油效率预测模型。利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n（1）正确加载数据集，显示前五行的数据。\n（2）使用线性回归模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以“2.2.2_model.pkl”命名保存到考生文件夹，结果文件以“2.2.2_results.txt”命名保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，以“2.2.2_report.txt”命名保存到考生文件夹。\n（4）运用工具分析算法中错误案例产生的原因并进行纠正，重新进行模型训练，并以“2.2.2_results_rf.txt”命名保存到考生文件夹。\n（5）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案以“2.2.2.docx”命名写到答题卷文件中，并保存到考生文件夹。\n（6）将以上代码以及运行结果，以html格式保存并命名为2.2.2.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。\n数据集说明：\nmpg : 燃油效率，每加仑油可以行驶的英里数。\ncylinders: 发动机气缸的数量。\ndisplacement: 这是指发动机所有气缸的总容积。\nhorsepower: 发动机的马力。\nweight: 车辆的重量。\nacceleration: 加速。\nmodel year: 车辆的生产年份。\norigin: 指的是车辆的制造地或品牌所属国家。\ncar name: 每辆车的具体名称或型号。","skills":"(1) 能维护日常训练集与测试集。 \n(2) 能使用工具对算法进行训练。 \n(3) 能使用测试工具对人工智能产品的使用进行测试。 \n(4) 能对测试结果进行分析，编写测试报告。 \n(5) 能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1) 深入理解业务，训练符合业务需求的模型。 \n(2) 数据预处理步骤完整，方法选择合理。 \n(3) 代码实现正确，结果符合预期。 \n(4) 测试结果分析全面，报告详细。","rubric":[{"no":1,"score":2,"desc":"正确加载数据集得1分，显示前五行的数据得1分，总计得2分；"},{"no":2,"score":2,"desc":"正确处理缺失值得2分；"},{"no":3,"score":2,"desc":"正确定义自变量得1分，因变量得1分，总计得2分；"},{"no":4,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":5,"score":2,"desc":"初始化线性回归模型得2分；"},{"no":6,"score":1,"desc":"训练线性回归模型得1分；"},{"no":7,"score":1,"desc":"保存线性回归模型得1分"},{"no":8,"score":1,"desc":"使用线性回归模型预测得1分；"},{"no":9,"score":1,"desc":"正确输出线性回归模型预测结果得1分；"},{"no":10,"score":1,"desc":"初始化随机森林回归模型得1分；"},{"no":11,"score":1,"desc":"训练随机森林回归模型得1分；"},{"no":12,"score":1,"desc":"正确使用随机森林模型进行预测结果得1分；"},{"no":13,"score":1,"desc":"保存随机森林模型预测结果得1分；"},{"no":14,"score":3,"desc":"正确填写2.2.2.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20,"mod":"2.2","modName":"模型开发与测试","seq":16,"subs":[{"no":1,"text":"正确加载数据集，显示前五行的数据。"},{"no":2,"text":"使用线性回归模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以“2.2.2_model.pkl”命名保存到考生文件夹，结果文件以“2.2.2_results.txt”命名保存到考生文件夹。"},{"no":3,"text":"使用测试工具对模型进行测试，并记录测试结果，以“2.2.2_report.txt”命名保存到考生文件夹。"},{"no":4,"text":"运用工具分析算法中错误案例产生的原因并进行纠正，重新进行模型训练，并以“2.2.2_results_rf.txt”命名保存到考生文件夹。"},{"no":5,"text":"对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案以“2.2.2.docx”命名写到答题卷文件中，并保存到考生文件夹。"},{"no":6,"text":"将以上代码以及运行结果，以html格式保存并命名为2.2.2.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。 数据集说明： mpg : 燃油效率，每加仑油可以行驶的英里数。 cylinders: 发动机气缸的数量。 displacement: 这是指发动机所有气缸的总容积。 horsepower: 发动机的马力。 weight: 车辆的重量。 acceleration: 加速。 model year: 车辆的生产年份。 origin: 指的是车辆的制造地或品牌所属国家。 car name: 每辆车的具体名称或型号。"}]},{"code":"2.2.3","name":"日常运动量随机森林预测模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）fitness analysis数据集。","task":"随着人们健康意识的增强，越来越多的人开始关注日常运动和健康管理。使用提供的训练数据，补全2.2.3.ipynb代码。选择合适的特征，开发一个预测模型，基于个体性别，个体对运动的看法和个人健康评价来预测个体年龄。利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n详细说明如下：\n\n（1）正确加载数据集，并显示前五行的数据\n（2）使用随机森林模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.3_model.pkl保存到考生文件夹，结果文件以2.2.3_results.txt保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，命名2.2.3_report.txt，保存到考生文件夹\n（4）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.3.docx”，保存到考生文件夹。\n（5）运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.3_results_xgb.txt保存到考生文件夹。\n（6）将以上代码以及运行结果，以html格式保存并命名为2.2.3.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"(1) 能维护日常训练集与测试集。 \n(2) 能使用工具对算法进行训练。 \n(3) 能使用测试工具对人工智能产品的使用进行测试。 \n(4) 能对测试结果进行分析，编写测试报告。 \n(5) 能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1) 深入理解业务，训练符合业务需求的模型。 \n(2) 数据预处理步骤完整，方法选择合理。 \n(3) 代码实现正确，结果符合预期。 \n(4) 测试结果分析全面，报告详细","rubric":[{"no":1,"score":2,"desc":"正确加载数据集得1分，显示前五行的数据得1分，总计得2分；"},{"no":2,"score":2,"desc":"将分类变量转为数值变量正确得1分，将年龄段转为数值变量正确得1分，总计得2分；"},{"no":3,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":4,"score":1,"desc":"初始化随机森林模型得1分；"},{"no":5,"score":1,"desc":"训练随机森林模型得1分；"},{"no":6,"score":1,"desc":"保存随机森林模型文件得1分；"},{"no":7,"score":1,"desc":"使用随机森林模型在测试集上进行结果预测得1分；"},{"no":8,"score":1,"desc":"计算随机森林模型训练集以及测试集分数得1分；"},{"no":9,"score":1,"desc":"计算随机森林模型均方误差得1分；"},{"no":10,"score":1,"desc":"计算随机森林模型决定系数得1分；"},{"no":11,"score":1,"desc":"初始化XGBoost回归模型得1分；"},{"no":12,"score":1,"desc":"训练XGBoost回归模型得1分；"},{"no":13,"score":1,"desc":"使用XGBoost回归模型在测试集上进行结果预测得1分；"},{"no":14,"score":1,"desc":"计算XGBoost回归模型训练集以及测试集分数得1分；"},{"no":15,"score":1,"desc":"计算XGBoost回归模型均方误差和决定系数得1分；"},{"no":16,"score":3,"desc":"正确填写2.2.3.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20,"mod":"2.2","modName":"模型开发与测试","seq":17,"subs":[{"no":1,"text":"正确加载数据集，并显示前五行的数据"},{"no":2,"text":"使用随机森林模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.3_model.pkl保存到考生文件夹，结果文件以2.2.3_results.txt保存到考生文件夹。"},{"no":3,"text":"使用测试工具对模型进行测试，并记录测试结果，命名2.2.3_report.txt，保存到考生文件夹"},{"no":4,"text":"对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.3.docx”，保存到考生文件夹。"},{"no":5,"text":"运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.3_results_xgb.txt保存到考生文件夹。"},{"no":6,"text":"将以上代码以及运行结果，以html格式保存并命名为2.2.3.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"2.2.4","name":"低碳生活行为影响因素预测线性回归模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）大学生低碳生活行为的影响因素数据集。","task":"在应对气候变化的背景下，了解和促进低碳生活行为变得越来越重要。现要求根据提供的“大学生低碳生活行为的影响因素数据集”，补全2.2.4.ipynb代码。选择合适的特征，开发一个预测大学生低碳生活行为的模型。利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n（1）正确加载数据集，并显示前五行的数据。\n（2）请使用线性回归模型，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.4_model.pkl保存到考生文件夹，结果文件以2.2.4_results.txt保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，命名2.2.4_report.txt，保存到考生文件夹。\n（4）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.4.docx”，保存到考生文件夹。\n（5）运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.4_results_xg.txt保存到考生文件夹。\n（6）将以上代码以及运行结果，以html格式保存并命名为2.2.4.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"(1) 能维护日常训练集与测试集。 \n(2) 能使用工具对算法进行训练。 \n(3) 能使用测试工具对人工智能产品的使用进行测试。 \n(4) 能对测试结果进行分析，编写测试报告。 \n(5) 能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1) 深入理解业务，训练符合业务需求的模型。 \n(2) 数据预处理步骤完整，方法选择合理。 \n(3) 代码实现正确，结果符合预期。 \n(4) 测试结果分析全面，报告详细。","rubric":[{"no":1,"score":2,"desc":"正确加载数据集得1分，显示前五行的数据得1分，总计得2分；"},{"no":2,"score":1,"desc":"删除不必要的列得1分；"},{"no":3,"score":2,"desc":"正确定义自变量得1分，因变量得1分，总计得2分；"},{"no":4,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":5,"score":1,"desc":"初始化线性回归模型得1分；"},{"no":6,"score":1,"desc":"训练线性回归模型得1分；"},{"no":7,"score":1,"desc":"正确保存线性回归模型文件得1分；"},{"no":8,"score":1,"desc":"使用线性回归模型在测试集上进行结果预测得1分；"},{"no":9,"score":1,"desc":"保存线性回归模型预测的结果得1分；"},{"no":10,"score":2,"desc":"正确计算线性回归模型的均方误差得1分，决定系数得1分，总计得2分；"},{"no":11,"score":1,"desc":"初始化XGBoost模型得1分；"},{"no":12,"score":1,"desc":"训练XGBoost模型得1分；"},{"no":13,"score":1,"desc":"使用XGBoost模型进行预测结果得1分；"},{"no":14,"score":1,"desc":"正确计算XGBoost模型的均方误差和决定系数得1分；"},{"no":15,"score":3,"desc":"正确填写2.2.4.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20,"mod":"2.2","modName":"模型开发与测试","seq":18,"subs":[{"no":1,"text":"正确加载数据集，并显示前五行的数据。"},{"no":2,"text":"请使用线性回归模型，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.4_model.pkl保存到考生文件夹，结果文件以2.2.4_results.txt保存到考生文件夹。"},{"no":3,"text":"使用测试工具对模型进行测试，并记录测试结果，命名2.2.4_report.txt，保存到考生文件夹。"},{"no":4,"text":"对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.4.docx”，保存到考生文件夹。"},{"no":5,"text":"运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.4_results_xg.txt保存到考生文件夹。"},{"no":6,"text":"将以上代码以及运行结果，以html格式保存并命名为2.2.4.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"2.2.5","name":"智能步数预测模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）fitness analysis数据集。","task":"随着健康意识的增强，越来越多的人开始使用智能设备跟踪自己的日常活动。准确预测每日步数对于用户来说至关重要，因为它可以帮助他们更好地管理健康状况，设定合理的运动目标，并提高生活质量。现要求根据提供的预处理好的fitness analysis数据集，补全2.2.5.ipynb代码。选择合适的特征，开发一个步数预测模型，对用户未来一段时间内的每日步数进行预测。利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n（1）正确加载数据集，并显示前五行的数据。\n（2）请使用决策树模型，要求设定自变量和因变量（设定daily_steps为目标变量），并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.5_model.pkl保存到考生文件夹，结果文件以2.2.5_results.txt保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，命名2.2.5_report.txt，保存到考生文件夹。\n（4）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.5.docx”，保存到考生文件夹。\n（5）将以上代码以及运行结果，以html格式保存并命名为2.2.5.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"(1)能维护日常训练集与测试集。 \n(2)能使用工具对算法进行训练。 \n(3)能使用测试工具对人工智能产品的使用进行测试。 \n(4)能对测试结果进行分析，编写测试报告。 \n(5)能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1)深入理解业务，训练符合业务需求的模型。 \n(2)数据预处理步骤完整，方法选择合理。 \n(3)代码实现正确，结果符合预期。 \n(4)测试结果分析全面，报告详细","rubric":[{"no":1,"score":2,"desc":"正确加载数据集得1分，显示前五行的数据得1分，总计得2分；"},{"no":2,"score":2,"desc":"正确将分类变量转为数值变量得1分，设置目标变量得1分，总计得2分；"},{"no":3,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":4,"score":2,"desc":"初始化决策树模型得2分；"},{"no":5,"score":2,"desc":"训练模型得2分；"},{"no":6,"score":1,"desc":"正确保存模型文件得1分；"},{"no":7,"score":1,"desc":"在测试集上进行预测得1分；"},{"no":8,"score":1,"desc":"保存预测结果得1分；"},{"no":9,"score":2,"desc":"正确生成模型测试报告得2分；"},{"no":10,"score":1,"desc":"正确计算模型的均方误差得1分；"},{"no":11,"score":1,"desc":"正确计算模型的平均绝对误差得1分；"},{"no":12,"score":1,"desc":"正确计算模型的决定系数得1分；"},{"no":13,"score":3,"desc":"正确填写2.2.5.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20,"mod":"2.2","modName":"模型开发与测试","seq":19,"subs":[{"no":1,"text":"正确加载数据集，并显示前五行的数据。"},{"no":2,"text":"请使用决策树模型，要求设定自变量和因变量（设定daily_steps为目标变量），并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.5_model.pkl保存到考生文件夹，结果文件以2.2.5_results.txt保存到考生文件夹。"},{"no":3,"text":"使用测试工具对模型进行测试，并记录测试结果，命名2.2.5_report.txt，保存到考生文件夹。"},{"no":4,"text":"对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.5.docx”，保存到考生文件夹。"},{"no":5,"text":"将以上代码以及运行结果，以html格式保存并命名为2.2.5.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。"}]},{"code":"3.1.1","name":"智能音箱产品的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能音箱数据集。","task":"智能音箱作为智能家居生态的重要组成部分，近年来经历了爆炸式的增长。随着人工智能技术的成熟，尤其是自然语言处理（NLP）和语音识别技术的进步，智能音箱已经成为许多家庭中不可或缺的智能设备。它们不仅能够播放音乐、提供天气预报和新闻更新，还能控制家中的智能设备，设定提醒，甚至帮助用户购物。然而，随着市场竞争的加剧，智能音箱制造商面临着如何持续优化产品性能，提升用户体验的挑战。数据分析在智能音箱的持续优化中扮演着核心角色。通过对用户行为的深入挖掘，企业可以了解用户偏好、使用模式和潜在的痛点。例如，分析用户何时最常使用智能音箱、他们最喜欢的功能是什么、以及哪些功能的响应时间过长等问题，可以帮助企业做出有针对性的改进决策。\n（1）你作为人工智能训练师，根据给定的数据集（智能音箱数据集.xlsx），从以下三方面：\n用户使用习惯：分析哪些功能最常被使用；\n功能使用频率：识别最受欢迎的功能和较少使用的功能；\n响应时间：考察不同功能的平均响应时间，找出可能的瓶颈。\n给出一份在用户使用习惯、功能使用频率和响应时间方面的分析报告，将其保存为docx文件，命名为3.1.1-1.docx。\n（2）为了进一步提升用户体验，给出智能音箱产品的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.1-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案。","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户使用习惯中最常被使用的三个功能：每个功能得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答最受欢迎的功能和较少使用的功能：最受欢迎的功能得1分，较少使用的功能每个得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答不同功能的平均响应时间：响应时间较长的功能得1分；响应时间适中的功能得1分；响应时间较短的功能的1分；本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最多得6分；"}],"max":15,"mod":"3.1","modName":"数据分析与优化","seq":20,"subs":[{"no":1,"text":"你作为人工智能训练师，根据给定的数据集（智能音箱数据集.xlsx），从以下三方面： 用户使用习惯：分析哪些功能最常被使用； 功能使用频率：识别最受欢迎的功能和较少使用的功能； 响应时间：考察不同功能的平均响应时间，找出可能的瓶颈。 给出一份在用户使用习惯、功能使用频率和响应时间方面的分析报告，将其保存为docx文件，命名为3.1.1-1.docx。"},{"no":2,"text":"为了进一步提升用户体验，给出智能音箱产品的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.1-2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.1.2","name":"智能照明系统的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能照明系统数据集。","task":"智能照明系统是智能家居领域的一个关键部分，它利用传感器和互联网连接，根据用户的需求和环境条件自动调节光线强度和颜色。随着物联网（IoT）技术和机器学习的进步，智能照明系统变得越来越智能化，能够实现节能、提高生活质量和增强安全性。但是，为了在市场中保持竞争力，制造商需要不断优化产品，提升用户体验。数据分析在这一过程中扮演了重要角色。通过分析用户行为和系统性能数据，企业可以了解用户偏好、使用模式和可能存在的问题，进而做出相应的改进决策。\n（1）你作为人工智能训练师，根据给定的数据集（智能照明系统数据集.xlsx），从以下三方面：\n用户使用习惯：分析用户在一天中不同时段对灯光亮度和颜色的偏好；\n功能使用频率：识别哪些智能场景被频繁使用，哪些较少使用；\n响应时间：考察智能照明系统在接收到用户指令后至灯光调整完成之间的平均响应时间，找出可能的延迟瓶颈。\n给出一份在用户使用习惯、功能使用频率和响应时间方面的分析报告，将其保存为docx文件，命名为3.1.2-1.docx。\n（2）为了进一步提升用户体验和系统性能，给出智能照明系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.2-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案；","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户使用习惯的分析结论：每给出一个时间段（上午6-12点、下午12-18点和晚上18-24点）的对应分析得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答功能使用频率的分析结论：频繁、适中和较少使用的场景各得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答响应时间的分析结论：给出评价响应时间的分布区间得1分，每给出一个延迟瓶颈得1分，本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最多得6分；"}],"max":15,"mod":"3.1","modName":"数据分析与优化","seq":21,"subs":[{"no":1,"text":"你作为人工智能训练师，根据给定的数据集（智能照明系统数据集.xlsx），从以下三方面： 用户使用习惯：分析用户在一天中不同时段对灯光亮度和颜色的偏好； 功能使用频率：识别哪些智能场景被频繁使用，哪些较少使用； 响应时间：考察智能照明系统在接收到用户指令后至灯光调整完成之间的平均响应时间，找出可能的延迟瓶颈。 给出一份在用户使用习惯、功能使用频率和响应时间方面的分析报告，将其保存为docx文件，命名为3.1.2-1.docx。"},{"no":2,"text":"为了进一步提升用户体验和系统性能，给出智能照明系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.2-2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.1.3","name":"智能健康手环的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能健康手环数据集。","task":"智能健康手环作为个人健康管理的重要工具，已经广泛应用于日常生活中。它们能够追踪用户的运动量、心率、睡眠质量等健康指标，通过与智能手机的应用程序同步，帮助用户监测和改善生活习惯。随着生物传感技术和机器学习算法的发展，智能手环的数据分析能力不断提升，但在市场竞争中，制造商需要通过精细化的数据分析来优化产品，提升用户满意度。数据分析在此过程中至关重要。通过分析用户的行为数据，企业可以了解用户对不同健康监测功能的偏好，发现使用模式和可能的改进点。例如，分析用户在什么时间段最活跃、哪些健康指标最常被关注、以及数据同步的效率问题，有助于制定精准的产品改进策略。\n（1）你作为人工智能训练师，根据给定的数据集（智能健康手环数据集.xlsx），从以下三方面：\n用户活动模式：分析用户在一周内不同时间段的活动水平，识别高峰时段和低谷时段。\n健康指标关注度：识别哪些健康指标（如步数、心率、睡眠时长）最受用户关注，哪些较少被查看。\n数据同步性能：评估手环与手机应用之间数据传输的平均延迟，找出影响同步传输速度的因素。\n给出一份在用户活动模式、健康指标关注度和数据同步性能方面的分析报告，将其保存为docx文件，命名为3.1.3-1.docx。\n（2）为了增强产品功能和用户体验，给出智能健康手环产品的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.3-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案。","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户活动模式的分析结论：每个时间段分析得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答健康指标关注度的分析结论：每1个指标得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答数据同步性能的分析结论：平均延迟时间得1分，影响同步传输速度因素每1条得1分，本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最多得6分；"}],"max":15,"mod":"3.1","modName":"数据分析与优化","seq":22,"subs":[{"no":1,"text":"你作为人工智能训练师，根据给定的数据集（智能健康手环数据集.xlsx），从以下三方面： 用户活动模式：分析用户在一周内不同时间段的活动水平，识别高峰时段和低谷时段。 健康指标关注度：识别哪些健康指标（如步数、心率、睡眠时长）最受用户关注，哪些较少被查看。 数据同步性能：评估手环与手机应用之间数据传输的平均延迟，找出影响同步传输速度的因素。 给出一份在用户活动模式、健康指标关注度和数据同步性能方面的分析报告，将其保存为docx文件，命名为3.1.3-1.docx。"},{"no":2,"text":"为了增强产品功能和用户体验，给出智能健康手环产品的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.3-2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.1.4","name":"智能健康监测系统的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能健康监测系统数据集。","task":"智能健康监测系统通过集成多种传感器和生物反馈机制，能够实时监测用户的健康状态，包括但不限于血压、血糖水平、身体成分分析等。这些系统通常与云端服务相连，提供个性化的健康建议和预警。为了在市场中保持竞争力，制造商需要利用数据分析来不断优化产品性能和用户交互体验。\n（1）你作为人工智能训练师，根据给定的数据集（智能健康监测系统数据集.xlsx），从以下三方面：\n用户活动周期：分析用户一天中不同时间段的健康指标变化趋势，确定高风险时段和安全时段。\n健康指标偏好度：识别哪些健康监测功能（如血压监测、血糖检测、体脂分析）受用户青睐，哪些功能使用较少。\n系统响应与准确性：评估系统在监测各项健康指标时的响应时间，找出可能导致误报或延迟的关键因素。\n给出一份在用户活动周期、健康指标偏好度和系统响应时间方面的分析报告，将其保存为docx文件，命名为3.1.4-1.docx。\n（2）为了进一步提高产品的功能性和用户友好性，给出智能健康监测系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.4-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案。","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户活动周期的分析结论：每1条健康指标变化趋势正确得1分，高风险时段正确得1分，安全时段正确得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答健康指标偏好度的分析结论：每个受青睐的功能正确得1分，较少使用的功能正确得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答不同功能的平均响应时间：响应时间较长的功能得1分；响应时间适中的功能得1分；响应时间较短的功能的1分；本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最高得6分；"}],"max":15,"mod":"3.1","modName":"数据分析与优化","seq":23,"subs":[{"no":1,"text":"你作为人工智能训练师，根据给定的数据集（智能健康监测系统数据集.xlsx），从以下三方面： 用户活动周期：分析用户一天中不同时间段的健康指标变化趋势，确定高风险时段和安全时段。 健康指标偏好度：识别哪些健康监测功能（如血压监测、血糖检测、体脂分析）受用户青睐，哪些功能使用较少。 系统响应与准确性：评估系统在监测各项健康指标时的响应时间，找出可能导致误报或延迟的关键因素。 给出一份在用户活动周期、健康指标偏好度和系统响应时间方面的分析报告，将其保存为docx文件，命名为3.1.4-1.docx。"},{"no":2,"text":"为了进一步提高产品的功能性和用户友好性，给出智能健康监测系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.4-2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.1.5","name":"智能家居环境控制系统的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能家居环境控制系统数据集。","task":"智能家居环境控制系统通过集成温度、湿度、光照等多个传感器，实现对家庭环境的智能化管理。系统可以根据用户习惯自动调整室内环境，提高居住舒适度和能源效率。为了优化这一系统，需要对收集到的大量环境数据进行深入分析，以了解用户对不同环境参数的偏好，识别系统的潜在故障点，并优化系统的响应速度和能耗。\n（1）你作为人工智能训练师，根据给定的数据集（智能家居环境控制系统数据集.xlsx），从以下三方面：\n用户环境偏好：分析用户在一天中不同时段对温度、湿度和光照强度的偏好设置。\n系统响应时间：评估用户操作（如调节温度等）到系统反馈的平均延迟，找出影响响应速度的因素。\n能源消耗分析：识别系统的平均能耗，寻找节能潜力。\n给出一份在用户环境偏好、系统响应时间和能源消耗分析方面的分析报告，将其保存为docx文件，命名为3.1.5-1.docx。\n（2）为了进一步增强产品功能和用户体验，给出智能家居环境控制系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.5-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案。","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户环境偏好的分析结论：每1个环境偏好正确得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答系统响应时间的分析结论：平均响应时间正确得1分，每一个影响因素正确得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答能源消耗分析的结论：平均能耗正确得1分，每个节能潜力正确得1分，本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最多得6分；"}],"max":15,"mod":"3.1","modName":"数据分析与优化","seq":24,"subs":[{"no":1,"text":"你作为人工智能训练师，根据给定的数据集（智能家居环境控制系统数据集.xlsx），从以下三方面： 用户环境偏好：分析用户在一天中不同时段对温度、湿度和光照强度的偏好设置。 系统响应时间：评估用户操作（如调节温度等）到系统反馈的平均延迟，找出影响响应速度的因素。 能源消耗分析：识别系统的平均能耗，寻找节能潜力。 给出一份在用户环境偏好、系统响应时间和能源消耗分析方面的分析报告，将其保存为docx文件，命名为3.1.5-1.docx。"},{"no":2,"text":"为了进一步增强产品功能和用户体验，给出智能家居环境控制系统的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.5-2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.2.1","name":"图像识别评估系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Pytorch框架。","task":"图像识别评估系统是在深度学习技术日益成熟的背景下发展起来的，旨在解决传统图像识别方法在面对复杂场景和大规模数据集时的局限性。随着互联网和物联网技术的飞速发展，图像数据量呈指数级增长，对图像内容的自动理解和智能分析提出了更高的要求。ResNet作为一种深度卷积神经网络架构，凭借其深度残差连接机制，能够有效缓解梯度消失问题，实现更深层次的网络结构，从而捕获更加丰富和抽象的图像特征，极大地提高了图像识别的准确性和效率，推动了人工智能技术在现实世界中的广泛应用和商业化进程。\nAI模型说明：“resnet.onnx”模型是使用 Pytorch 框架和基于深度卷积神经网络网络训练得到的，专门用于进行图像识别。对应的标签文件为“labels.txt”。该模型的使用交互流程为：\n1)加载“resnet.onnx”模型和“labels.txt”类别标签；\n2)加载本地测试图片“img_test.jpg”，并进行预处理图像以符合模型输入要求；\n3)使用“resnet.onnx”模型对加载的图片进行识别；\n4)输出加载图片的识别结果（输出概率值最大的5组类别和对应概率值）\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的Python代码（3.2.1.ipynb），实现本地测试图片“img_test.jpg”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.1-1.jpg。\n（2）在上面的使用交互流程基础上，给出在图像识别评估系统中使用“resnet.onnx”模型的一种人机交互的最优方式，将其保存为docx文件，命名为3.2.1.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，找到单一场景下人工和智能交互的最优方式。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优方式切实可行。","rubric":[{"no":1,"score":2,"desc":"模型加载代码正确得2分；"},{"no":2,"score":2,"desc":"从指定路径加载一张图片代码正确得2分；"},{"no":3,"score":2,"desc":"预处理图片代码正确得2分；"},{"no":4,"score":2,"desc":"使用模型对图片进行识别代码得2分；"},{"no":5,"score":2,"desc":"获取识别分类后的概率代码正确得2分；"},{"no":6,"score":3,"desc":"获取最高的5个概率和对应的类别索引代码正确得3分；"},{"no":7,"score":1,"desc":"本地保存识别后的截图3.2.1-1.jpg：得1分；"},{"no":8,"score":5,"desc":"截图3.2.1-1.jpg中识别的前五个类别和概率正确：每个类别和概率正确得1分，总计得5分；"},{"no":9,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20,"mod":"3.2","modName":"交互流程设计","seq":25,"subs":[{"no":1,"text":"补全该模型的使用交互流程对应的Python代码（3.2.1.ipynb），实现本地测试图片“img_test.jpg”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.1-1.jpg。"},{"no":2,"text":"在上面的使用交互流程基础上，给出在图像识别评估系统中使用“resnet.onnx”模型的一种人机交互的最优方式，将其保存为docx文件，命名为3.2.1.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.2.2","name":"手写数字识别系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Pytorch框架。","task":"手写数字识别系统是在数字化转型和自动化需求日益增长的社会背景下应运而生的。随着信息时代的到来，大量手写文档需要进行电子化处理，以提高数据存储、检索和分析的效率。传统的光学字符识别(OCR)技术在处理手写体时面临诸多挑战，如书写风格的多样性、笔迹的连笔和重叠等，导致识别率不高。然而，深度学习的兴起，尤其是卷积神经网络(CNN)的发展，为手写数字的精准识别提供了强大的工具。\nAI模型说明：提供的模型“mnist.onnx”是基于卷积神经网络训练得到的，专门用于进行手写数字的识别应用。该模型的使用交互流程为：\n1)加载模型“mnist.onnx”;\n2)加载一张本地手写数字图片“img_test.png”，并进行预处理图像以符合模型输入要求；\n3)使用mnist模型对手写数字图片进行识别；\n4)输出识别后的数字。\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的Python代码（3.2.2.ipynb），实现本地测试图片“img_test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.2-1.jpg。\n（2）在上面的使用交互流程基础上，给出在手写数字识别系统中使用“mnist.onnx”模型的一种人机交互的最优流程，将其保存为docx文件，命名为3.2.2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，设计单一场景下人工和智能交互的最优流程。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优流程切实可行。","rubric":[{"no":1,"score":2,"desc":"模型加载代码正确得2分；"},{"no":2,"score":2,"desc":"加载图像正确得2分；"},{"no":3,"score":2,"desc":"调整大小为MNIST模型的输入尺寸代码正确得2分；"},{"no":4,"score":2,"desc":"转为numpy数组代码正确得2分；"},{"no":5,"score":2,"desc":"添加batch维度代码正确得2分；"},{"no":6,"score":2,"desc":"添加通道维度代码正确得2分；"},{"no":7,"score":2,"desc":"返回模型输入列表代码正确得2分；"},{"no":8,"score":2,"desc":"执行预测代码正确得2分"},{"no":9,"score":2,"desc":"获取预测结果代码正确得2分；"},{"no":10,"score":1,"desc":"截图3.2.2-1.jpg中预测类别结果正确：得1分；"},{"no":11,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20,"mod":"3.2","modName":"交互流程设计","seq":26,"subs":[{"no":1,"text":"补全该模型的使用交互流程对应的Python代码（3.2.2.ipynb），实现本地测试图片“img_test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.2-1.jpg。"},{"no":2,"text":"在上面的使用交互流程基础上，给出在手写数字识别系统中使用“mnist.onnx”模型的一种人机交互的最优流程，将其保存为docx文件，命名为3.2.2.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.2.3","name":"面部表情识别系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Pytorch框架。","task":"面部表情识别系统是一种先进的计算机视觉技术，它能够分析人脸的微表情，识别出诸如快乐、悲伤、惊讶等基本情绪。通过捕捉和解读面部特征，如眼睛、眉毛和嘴部的动作，这类系统能在实时或预录的视频中判断人的情感状态，广泛应用于人机交互、市场调研、医疗健康监测、安全监控及教育科技等多个领域，为提升用户体验、增进情感智能和优化社会服务提供了有力工具。\nAI模型说明：提供的已训练的模型“emotion-ferplus.onnx”，其专门用于进行面部表情识别。定义情感类别与数字标签的映射表为{'neutral':0, 'happiness':1, 'surprise':2, 'sadness':3, 'anger':4, 'disgust':5, 'fear':6, 'contempt':7}。\n该模型的使用交互流程为：\n1)加载模型“emotion-ferplus.onnx”和加载情感类别与数字标签的映射表；\n2)加载一张本地图片“img_test.png”，并预处理图像；\n3)使用已训练的模型对图片面部表情识别；\n4)输出识别后的表情标签。\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的Python代码（3.2.3.ipynb），实现本地测试图片“img_test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.3-1.jpg。\n（2）在上面的使用交互流程基础上，给出在面部表情识别系统中使用“emotion-ferplus.onnx”模型的一种人机交互的最优方式，将其保存为docx文件，命名为3.2.3.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，找到单一场景下人工和智能交互的最优方式。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优方式切实可行。","rubric":[{"no":1,"score":3,"desc":"定义情感类别与数字标签的映射表代码正确得3分；"},{"no":2,"score":3,"desc":"模型加载代码正确得3分；"},{"no":3,"score":3,"desc":"加载本地图片并进行预处理代码正确得3分 ；"},{"no":4,"score":3,"desc":"运行模型，进行预测代码正确得3分；"},{"no":5,"score":3,"desc":"解码模型输出，找到预测概率最高的情感类别代码正确得3分；"},{"no":6,"score":3,"desc":"根据预测的标签找到对应的情感名称代码正确得3分；"},{"no":7,"score":1,"desc":"截图3.2.3-1.jpg中识别的面部情绪正确：得1分；"},{"no":8,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20,"mod":"3.2","modName":"交互流程设计","seq":27,"subs":[{"no":1,"text":"补全该模型的使用交互流程对应的Python代码（3.2.3.ipynb），实现本地测试图片“img_test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.3-1.jpg。"},{"no":2,"text":"在上面的使用交互流程基础上，给出在面部表情识别系统中使用“emotion-ferplus.onnx”模型的一种人机交互的最优方式，将其保存为docx文件，命名为3.2.3.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.2.4","name":"花朵智能识别系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Pytorch框架。","task":"花朵智能识别系统在现代城市绿化管理中起着越来越重要的作用，其利用先进的计算机视觉技术，如花朵检测与识别，实现了对花朵种类的实时监控与管理。本系统要求开发一个基于已训练模型的花朵检测与分类系统，能够准确识别出不同类别的花朵。\nAI模型说明：提供的模型“flower-detection.onnx”是使用 Pytorch 框架和基于深度卷积神经网络训练得到的，专门用于进行花朵识别。对应的标签文件为“labels.txt”。 该模型的使用交互流程为：\n1)加载模型“flower-detection.onnx”和加载类别标签“labels.txt”；\n2)加载一张本地花朵图片“flower_test.png”，并预处理图像；\n3)使用flower-detection模型对花朵图片进行识别；\n4)输出花朵的预测类型和识别的准确率。\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的Python代码（3.2.4.ipynb），实现本地测试图片“flower _test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.4-1.jpg。\n（2）在上面的使用交互流程基础上，给出在花朵智能识别系统中使用“flower-detection.onnx”模型的一种人机交互的最优流程，将其保存为docx文件，命名为3.2.4.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，设计单一场景下人工和智能交互的最优流程。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优流程切实可行。","rubric":[{"no":1,"score":2,"desc":"模型加载代码正确得2分"},{"no":2,"score":2,"desc":"类别标签加载代码正确得2分"},{"no":3,"score":2,"desc":"从指定路径加载图片代码正确得2分；"},{"no":4,"score":2,"desc":"预处理图片代码正确得2分；"},{"no":5,"score":2,"desc":"使用模型对图片进行识别代码正确得2分；"},{"no":6,"score":2,"desc":"获取识别分类后的准确率代码正确得2分；"},{"no":7,"score":2,"desc":"获取预测的类别索引代码正确得2分；"},{"no":8,"score":2,"desc":"获取预测的准确值（转换为百分比）代码正确得2分；"},{"no":9,"score":2,"desc":"获取预测的类别标签代码正确得2分；"},{"no":10,"score":1,"desc":"截图3.2.4-1.jpg中类别和准确率正确得1分；"},{"no":11,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20,"mod":"3.2","modName":"交互流程设计","seq":28,"subs":[{"no":1,"text":"补全该模型的使用交互流程对应的Python代码（3.2.4.ipynb），实现本地测试图片“flower _test.png”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.4-1.jpg。"},{"no":2,"text":"在上面的使用交互流程基础上，给出在花朵智能识别系统中使用“flower-detection.onnx”模型的一种人机交互的最优流程，将其保存为docx文件，命名为3.2.4.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。"}]},{"code":"3.2.5","name":"人脸AI智能检测系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台；","task":"在安防监控、智能交通等领域，实时准确的人脸检测需求日益增长。传统的人脸检测方法在面对复杂光照、多角度、遮挡等情况时，检测效果往往不尽人意。随着深度学习技术的发展，基于深度神经网络的人脸检测模型展现出强大的性能优势。ONNX（Open Neural Network Exchange）作为一种开放式的神经网络交换格式，能够实现不同深度学习框架间的模型转换与共享，使得基于 ONNX 的人脸检测模型可以在多种环境下高效运行。本系统所使用的 “version-RFB-320.onnx” 模型，通过大量数据训练，能够快速准确地检测出图像中的人脸，在实际应用场景中具有重要价值。\nAI 模型说明：“version-RFB-320.onnx” 模型是用于人脸检测的 ONNX 格式模型，对应的类别标签文件为 “voc-model-labels.txt” 。该模型的使用交互流程为：\n（1）加载 “version-RFB-320.onnx” 模型和 “voc-model-labels.txt” 类别标签；\n（2）加载本地测试图片文件夹 “imgs” 中的所有图片，并对每张图片进行预处理以符合模型输入要求；\n（3）使用 “version-RFB-320.onnx” 模型对加载的图片进行人脸检测；\n（4）在图片上绘制检测到的人脸框，并将处理后的图片保存到 “./detect_imgs_results_onnx” 文件夹中；\n（5）统计所有图片中检测到的人脸总数并输出。\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的 Python 代码（3.2.5.ipynb），实现本地测试图片文件夹 “imgs” 中所有图片的人脸检测，将运行结果截图保存到3.2.5-1.jpg中，并将检测结果的图片上传。\n（2）在上面的使用交互流程基础上，结合实际应用场景，设计在人脸检测系统中使用 “version-RFB-320.onnx” 模型的一种人机交互优化方案，包括交互界面布局、操作流程等内容，将其保存为docx文件，命名为 3.2.5.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为 “准考证号 + 身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，找到单一场景下人工和智能交互的最优方式。\n（3）能对单一场景下人工和智能交互界面设计提出优化需求。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优方式切实可行。","rubric":[{"no":1,"score":2,"desc":"从标签文件中读取每一行，并去除行首尾的空白字符，得到类别名称列表代码正确得2分；"},{"no":2,"score":2,"desc":"创建 ONNX Runtime 的推理会话，用于运行模型进行推理代码正确得2分；"},{"no":3,"score":2,"desc":"获取模型输入的名称代码正确得2分；"},{"no":4,"score":2,"desc":"果保存结果的目录不存在，则创建该目录代码得2分；"},{"no":5,"score":2,"desc":"使用 OpenCV 读取图像文件 2分代码正确得2分；"},{"no":6,"score":2,"desc":"将图像调整为 320x240 的尺寸（符合模型输入的尺寸要求）代码正确得2分；"},{"no":7,"score":2,"desc":"定义图像归一化的均值数组代码正确得2分；"},{"no":8,"score":1,"desc":"在第一个维度上扩展一个维度，将图像变为 (1, 通道数, 高度, 宽度)，以符合模型输入的维度要求代码正确得2分；"},{"no":9,"score":2,"desc":"使用 ONNX Runtime 运行模型，输入图像数据，得到模型输出的置信度和边界框代码正确得2分；"},{"no":10,"score":1,"desc":"本地保存运行结果的截图3.2.5-1.jpg中人脸数量正确：得1分；"},{"no":11,"score":1,"desc":"检测结果的图片中人脸标注框和数量都正确得1分；"},{"no":12,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20,"mod":"3.2","modName":"交互流程设计","seq":29,"subs":[{"no":1,"text":"加载 “version-RFB-320.onnx” 模型和 “voc-model-labels.txt” 类别标签；"},{"no":2,"text":"加载本地测试图片文件夹 “imgs” 中的所有图片，并对每张图片进行预处理以符合模型输入要求；"},{"no":3,"text":"使用 “version-RFB-320.onnx” 模型对加载的图片进行人脸检测；"},{"no":4,"text":"在图片上绘制检测到的人脸框，并将处理后的图片保存到 “./detect_imgs_results_onnx” 文件夹中；"},{"no":5,"text":"统计所有图片中检测到的人脸总数并输出。 你作为一名人工智能训练师，请完成以下工作任务："},{"no":1,"text":"补全该模型的使用交互流程对应的 Python 代码（3.2.5.ipynb），实现本地测试图片文件夹 “imgs” 中所有图片的人脸检测，将运行结果截图保存到3.2.5-1.jpg中，并将检测结果的图片上传。"},{"no":2,"text":"在上面的使用交互流程基础上，结合实际应用场景，设计在人脸检测系统中使用 “version-RFB-320.onnx” 模型的一种人机交互优化方案，包括交互界面布局、操作流程等内容，将其保存为docx文件，命名为 3.2.5.docx。 所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为 “准考证号 + 身份证号后六位”。"}]},{"code":"4.1.1","name":"Label studio培训大纲编写","minutes":10,"site":"（1）人工智能训练师主机；\n（2）Office软件。","task":"A企业是一家康复训练机构，需要利用人工智能技术为康复患者提供个性化的康复训练计划，并实时监控训练效果。为了提高人工智能技术的应用效果，现计划对新进技术人员进行数据标注的培训。这次培训，将会使新进技术人员掌握Label studio标注工具的使用，能对文本、图像、视频、音频进行标注，达到人工智能训练师五级/初级工的技能水平。\n请你根据要求补全素材4.1.1.docx中的培训大纲。","skills":"（1）能编写初级培训讲义；\n（2）能对初级工、中级工开展知识和技术培训；","quality":"（1）培训讲义编写逻辑合理；\n（2）培训资料正确有效；\n（3）语句组织通顺。","rubric":[{"no":1,"score":5,"desc":"回答内容与答案类似得1分；最多5分；"}],"max":5,"mod":"4.1","modName":"培训大纲编写","seq":30,"subs":[]},{"code":"4.1.2","name":"爬虫培训大纲编写","minutes":10,"site":"（1）人工智能训练师主机； \n（2）Office软件。","task":"A企业是一家互联网金融机构，需要利用人工智能技术获取大量上市公司的财务报告。为了提高获取效率，现计划对新进技术人员进行网页爬虫工具的使用培训。通过这次培训，将会使新进技术人员掌握常用网页爬虫工具的使用，能对网络公开的上市公司财务报告进行获取，达到人工智能训练师四级/中级工的技能水平。\n请你根据要求补全素材4.1.2.docx中的培训大纲。","skills":"（1）能编写初级培训讲义； \n（2）能对初级工、中级工开展知识和技术培训；","quality":"（1）培训讲义编写逻辑合理； \n（2）培训资料正确有效； \n（3）语句组织通顺。","rubric":[{"no":1,"score":5,"desc":"回答内容与答案类似得1分；最多5分；"}],"max":5,"mod":"4.1","modName":"培训大纲编写","seq":31,"subs":[]},{"code":"4.1.3","name":"数据清洗培训大纲编写","minutes":10,"site":"（1）人工智能训练师主机； \n（2）Office软件。","task":"A企业是一家康复训练机构，需要利用人工智能技术为康复患者提供个性化的康复训练计划，并实时监控训练效果。为了提高人工智能技术的应用效果，其采集了大量的康复数据，现计划对新进技术人员进行数据清洗工具的使用培训。通过这次培训，将会使新进技术人员掌握4中基于Python的数据清洗工具的使用，能对大量的康复数据进行清洗，达到人工智能训练师四级/中级工的技能水平。\n请你根据要求补全素材4.1.3.docx中的培训大纲。","skills":"（1）能编写初级培训讲义； \n（2）能对初级工、中级工开展知识和技术培训。","quality":"（1）培训讲义编写逻辑合理； \n（2）培训资料正确有效； \n（3）语句组织通顺。","rubric":[{"no":1,"score":5,"desc":"回答内容与答案类似得1分；最多5分；"}],"max":5,"mod":"4.1","modName":"培训大纲编写","seq":32,"subs":[]},{"code":"4.1.4","name":"Pandas数据清洗培训大纲编写","minutes":10,"site":"（1）人工智能训练师主机； \n（2）Office软件。","task":"A企业是一家康复训练机构，需要利用人工智能技术为康复患者提供个性化的康复训练计划。为了提高人工智能技术的应用效果，其采集了大量的康复数据，现计划对新进技术人员进行数据清洗工具的使用培训。因为Pandas是Python中最为广泛使用的数据分析和操作库之一，因此这次培训将使新进技术人员掌握Pandas的主要数据清洗功能使用，能对大量的康复数据进行清洗，达到人工智能训练师四级/中级工的技能水平。\n请你根据要求补全素材4.1.4.docx中的培训大纲。","skills":"（1）能编写初级培训讲义； \n（2）能对初级工、中级工开展知识和技术培训。","quality":"（1）培训讲义编写逻辑合理； \n（2）培训资料正确有效； \n（3）语句组织通顺。","rubric":[{"no":1,"score":5,"desc":"回答内容与答案类似得1分；最多5分；"}],"max":5,"mod":"4.1","modName":"培训大纲编写","seq":33,"subs":[]},{"code":"4.1.5","name":"Python数据可视化培训大纲编写","minutes":10,"site":"（1）人工智能训练师主机； \n（2）Office软件。","task":"A企业是一家康复训练机构，需要利用人工智能技术为康复患者提供个性化的康复训练计划，并实时监控训练效果。为了提高人工智能技术的应用效果，其采集了大量的康复数据，现计划对新进技术人员进行数据可视化工具的使用培训。通过这次培训，将会使新进技术人员掌握Python的数据可视化工具的使用，能对重要数据进行可视化操作，达到人工智能训练师四级/中级工的技能水平。\n请你根据要求补全素材4.1.5.docx中的培训大纲。","skills":"（1）能编写初级培训讲义； \n（2）能对初级工、中级工开展知识和技术培训。","quality":"（1）培训讲义编写逻辑合理； \n（2）培训资料正确有效； \n（3）语句组织通顺。","rubric":[{"no":1,"score":5,"desc":"回答内容与答案类似得1分；最多5分；"}],"max":5,"mod":"4.1","modName":"培训大纲编写","seq":34,"subs":[]},{"code":"4.2.1","name":"智能零售分析系统数据采集和处理指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"在快速发展的零售行业中，商家面临着巨大的竞争压力，需要精准地了解消费者行为、优化库存管理、预测销售趋势以及提升顾客体验。为了应对这些挑战，某大型连锁超市决定部署一套智能零售分析系统，该系统将利用人工智能和大数据分析来提升其业务效率和客户满意度。\n智能零售分析系统的目标包括：\n提高销售转化率和客户忠诚度。\n减少库存成本，避免滞销和断货。\n降低运营成本，提高供应链效率。\n加强市场竞争力，快速响应市场变化。\n智能零售分析系统的业务需求包括：\n顾客行为分析：收集顾客购物习惯、偏好和购买频率，以便于定制个性化营销策略。\n库存优化：实时监测货架上的商品存量，预测补货需求，减少过度库存和缺货情况。\n销售预测：基于历史销售数据和市场趋势，预测未来销售，辅助决策。\n动态定价：根据供需关系、竞争对手价格变动等因素，动态调整商品价格。\n客户满意度提升：通过分析顾客反馈和评论，识别服务短板，改进服务质量。\n你作为一名人工智能训练师，根据上述的智能零售分析系统的系统目标和业务需求，补全智能零售分析系统的数据采集和处理指导方案（见素材文件夹中的4.2.1.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集、处理问题\n（2）能指导五级/初级工、四级/中级工优化数据采集、处理问题","quality":"（1）数据采集和处理的指导方案内容合理、可行；\n（2）数据采集全面；\n（3）数据处理准确与完整。","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5,"mod":"4.2","modName":"业务指导","seq":35,"subs":[]},{"code":"4.2.2","name":"AI辅助的医疗影像诊断系统数据采集和处理指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"随着医疗科技的进步，AI在医疗影像诊断领域的应用日益广泛。AI辅助的医疗影像诊断系统能够通过深度学习技术，分析X射线、CT、MRI等医学影像，帮助医生更快速、更准确地识别病灶，评估病情，尤其在早期癌症筛查、骨伤评估、神经系统疾病诊断等方面展现出巨大潜力。这种系统不仅提高了诊断效率，降低了误诊率，还为偏远地区或医疗资源匮乏的地方提供了高水平的医疗影像分析服务。\nAI辅助的医疗影像诊断系统的目标包括：\n提高诊断准确率：利用AI技术，辅助医生识别细微的病灶特征，减少漏诊和误诊；\n加速诊断流程：自动化分析影像，缩短医生等待影像分析结果的时间，加快治疗进程；\n个性化诊疗方案：基于AI分析的结果，为患者提供更为精准的个性化治疗建议；\n医疗资源均衡分配：通过远程诊断，协助基层医疗机构提高诊疗水平，缩小城乡医疗差距；\n你作为一名人工智能训练师，根据上述的AI辅助的医疗影像诊断系统的系统目标，补全AI辅助的医疗影像诊断系统的数据采集和处理指导方案（见素材文件夹中4.2.2.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集、处理问题\n（2）能指导五级/初级工、四级/中级工优化数据采集、处理问题","quality":"（1）数据采集和处理的指导方案内容合理可行；\n（2）确保医疗影像数据采集完整和准确性；\n（3）统一数据格式和标准化处理流程。","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5,"mod":"4.2","modName":"业务指导","seq":36,"subs":[]},{"code":"4.2.3","name":"AI智能安防监控系统采集和处理指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"在现代社会，公共安全和个人隐私保护成为人们日益关注的焦点。AI智能安防监控系统利用计算机视觉、深度学习和大数据分析技术，能够在公共场所、住宅区、企业园区等场景下，实时监测异常行为，预警潜在威胁，同时保护正常活动的隐私不受侵犯。系统通过摄像头捕捉视频流，利用AI算法分析人物行为、车辆移动、物品遗留等情况，自动识别可疑活动，如闯入禁区、夜间徘徊、暴力冲突等，并及时通知安保人员，有效提升安全管理水平。\nAI智能安防监控系统的目标包括：\n实时监测与异常行为识别：通过视频分析，即时发现并标记异常行为，减少人工监控的盲点。\n隐私保护：在识别异常行为的同时，确保普通人的日常活动不被过度关注，尊重个人隐私。\n快速响应：一旦发现紧急情况，立即触发警报，通知相关人员或机构，加快响应速度。\n数据分析与报告：对监控数据进行长期分析，为安全策略的制定和优化提供数据支持。\n你作为一名人工智能训练师，根据上述的AI智能安防监控系统的目标，补全AI智能安防监控系统的数据采集和处理指导方案（见素材文件夹中的4.2.3.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集、处理问题\n（2）能指导五级/初级工、四级/中级工优化数据采集、处理问题","quality":"（1）数据采集和处理的指导方案内容合理可行；\n（2）确保智能安防监控数据采集完整和准确性；\n（3）统一数据格式和标准化处理流程。","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5,"mod":"4.2","modName":"业务指导","seq":37,"subs":[]},{"code":"4.2.4","name":"自动驾驶汽车感知系统数据采集与标注指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"随着自动驾驶技术的不断进步，汽车行业正向着更高的自动化水平迈进。自动驾驶汽车的感知系统是实现这一目标的关键技术之一，它通过各种传感器（如摄像头、雷达、激光雷达等）收集环境信息，然后通过AI算法处理这些数据，使车辆能够识别周围的障碍物、道路状况、交通标志等，从而做出安全的驾驶决策。为了训练这些AI算法，需要大量高质量的标注数据，以确保自动驾驶汽车在各种驾驶环境下都能够准确地感知和理解环境。\n自动驾驶汽车感知系统的业务需求包括：\n数据多样性：系统需要收集覆盖各种天气条件、不同时间、不同地域以及各种驾驶场景的数据，以确保AI模型的泛化能力。\n高精度标注：对收集到的数据进行精细标注，包括但不限于车辆、行人、自行车、动物、交通标志、车道线、红绿灯等。\n实时数据处理：系统应能实时接收和处理来自车辆传感器的数据流，以支持即时的决策制定。\n数据安全性：确保数据在采集、传输和存储过程中的安全性，遵守相关数据保护法规。\n高效数据管理：提供数据检索、数据集构建、数据清洗和数据版本控制等功能，以支持数据科学家和工程师的工作。\n持续学习与更新：系统应支持模型的持续训练和优化，以适应不断变化的道路环境和交通规则。\n你作为一名人工智能训练师，根据上述的自动驾驶汽车感知系统的业务需求，补全自动驾驶汽车感知系统的数据采集和数据标注指导方案（见素材文件夹中的4.2.4.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集问题\n（2）能指导五级/初级工、四级/中级工解决数据标注问题\n（3）能指导五级/初级工、四级/中级工优化数据采集、数据标注问题","quality":"（1）数据采集和标注的指导方案内容合理可行；\n（2）确保数据采集和标注的完整和准确性；","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5,"mod":"4.2","modName":"业务指导","seq":38,"subs":[]},{"code":"4.2.5","name":"智能化数据标注在文化遗产数字化保护中的应用指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"文化遗产是人类历史和文明的重要载体，包括艺术、建筑、手工艺品、文献等，它们承载着丰富的人文价值和历史信息。然而，随着时间的流逝，许多文化遗产面临着自然侵蚀、人为破坏以及缺乏有效保护手段的威胁。近年来，数字化技术，尤其是人工智能和机器学习，为文化遗产的保护和传承提供了新的机遇。通过高精度的图像和三维模型采集，结合智能化数据标注，可以创建文化遗产的数字档案，不仅能够永久保存文化遗产的状态，还能为修复、研究和公众教育提供丰富的资源。\n智能化数据标注在文化遗产数字化保护中的业务需求包括：\n高精度标注：为了确保数字化模型的准确性和完整性，需要对文化遗产的每一个细节进行精确标注，包括文物的材质、纹理、结构特征、损伤区域等。\n自动化与智能化：利用AI技术，实现对文化遗产图像和三维模型的自动化分析和标注，减少人力成本，提高工作效率。\n多维度数据融合：结合不同来源和类型的图像、视频、三维扫描数据，创建综合性的文化遗产数字档案。\n跨学科协作：促进文化遗产专家、数据科学家和AI工程师之间的合作，共同推进文化遗产的数字化保护。\n数据安全与隐私保护：确保数字化文化遗产数据的安全存储和合法使用，尊重文化遗产持有者的权利和利益。\n你作为一名人工智能训练师，根据上述内容，补全智能化数据标注在文化遗产数字化保护中的应用指导方案（见素材文件夹中的4.2.5.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集问题\n（2）能指导五级/初级工、四级/中级工解决数据标注问题\n（3）能指导五级/初级工、四级/中级工优化数据采集、数据标注问题","quality":"（1）数据采集和标注的指导方案内容合理可行；\n（2）确保数据采集和标注的完整和准确性；","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5,"mod":"4.2","modName":"业务指导","seq":39,"subs":[]}],"mock":{"items":[{"code":"1.1.1","name":"智能医疗系统中的业务数据处理流程设计","minutes":30,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、支持深度学习训练；","task":"某医疗机构计划引入智能医疗系统，以提升诊断效率和准确性。通过分析患者的历史数据，使用机器学习算法预测患者的健康风险，从而辅助医生进行诊断和治疗。为此，该机构需要设计一套全面的业务数据处理流程，确保数据处理的高效性和准确性，为人工智能模型提供可靠的输入数据。\n我们提供一个患者数据集（patient_data.csv），包含以下字段：\nPatientID: 患者ID\nAge: 年龄\nBMI: 体重指数\nBloodPressure: 血压\nCholesterol: 胆固醇水平\nDaysInHospital: 住院天数\n你作为人工智能训练师，根据提供的数据集和Python代码框架（1.1.1.ipynb），完成以下数据的统计和分析，为智能医疗系统提供可靠的数据支持。\n（1）通过补全并运行Python代码（1.1.1.ipynb）分别统计住院天数超过7天的患者数量以及其占比。这类患者被定义为高风险患者，反之为低风险患者。将上述统计结果截图以JPG的格式保存，命名为“1.1.1-1”。\n（2）通过补全并运行Python代码（1.1.1. ipynb）统计不同BMI区间中高风险患者的比例和统计不同BMI区间中的患者数。BMI区间分类设置为：偏瘦（低于18.5），正常（18.5～23.9），超重（24.0～27.9），肥胖（28.0及以上），将上述统计结果截图以JPG的格式保存，命名为“1.1.1-2”。\n（3）通过补全并运行Python代码（1.1.1. ipynb）统计不同年龄区间中高风险患者的比例和统计不同年龄区间中的患者数。年龄区间分类设置为：年龄区间分类设置为：≤25岁，26-35岁，36-45岁，46-55岁，56-65岁，＞65岁，将上述统计结果截图以JPG的格式保存，命名为“1.1.1-3”。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计整套业务数据处理流程；","quality":"（1）设计出的业务数据底层逻辑清晰，有效合理。","rubric":[{"no":1,"score":1,"desc":"1.1.1-1.JPG中数据正确得1分；"},{"no":2,"score":1,"desc":"1.1.1-2.JPG中数据正确得1分；"},{"no":3,"score":1,"desc":"1.1.1-3.JPG中数据正确得1分；"},{"no":4,"score":1,"desc":"读取数据集代码正确得1分；"},{"no":5,"score":3,"desc":"创建新列'RiskLevel'，根据住院天数判断风险等级代码正确得3分；"},{"no":6,"score":2,"desc":"统计不同风险等级的患者数量代码正确得2分；"},{"no":7,"score":1,"desc":"计算高风险患者占比代码正确得1分；"},{"no":8,"score":1,"desc":"计算低风险患者占比代码正确得1分；"},{"no":9,"score":4,"desc":"根据年龄值划分指定区间代码正确得4分；"},{"no":10,"score":2,"desc":"计算每个BMI区间中高风险患者的比例代码正确得2分；"},{"no":11,"score":1,"desc":"统计每个BMI区间的患者数量代码正确得1分；"},{"no":12,"score":4,"desc":"根据年龄值分配年龄区间标签代码正确得4分；"},{"no":13,"score":2,"desc":"算每个年龄区间中高风险患者的比例代码正确得2分；"},{"no":14,"score":1,"desc":"统计每个年龄区间的患者数量代码正确得1分；"}],"max":25},{"code":"2.1.1","name":"智慧交通中燃油效率模型的数据清洗和标注流程设计","minutes":20,"site":"(1)人工智能训练师主机 1 台； \n(2)Python 编译环境； \n(3)汽车燃油效率数据集（auto-mpg.csv）；","task":"在现代交通中，燃油效率（MPG）是衡量汽车性能和交通系统优化的重要指标之一。高效的燃油利用不仅能够降低车辆运营成本，还能减少碳排放，促进环保。开发一个用于预测汽车燃油效率的模型可以帮助智慧交通系统优化路线规划和车辆调度，从而提升整体交通效率和减少能源消耗。此外，这样的模型还可以帮助消费者做出更明智的购车决策，并帮助厂商优化汽车设计。\n现要求根据提供的汽车燃油效率数据集，补全2.1.1.ipynb代码。选择合适的特征，开发一个燃油效率预测模型。在开发预测模型之前，首先要对数据进行数据清洗和标注，请完成下面的数据预处理任务，并设计一套标注流程规范：\n(1)正确加载数据集，并显示前五行的数据及数据类型。\n(2)检查数据集中的缺失值并删除缺失值所在的行。\n(3)将“horsepower”列转换为数值类型，并处理转换中的异常值。\n(4)对数值型数据进行标准化处理，确保数据在同一量纲下进行分析。\n(5)根据业务需求和数据特性，选择对燃油效率预测最有用的特征：选择以下特征：'cylinders'、'displacement'、'horsepower'、'weight'、'acceleration'、'model year'、'origin'\n(6)将“mpg”设为目标变量并标注；\n(7)对数据进行标注和划分；\n(8)保存处理后的数据，并命名为：2.1.1_cleaned_data.csv，保存到考生文件夹；\n(9)制定数据清洗和标注规范，将答案写到答题卷文件中，答题卷文件命名为“2.1.1.docx”，保存到考生文件夹；\n(10)将以上代码以及运行结果，以html格式保存并命名为2.1.1.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。","skills":"（1）能结合人工智能技术要求和业务特征，设计数据清洗和标注流程； \n（2）能结合人工智能技术要求和业务特征，制定数据清洗和标注规范。","quality":"（1）深入理解业务，训练符合业务需求的模型","rubric":[{"no":1,"score":1,"desc":"数据集正确加载得1分；"},{"no":2,"score":2,"desc":"检查缺失值得1分，删除缺失值得1分，总计得2分；"},{"no":3,"score":1,"desc":"处理转换中的异常值得1分；"},{"no":4,"score":1,"desc":"对数据进行标准化处理得1分；"},{"no":5,"score":1,"desc":"选择特征得1分；"},{"no":6,"score":2,"desc":"创建自变量得1分，目标变量得1分，总计得2分；"},{"no":7,"score":1,"desc":"数据集划分得1分；"},{"no":8,"score":1,"desc":"保存处理后的数据得1分；"},{"no":9,"score":2,"desc":"回答数据清洗规范：每回答正确1个规范点，得1分，最高得2分"},{"no":10,"score":3,"desc":"回答数据标注规范：每回答正确1个规范点，得1分，最高得3分"}],"max":15},{"code":"2.2.1","name":"智能信用评分Logistic回归模型开发与测试","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Finance数据集。","task":"互联网金融飞速发展，使得个人金融理财变得越来越容易。而其中信用评分技术是一种对贷款申请人（信用卡申请人）做风险评估分值的统计模型，可以根据客户提供的资料、客户的历史数据、第三方平台数据（芝麻分、京东、微信等），对客户的信用进行评估。现要求根据提供的finance数据集，补全2.2.1.ipynb代码。选择合适的特征，开发一个申请的评分模型，利用测试工具对模型进行测试，并对测试结果进行分析，完成测试报告，并运用工具对错误原因进行纠正。\n（1）正确加载数据集，显示前五行的数据。\n（2）使用Logistic模型进行模型训练，要求设定自变量和因变量，并根据自变量特征进行模型训练，最终将训练好的模型以文件名2.2.1_model.pkl保存到考生文件夹，结果文件以2.2.1_results.txt保存到考生文件夹。\n（3）使用测试工具对模型进行测试，并记录测试结果，命名2.2.1_report.txt，保存到考生文件夹\n（4）对测试结果进行详细分析，并编写测试报告，包括模型性能评估、错误分析及改进建议，将答案写到答题卷文件中，答题卷文件命名为“2.2.1.docx”，保存到考生文件夹。\n（5）运用工具分析算法中错误案例产生的原因并进行纠正，重新得到模型训练结果，以文件名2.2.1_results_xg.txt保存到考生文件夹。\n（6）将以上代码以及运行结果，以html格式保存并命名为2.2.1.html，保存到考生文件夹，考生文件夹命名为“准考证号+身份证后6位”。\n数据集说明：\nUnnamed: 0 - 索引号。\nSeriousDlqin2yrs - 个人在过去两年内是否出现过严重的拖欠（1 表示有严重拖欠，0 表示没有）。\nRevolvingUtilizationOfUnsecuredLines - 这是指个人未偿还的信用额度与总信用额度的比例。\nage - 客户的年龄。\nNumberOfTime30-59DaysPastDueNotWorse - 在过去一段时间内，贷款逾期30至59天的次数。\nDebtRatio - 债务比率。\nMonthlyIncome - 客户的月收入。\nNumberOfOpenCreditLinesAndLoans - 正在使用的信贷账户或贷款的数量。\nNumberOfTimes90DaysLate - 贷款逾期超过90天的次数。\nNumberRealEstateLoansOrLines - 持有的房地产相关贷款或信贷的数量。\nNumberOfTime60-89DaysPastDueNotWorse - 贷款逾期60至89天的次数。\nNumberOfDependents - 家庭中依赖该个人的人数。","skills":"(1) 能维护日常训练集与测试集。 \n(2) 能使用工具对算法进行训练。 \n(3) 能使用测试工具对人工智能产品的使用进行测试。 \n(4) 能对测试结果进行分析，编写测试报告。 \n(5) 能运用工具，分析算法中错误案例产生的原因并进行纠正。","quality":"(1) 深入理解业务，训练符合业务需求的模型。 \n(2) 数据预处理步骤完整，方法选择合理。 \n(3) 代码实现正确，结果符合预期。 \n(4) 测试结果分析全面，报告详细。","rubric":[{"no":1,"score":2,"desc":"正确加载数据集，得1分，显示前五行的数据，得1分，总计得2分；"},{"no":2,"score":1,"desc":"训练集与测试集的准确划分得1分；"},{"no":3,"score":2,"desc":"初始化 Logistic 回归模型得2分；"},{"no":4,"score":2,"desc":"训练 Logistic 回归模型得2分；"},{"no":5,"score":1,"desc":"正确保存Logistic 回归模型文件得1分；"},{"no":6,"score":1,"desc":"使用 Logistic 回归模型在测试集上进行预测得1分；"},{"no":7,"score":2,"desc":"正确计算Logistic 回归模型的准确率得2分；"},{"no":8,"score":2,"desc":"正确处理数据不平衡问题得2分；"},{"no":9,"score":2,"desc":"模型重新训练得2分"},{"no":10,"score":1,"desc":"正确生成新预测结果得1分；"},{"no":11,"score":1,"desc":"正确分析新的测试结果得1分；"},{"no":12,"score":3,"desc":"正确填写2.2.1.docx测试报告：其中模型性能评估得1分、错误分析得1分，改进建议得1分，总计得3分；"}],"max":20},{"code":"3.1.1","name":"智能音箱产品的数据分析与优化","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）智能音箱数据集。","task":"智能音箱作为智能家居生态的重要组成部分，近年来经历了爆炸式的增长。随着人工智能技术的成熟，尤其是自然语言处理（NLP）和语音识别技术的进步，智能音箱已经成为许多家庭中不可或缺的智能设备。它们不仅能够播放音乐、提供天气预报和新闻更新，还能控制家中的智能设备，设定提醒，甚至帮助用户购物。然而，随着市场竞争的加剧，智能音箱制造商面临着如何持续优化产品性能，提升用户体验的挑战。数据分析在智能音箱的持续优化中扮演着核心角色。通过对用户行为的深入挖掘，企业可以了解用户偏好、使用模式和潜在的痛点。例如，分析用户何时最常使用智能音箱、他们最喜欢的功能是什么、以及哪些功能的响应时间过长等问题，可以帮助企业做出有针对性的改进决策。\n（1）你作为人工智能训练师，根据给定的数据集（智能音箱数据集.xlsx），从以下三方面：\n用户使用习惯：分析哪些功能最常被使用；\n功能使用频率：识别最受欢迎的功能和较少使用的功能；\n响应时间：考察不同功能的平均响应时间，找出可能的瓶颈。\n给出一份在用户使用习惯、功能使用频率和响应时间方面的分析报告，将其保存为docx文件，命名为3.1.1-1.docx。\n（2）为了进一步提升用户体验，给出智能音箱产品的3个优化方向和对应解决方案，将其保存为docx文件，命名为3.1.1-2.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能对单一智能产品使用的数据进行全面分析，输出分析报告； \n（2）能对单一智能产品提出优化需求； \n（3）能为单一智能产品的应用设计智能解决方案。","quality":"（1）分析报告全面可靠； \n（2）优化方向合理，具有良好应用价值； \n（3）解决方案切实可行。","rubric":[{"no":1,"score":3,"desc":"回答用户使用习惯中最常被使用的三个功能：每个功能得1分，本项最高得3分；"},{"no":2,"score":3,"desc":"回答最受欢迎的功能和较少使用的功能：最受欢迎的功能得1分，较少使用的功能每个得1分，本项最高得3分；"},{"no":3,"score":3,"desc":"回答不同功能的平均响应时间：响应时间较长的功能得1分；响应时间适中的功能得1分；响应时间较短的功能的1分；本项最高得3分；"},{"no":4,"score":6,"desc":"回答优化方向和该方向对应解决方案：每1个正确的优化方向得1分，对应解决方案得1分，本项最多得6分；"}],"max":15},{"code":"3.2.1","name":"图像识别评估系统交互流程设计","minutes":20,"site":"（1）人工智能训练师主机 1 台； \n（2）Python 编译环境； \n（3）Pytorch框架。","task":"图像识别评估系统是在深度学习技术日益成熟的背景下发展起来的，旨在解决传统图像识别方法在面对复杂场景和大规模数据集时的局限性。随着互联网和物联网技术的飞速发展，图像数据量呈指数级增长，对图像内容的自动理解和智能分析提出了更高的要求。ResNet作为一种深度卷积神经网络架构，凭借其深度残差连接机制，能够有效缓解梯度消失问题，实现更深层次的网络结构，从而捕获更加丰富和抽象的图像特征，极大地提高了图像识别的准确性和效率，推动了人工智能技术在现实世界中的广泛应用和商业化进程。\nAI模型说明：“resnet.onnx”模型是使用 Pytorch 框架和基于深度卷积神经网络网络训练得到的，专门用于进行图像识别。对应的标签文件为“labels.txt”。该模型的使用交互流程为：\n1)加载“resnet.onnx”模型和“labels.txt”类别标签；\n2)加载本地测试图片“img_test.jpg”，并进行预处理图像以符合模型输入要求；\n3)使用“resnet.onnx”模型对加载的图片进行识别；\n4)输出加载图片的识别结果（输出概率值最大的5组类别和对应概率值）\n你作为一名人工智能训练师，请完成以下工作任务：\n（1）补全该模型的使用交互流程对应的Python代码（3.2.1.ipynb），实现本地测试图片“img_test.jpg”的识别，将其识别结果截图保存为jpg格式文件，命名为3.2.1-1.jpg。\n（2）在上面的使用交互流程基础上，给出在图像识别评估系统中使用“resnet.onnx”模型的一种人机交互的最优方式，将其保存为docx文件，命名为3.2.1.docx。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能确保模型在单一场景下稳定运行； \n（2）能通过分析，找到单一场景下人工和智能交互的最优方式。","quality":"（1）模型运行稳定，使用正常； \n（2）单一场景下人工和智能交互的最优方式切实可行。","rubric":[{"no":1,"score":2,"desc":"模型加载代码正确得2分；"},{"no":2,"score":2,"desc":"从指定路径加载一张图片代码正确得2分；"},{"no":3,"score":2,"desc":"预处理图片代码正确得2分；"},{"no":4,"score":2,"desc":"使用模型对图片进行识别代码得2分；"},{"no":5,"score":2,"desc":"获取识别分类后的概率代码正确得2分；"},{"no":6,"score":3,"desc":"获取最高的5个概率和对应的类别索引代码正确得3分；"},{"no":7,"score":1,"desc":"本地保存识别后的截图3.2.1-1.jpg：得1分；"},{"no":8,"score":5,"desc":"截图3.2.1-1.jpg中识别的前五个类别和概率正确：每个类别和概率正确得1分，总计得5分；"},{"no":9,"score":1,"desc":"人机交互最优流程（不少于3条）正确得1分；"}],"max":20},{"code":"4.2.1","name":"智能零售分析系统数据采集和处理指导","minutes":10,"site":"人工智能训练师主机：CPU（intel i5 及以上）、内存（不少于 16GB）、操作系统（windows10）、办公软件；","task":"在快速发展的零售行业中，商家面临着巨大的竞争压力，需要精准地了解消费者行为、优化库存管理、预测销售趋势以及提升顾客体验。为了应对这些挑战，某大型连锁超市决定部署一套智能零售分析系统，该系统将利用人工智能和大数据分析来提升其业务效率和客户满意度。\n智能零售分析系统的目标包括：\n提高销售转化率和客户忠诚度。\n减少库存成本，避免滞销和断货。\n降低运营成本，提高供应链效率。\n加强市场竞争力，快速响应市场变化。\n智能零售分析系统的业务需求包括：\n顾客行为分析：收集顾客购物习惯、偏好和购买频率，以便于定制个性化营销策略。\n库存优化：实时监测货架上的商品存量，预测补货需求，减少过度库存和缺货情况。\n销售预测：基于历史销售数据和市场趋势，预测未来销售，辅助决策。\n动态定价：根据供需关系、竞争对手价格变动等因素，动态调整商品价格。\n客户满意度提升：通过分析顾客反馈和评论，识别服务短板，改进服务质量。\n你作为一名人工智能训练师，根据上述的智能零售分析系统的系统目标和业务需求，补全智能零售分析系统的数据采集和处理指导方案（见素材文件夹中的4.2.1.docx）。\n所有结果文件储存在桌面新建的考生文件夹中，文件夹命名为“准考证号+身份证号后六位”。","skills":"（1）能指导五级/初级工、四级/中级工解决数据采集、处理问题\n（2）能指导五级/初级工、四级/中级工优化数据采集、处理问题","quality":"（1）数据采集和处理的指导方案内容合理、可行；\n（2）数据采集全面；\n（3）数据处理准确与完整。","rubric":[{"no":1,"score":5,"desc":"正确补充方案内容的每1个内容点得1分，总计得5分；"}],"max":5}]}}</script>
+<script type="application/json" id="learn-data">{"tips":{"read":[{"t":"先扫三样东西，再读正文","d":"打开试题单先看配分、时长、产物要求。25 分 30 分钟和 5 分 10 分钟的策略完全不同：前者必须写全流程，后者只要三句话答到点上。"},{"t":"把「工作任务」抄成待办清单","d":"把题面里 (1)(2)(3) 原样抄到草稿，每完成一条打勾。评分表是按子任务逐条给分的，漏一条就漏分，抄一遍能防漏。"},{"t":"先找「输出物」再想「怎么做」","d":"阅读题真正要交的是结论：方案、流程、报告、指导要点。先看评分表要什么结论，再倒推需要哪些依据，避免写了一堆过程却没有结论句。"},{"t":"用「对象—方法—结论」三句话答一段","d":"每段先说是对谁做的（智能医疗/零售/交通），再说是用什么方法（采集/清洗/建模/评估），最后给一句可验收的结论。阅卷老师按这三点找分。"},{"t":"每一个技术名词后面跟一句人话解释","d":"写「用 Kappa 系数检验标注一致性（多人标注同一批数据时，结果是否稳定可信）」比只写术语更容易拿到「说明清楚」的分。"},{"t":"留 2 分钟做交付自检","d":"检查清单：产物是否在「准考证号+身份证号后六位」文件夹、截图是否 JPG 且按 x.x.x-1 命名、结论是否覆盖每个子任务。这三项是零成本分。"}],"code":[{"t":"第一步永远是读数据并 print 结构","d":"df = pd.read_csv(...); print(df.shape); print(df.head()); print(df.dtypes)。先确认列名、类型、缺失情况，再写后面的代码，能省掉一半返工。"},{"t":"按子任务顺序写，一段一个注释","d":"题面的 (1)(2)(3) 就是代码的段落。每段前加 # (1) 读取数据 这样的注释，截图时阅卷老师一眼能对上评分项。"},{"t":"缺失值、异常值先处理再建模","d":"数值列用中位数填充、类别列用众数或单独一列「未知」；异常值用 3σ 或箱线图 IQR 识别。顺序错了模型结果会失真。"},{"t":"训练/测试集划分写死随机种子","d":"train_test_split(X, y, test_size=0.2, random_state=42)。固定种子保证结果可复现，评分时截图里的数字才对得上。"},{"t":"模型评估要报「两个以上」指标","d":"分类报准确率 + F1 或混淆矩阵；回归报 MSE/RMSE + R²。只报一个指标容易被扣「评估不全面」。"},{"t":"把结论写成 print 输出，不要只在注释里写","d":"结论要出现在运行结果截图中：print(\"结论：随机森林的 RMSE 比线性回归低 %.2f，故选用随机森林\" % ...)。截图里看不到的结论等于没写。"}],"score":[{"t":"评分表就是答案，先读表再做题","d":"rubric 每条都写明「正确补充 X 得 N 分」，把每条的关键词抄下来，答题时逐个命中，比自由发挥稳。"},{"t":"权重高的先写","d":"先把 5 分、10 分的大项答完整，再补 1~2 分的小项。时间不够时，拿下大项比零散小分划算。"},{"t":"产物命名与截图编号是送分项","d":"文件名 x.x.x.ipynb、截图 x.x.x-1，文件夹「准考证号+身份证号后六位」。这几条在评分表里单独列项，做错就白丢分。"},{"t":"每个子任务都要有一句「我的结论」","d":"评分表常见「结论明确」「分析合理」项。每完成一个子任务补一句结论，等于把分项兑现出来。"},{"t":"过程要留痕：能截图就截图","d":"数据前 5 行、缺失值统计、模型输出、图表都要截图。只有文字没有截图，阅卷时会按「未见结果」扣分。"},{"t":"答不完就写「思路 + 已完成的半成品」","d":"时间不够时，把未完成部分的实现思路写清楚（打算用什么函数、输入什么、预期输出什么），比空着更容易拿到「方法正确」的部分分。"}]},"kp":[{"code":"1.1","name":"数据采集与处理","items":[{"t":"采集三要素：来源、频率、字段","d":"来源决定合规性（公开数据/授权数据），频率决定数据量与存储成本，字段决定后续能不能算出需要的指标。三者要先定下来再动手采。"},{"t":"CSV 与 Excel 的边界","d":"CSV 纯文本、体量大、无格式，适合程序读写；xlsx 带格式与公式，适合人看与交付。实操里常要求「读 csv、出 xlsx 报告」。"},{"t":"字段类型必须显式校验","d":"日期列被读成字符串、金额列带千分位逗号，是最常见的两类错误。用 df.dtypes 与 df.info() 先看，再 astype 转换。"},{"t":"缺失率决定处理策略","d":"缺失 < 5% 可直接删行或中位数填充；30% 以上要考虑是否保留该字段；关键字段缺失严重时应回到采集环节补采。"},{"t":"异常值不等于错误值","d":"先用箱线图 IQR 或 3σ 标出离群点，再判断是录入错误（改）还是真实极端值（留）。直接删除真实极端值会让统计结论失真。"},{"t":"去重要按业务主键，不是按整行","d":"整行相同才算重复太宽松；通常按「用户 ID + 时间」这类业务主键去重，保留最新一条。"},{"t":"脱敏是采集环节的义务","d":"手机号、身份证、住址在进入分析前就要脱敏（掩码/哈希），不是出报告时才处理。这是合规评分点，常单独列项。"}]},{"code":"1.2","name":"业务模块效果优化","items":[{"t":"先定义指标，再谈优化","d":"没有指标的优化无法验收。常见指标：转化率、满意度、响应时长、识别准确率。指标要能从事先采集的数据算出来。"},{"t":"情感识别的输出是极性+理由","d":"只给「正面/负面」拿不到高分，要给出判断依据（关键词、句式）与置信度，并说明误判场景（反讽、双重否定）。"},{"t":"用户画像要落到可用标签","d":"画像不是描述人群，而是产出可直接用于策略的标签：高价值/流失预警/价格敏感。每个标签要有判定规则和数据来源。"},{"t":"A/B 测试三要素","d":"同口径分组、单一变量、足够样本。三缺一结论就不可信；实操题里要写出分组规则与观察指标。"},{"t":"优化建议必须可执行","d":"「提升用户体验」不是建议。「把首屏加载从 3.2s 降到 1.5s 以内，做法是图片懒加载 + 接口合并」才是。"},{"t":"效果对比要给前后数字","d":"优化前 62%、优化后 78%，提升 16 个百分点。只写「有所提升」会被判为无依据。"}]},{"code":"2.1","name":"数据清洗和标注","items":[{"t":"清洗四件事：缺失、重复、异常、格式","d":"按这个顺序做，每步都留一份前后统计（行数、缺失数），报告里就能写清「清洗掉多少、为什么」。"},{"t":"标注规范要能一句话判定","d":"规范写成「出现 X 判为 Y，否则 Z」，附正反例。含糊的规范会让不同标注员给出不同标签，一致性必然低。"},{"t":"一致性用 Kappa 或一致率衡量","d":"Kappa > 0.8 通常认为高度一致。低于阈值不是「标注员不行」，而是规范需要补充边界案例。"},{"t":"标注工具（Label Studio）的关键配置","d":"标签集、是否允许多选、是否必填、快捷键。配置错了返工成本极高，先小批量试标 20 条再全量。"},{"t":"训练/验证/测试三份数据不能混","d":"常见 8:1:1 或 7:2:1。测试集只在最终评估用一次，拿来调参就等于作弊。"},{"t":"样本不均衡先看比例再决定手段","d":"正负 1:9 以内可用类别权重；更极端再考虑重采样。直接上采样容易过拟合少数类。"}]},{"code":"2.2","name":"模型开发与测试","items":[{"t":"先跑基线模型再上复杂模型","d":"分类先逻辑回归、回归先线性回归。有基线才能说明「换复杂模型提升了多少」。"},{"t":"特征与标签要分开处理","d":"X 只放特征列，y 单独取标签列。把 ID、时间、标签漏进 X 是典型数据泄漏，会让指标虚高。"},{"t":"标准化只对需要距离的模型必要","d":"线性/逻辑回归、KNN、SVM 需要；随机森林、XGBoost 不敏感。写进报告能体现理解深度。"},{"t":"分类指标要看场景选","d":"正负样本均衡看准确率；不均衡看 F1/召回；漏判代价高（如疾病筛查）优先召回，误判代价高优先精确率。"},{"t":"交叉验证防「运气好」","d":"5 折交叉验证给出均值±方差，比单次划分可信。样本量小时尤其必要。"},{"t":"过拟合的三种迹象与对策","d":"训练集远好于测试集、训练轮次越多越差、特征多而样本少。对策：正则化、减少特征、增加数据、早停。"}]},{"code":"3.1","name":"数据分析与优化","items":[{"t":"先描述统计再下结论","d":"均值、中位数、最大最小、分位数先跑一遍。均值远大于中位数说明分布右偏，此时用均值做决策会误导。"},{"t":"趋势分析要看周期与拐点","d":"日数据先做 7 日滑动平均去掉周末效应，再看拐点出现在哪一天，并回到当天找原因（活动、故障、版本发布）。"},{"t":"图表选型三原则","d":"比大小用柱状、看趋势用折线、看关系用散点、看分布用直方/箱线、看结构用堆叠或饼图。选错图会被扣「表达不清」。"},{"t":"阈值告警要写清上下限与触发条件","d":"如「日活低于近 30 日均值 70% 持续 2 天」才告警。没有条件的告警等于噪声。"},{"t":"优化建议按影响×成本排序","d":"先做高影响低成本（配置调整），再做高影响高成本（改造流程）。列表排序本身就是评分项。"},{"t":"结论必须能被原始数据复算","d":"报告里每个数字都要能指回某张表某列。写「约 30%」不如写「日均 312 单，占总量 28.6%」。"}]},{"code":"3.2","name":"交互流程设计","items":[{"t":"先画主流程再补异常流程","d":"主流程 = 用户从进入到完成目标的最短路径；异常流程 = 输错、超时、失败重试。只画主流程的方案在评审里必被扣分。"},{"t":"每个页面写清输入、输出、下一步","d":"用「页面—操作—结果」三列描述，比大段文字更容易验收，也方便转成原型。"},{"t":"原型工具选型","d":"低保真用纸面或线框图，高保真用 Figma/Axure。考试要求通常是「画出关键界面并标注交互」，不要求像素级。"},{"t":"可用性五要素","d":"可学、高效、易记、少错、满意。评审时逐条对照，比主观「好不好看」有说服力。"},{"t":"响应时间分级","d":"0.1s 内视为即时，1s 内保持思路，10s 以上必须给进度反馈。设计里要写明加载与失败态。"},{"t":"无障碍与多端适配要提一句","d":"字号可调、颜色对比足够、键盘可操作；手机端单列布局。写进方案是加分项。"}]},{"code":"4.1","name":"培训大纲编写","items":[{"t":"大纲四件套：目标、内容、课时、考核","d":"缺一件就不算完整大纲。目标用可测量动词（能独立完成、能识别），别用「了解」「熟悉」。"},{"t":"课时按「讲授:练习」配比","d":"技能类课程练习应 ≥ 50%。10 分钟微课只能讲一个知识点 + 一个演示。"},{"t":"内容顺序：先整体后局部","d":"先给完整流程演示（一次跑通），再拆成模块练。反过来学员会不知道每一步为什么存在。"},{"t":"考核方式要与目标对应","d":"目标写「能独立完成数据清洗」，考核就得是上机操作题，不能只用选择题。"},{"t":"讲义结构固定五段","d":"学习目标、知识点、操作演示、练习任务、小结。固定结构能保证不同讲师产出一致。"},{"t":"准备分层对象差异","d":"零基础要多演示少术语，有基础的多案例少讲解。大纲里要写清适用对象与前置要求。"}]},{"code":"4.2","name":"业务指导","items":[{"t":"指导先对齐目标与验收标准","d":"先和对方确认「做到什么程度算完成」，再谈方法。否则指导完仍无法验收。"},{"t":"给方案要带责任人与时间点","d":"每条措施写「谁、什么时候、交付什么」。没有责任人的方案在评审里会被判为不可执行。"},{"t":"风险清单要带应对","d":"列出数据不足、人员变动、时间紧张等风险，每条给触发条件与备选方案。"},{"t":"指导记录要可追溯","d":"记录时间、对象、问题、建议、对方反馈。既是交付物，也是复盘依据。"},{"t":"复盘四问","d":"目标达成了吗、偏差在哪、原因是方法还是执行、下次改什么。四问写完才算闭环。"},{"t":"跨部门协作先定数据口径","d":"同一指标两边算法不同是扯皮的根源。指导时先统一口径（分子分母、时间窗），再谈优化。"}]}],"terms":[{"mod":"1.1","w":"CSV","en":"Comma-Separated Values","d":"逗号分隔的纯文本表格，程序读写快、体积小，但没有格式与公式；实操里常做输入源。","q":"1.1.1"},{"mod":"1.1","w":"xlsx","en":"Excel Workbook","d":"带格式、公式、多工作表的表格；适合交付与人工核对，程序读写需 openpyxl/pandas。","q":"1.1.1"},{"mod":"1.1","w":"数据字典","en":"Data Dictionary","d":"逐字段说明含义、类型、取值范围、是否必填的清单；缺它下游必踩口径歧义。","q":"1.1.2"},{"mod":"1.1","w":"缺失值","en":"Missing Value","d":"空、NaN、None、空字符串、0 占位都算缺失；先统计缺失率再决定删行、填充还是回采。","q":"1.1.3"},{"mod":"1.1","w":"异常值","en":"Outlier","d":"明显偏离总体的值；先用 IQR 或 3σ 标出，再区分录入错误与真实极端值。","q":"1.1.4"},{"mod":"1.1","w":"去重","en":"Deduplication","d":"按业务主键（用户ID+时间）保留最新一条，而不是整行相同才算重复。","q":"1.1.3"},{"mod":"1.1","w":"脱敏","en":"De-identification","d":"对手机号、身份证、住址做掩码或哈希，应在数据进入分析前完成。","q":"1.1.5"},{"mod":"1.1","w":"采集频率","en":"Sampling Frequency","d":"多久采一次；频率越高数据量越大，成本与存储压力同步上升。","q":"1.1.2"},{"mod":"1.2","w":"情感分析","en":"Sentiment Analysis","d":"判断文本正负中性；交付要给极性+依据词+置信度，并说明反讽等误判场景。","q":"1.2.1"},{"mod":"1.2","w":"用户画像","en":"User Persona","d":"把人群拆成可执行标签（高价值、流失预警、价格敏感），每个标签要有判定规则。","q":"1.2.2"},{"mod":"1.2","w":"转化率","en":"Conversion Rate","d":"完成目标行为的用户数 ÷ 触达用户数；优化前后要报同比数字。","q":"1.2.3"},{"mod":"1.2","w":"A/B 测试","en":"A/B Testing","d":"同口径分组、单一变量、足够样本三要素；否则结论不可信。","q":"1.2.4"},{"mod":"1.2","w":"意图识别","en":"Intent Recognition","d":"把用户说法归类到业务意图（查询/投诉/办理），常配合关键词与规则兜底。","q":"1.2.5"},{"mod":"1.2","w":"满意度","en":"CSAT","d":"用户对单次服务的评分（常见 1~5 分）；要与 NPS（推荐意愿）区分。","q":"1.2.2"},{"mod":"2.1","w":"数据清洗","en":"Data Cleaning","d":"处理缺失、重复、异常、格式四件事，每步留前后统计。","q":"2.1.1"},{"mod":"2.1","w":"标注规范","en":"Annotation Guideline","d":"一句话可判定的规则 + 正反例；含糊规范必然导致一致性低。","q":"2.1.2"},{"mod":"2.1","w":"Kappa 系数","en":"Cohen Kappa","d":"衡量多人标注一致性的指标，扣掉随机一致；>0.8 通常视为高度一致。","q":"2.1.2"},{"mod":"2.1","w":"Label Studio","en":"Label Studio","d":"开源标注工具；关键配置是标签集、是否多选、是否必填，先试标 20 条再全量。","q":"2.1.3"},{"mod":"2.1","w":"训练/验证/测试集","en":"Train/Val/Test","d":"常见 8:1:1 或 7:2:1；测试集只在最终评估用一次，调参用验证集。","q":"2.1.4"},{"mod":"2.1","w":"样本不均衡","en":"Class Imbalance","d":"正负比例悬殊；先看比例，1:9 内用类别权重，更极端再考虑重采样。","q":"2.1.5"},{"mod":"2.2","w":"逻辑回归","en":"Logistic Regression","d":"做二分类的线性模型；输出概率，适合当基线，需标准化。","q":"2.2.1"},{"mod":"2.2","w":"随机森林","en":"Random Forest","d":"多棵决策树投票/平均，抗过拟合、对量纲不敏感，能输出特征重要性。","q":"2.2.2"},{"mod":"2.2","w":"线性回归","en":"Linear Regression","d":"拟合连续目标；评估看 MSE/RMSE 与 R²，注意残差是否随机。","q":"2.2.3"},{"mod":"2.2","w":"交叉验证","en":"Cross Validation","d":"把数据切 K 折轮流验证，给出均值±方差，降低「运气好」的假结论。","q":"2.2.4"},{"mod":"2.2","w":"混淆矩阵","en":"Confusion Matrix","d":"TP/FP/FN/TN 四格；精确率=TP/(TP+FP)，召回=TP/(TP+FN)，F1 是两者调和平均。","q":"2.2.5"},{"mod":"2.2","w":"均方误差","en":"MSE / RMSE","d":"预测值与真实值差的平方均值；RMSE 与目标同量纲，更好解释。","q":"2.2.3"},{"mod":"2.2","w":"R²","en":"Coefficient of Determination","d":"模型解释了多少方差；越接近 1 越好，但训练集 R² 高不代表泛化好。","q":"2.2.3"},{"mod":"2.2","w":"过拟合","en":"Overfitting","d":"训练集好、测试集差；对策是正则化、减特征、加数据、早停。","q":"2.2.4"},{"mod":"2.2","w":"网格搜索","en":"Grid Search","d":"穷举超参数组合并用交叉验证挑最优；应在训练阶段做，不是训练完再补。","q":"2.2.5"},{"mod":"3.1","w":"描述统计","en":"Descriptive Statistics","d":"均值、中位数、分位数、标准差；先看分布再定用什么统计量。","q":"3.1.1"},{"mod":"3.1","w":"滑动平均","en":"Moving Average","d":"抹平周期波动看趋势，日数据常用 7 日；拐点要回到当天找原因。","q":"3.1.2"},{"mod":"3.1","w":"归因分析","en":"Attribution Analysis","d":"把指标变化拆到可控因素上（渠道、版本、活动），要给出贡献占比。","q":"3.1.3"},{"mod":"3.1","w":"热力图","en":"Heatmap","d":"用颜色深浅表示二维密度或相关性；适合看时段×日期的活跃分布。","q":"3.1.4"},{"mod":"3.1","w":"阈值告警","en":"Threshold Alert","d":"写清上下限与持续条件（如低于均值 70% 连续 2 天），否则全是噪声。","q":"3.1.5"},{"mod":"3.1","w":"KPI","en":"Key Performance Indicator","d":"可量化、可归责的关键指标；一个模块通常 1~3 个，不宜过多。","q":"3.1.1"},{"mod":"3.2","w":"用户旅程","en":"User Journey","d":"用户从进入到完成目标的完整路径；主流程之外必须补异常流程。","q":"3.2.1"},{"mod":"3.2","w":"线框图","en":"Wireframe","d":"只表达布局与层级、不含视觉细节的低保真稿；评审阶段最省成本。","q":"3.2.2"},{"mod":"3.2","w":"原型图","en":"Prototype","d":"Figma/Axure 产出的可点击界面；考试通常只要求关键界面＋交互标注。","q":"3.2.3"},{"mod":"3.2","w":"可用性测试","en":"Usability Test","d":"找 5~8 名目标用户完成指定任务，记录完成率、耗时、出错点。","q":"3.2.4"},{"mod":"3.2","w":"响应时间","en":"Response Time","d":"0.1s 内视为即时、1s 内保持思路、10s 以上必须给进度反馈。","q":"3.2.5"},{"mod":"3.2","w":"无障碍设计","en":"Accessibility","d":"字号可调、对比度足够、键盘可操作；是评审加分项。","q":"3.2.3"},{"mod":"4.1","w":"培训大纲","en":"Training Syllabus","d":"目标、内容、课时、考核四件套；目标要用可测量动词。","q":"4.1.1"},{"mod":"4.1","w":"学习目标","en":"Learning Objective","d":"用「能独立完成/能识别」这类可观察动词描述，避免「了解」「熟悉」。","q":"4.1.2"},{"mod":"4.1","w":"课时配比","en":"Time Allocation","d":"技能类课程练习应 ≥ 50%；10 分钟微课只够一个知识点＋一个演示。","q":"4.1.3"},{"mod":"4.1","w":"考核方式","en":"Assessment","d":"必须与目标对应：目标是上机操作，考核就不能只有选择题。","q":"4.1.4"},{"mod":"4.1","w":"讲义结构","en":"Lecture Structure","d":"学习目标—知识点—操作演示—练习任务—小结五段固定。","q":"4.1.5"},{"mod":"4.2","w":"业务指导","en":"Coaching","d":"先对齐目标与验收标准，再谈方法；每条建议带责任人、时间点、交付物。","q":"4.2.1"},{"mod":"4.2","w":"验收标准","en":"Acceptance Criteria","d":"可判定的完成条件（数量、准确率、时限）；缺它方案无法结项。","q":"4.2.2"},{"mod":"4.2","w":"风险清单","en":"Risk Register","d":"每条风险带触发条件与备选方案，只列风险不给应对等于没做。","q":"4.2.3"},{"mod":"4.2","w":"实施计划","en":"Implementation Plan","d":"任务、负责人、起止时间、依赖关系四列；可用甘特图表达。","q":"4.2.4"},{"mod":"4.2","w":"复盘","en":"Retrospective","d":"目标达成度、偏差、原因、下次改进四问闭环。","q":"4.2.5"},{"mod":"1.1","w":"Pandas","en":"pandas","d":"Python 数据处理库；核心对象是 DataFrame，读写 csv/xlsx、清洗、聚合都靠它。","q":"1.1.1"},{"mod":"1.1","w":"NumPy","en":"numpy","d":"数值计算基础库；数组运算比列表快，是 pandas 与 sklearn 的底座。","q":"1.1.1"},{"mod":"1.1","w":"字段类型","en":"dtype","d":"int/float/object/datetime；类型错了排序、计算、绘图都会出错。","q":"1.1.2"},{"mod":"2.2","w":"特征工程","en":"Feature Engineering","d":"把原始字段加工成模型可用的特征（编码、归一、交叉、分箱）。","q":"2.2.1"},{"mod":"2.2","w":"标准化","en":"Standardization","d":"减均值除标准差，只对依赖距离/梯度的模型必要（线性、KNN、SVM）。","q":"2.2.2"},{"mod":"2.2","w":"数据泄漏","en":"Data Leakage","d":"把标签或未来信息混进特征，指标虚高；ID、时间、目标列必须排除。","q":"2.2.3"},{"mod":"3.1","w":"分位数","en":"Quantile","d":"P50 即中位数，P95 常用于看长尾；比均值抗极端值。","q":"3.1.1"},{"mod":"3.1","w":"相关系数","en":"Correlation","d":"-1~1，衡量线性相关；相关不等于因果，报告里要写明。","q":"3.1.3"},{"mod":"2.1","w":"主动学习","en":"Active Learning","d":"挑「模型最不确定」的样本先标，样本少时提升标注效率。","q":"2.1.4"},{"mod":"1.2","w":"推荐策略","en":"Recommendation","d":"基于规则、协同过滤或内容匹配；要写清冷启动怎么办。","q":"1.2.4"},{"mod":"3.2","w":"状态机","en":"State Machine","d":"把界面流转写成状态+事件+转移，异常态（加载、失败、空）必须列出。","q":"3.2.1"},{"mod":"4.1","w":"分层教学","en":"Differentiated Instruction","d":"按基础分组给不同任务量，同一次课统一目标。","q":"4.1.2"},{"mod":"4.2","w":"数据口径","en":"Metric Definition","d":"分子分母、时间窗、去重规则的统一定义；跨部门扯皮多源于此。","q":"4.2.5"},{"mod":"1.1","w":"数据合规","en":"Compliance","d":"采集要有授权与用途说明；个人信息最小必要，敏感字段脱敏。","q":"1.1.5"},{"mod":"2.2","w":"模型持久化","en":"Model Persistence","d":"joblib/pickle 保存训练好的模型，供后续预测复用。","q":"2.2.5"},{"mod":"3.1","w":"漏斗分析","en":"Funnel Analysis","d":"按步骤看每层流失率，定位转化瓶颈。","q":"3.1.2"},{"mod":"4.2","w":"交付物清单","en":"Deliverables","d":"方案、计划、记录、验收报告；指导类题目常按清单给分。","q":"4.2.1"}]}</script>
+<script>
+(function(){
+'use strict';
+try{
+
+/* ==================== 数据 ==================== */
+var DATA = JSON.parse(document.getElementById('ops-data').textContent);
+var BANK = DATA.bank, MOCK = DATA.mock;
+var LEARN = (function(){ try{ return JSON.parse(document.getElementById('learn-data').textContent); }catch(e){ return {tips:{},kp:[],terms:[]}; } })();
+
+var MODS = [
+ {code:'1.1',name:'数据采集与处理',minutes:30,max:25,tpl:
+'# 数据处理类通用骨架（1.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("1.1.1.csv")\n' +
+'print(df.head()); print(df.shape); print(df.dtypes)\n' +
+'print(df.isnull().sum())          # 缺失值体检\n' +
+'\n' +
+'# 新列：按题面条件打标签（列名照抄题面）\n' +
+'df["RiskLevel"] = (df["DaysInHospital"] > 7).map({True:"高风险",False:"低风险"})\n' +
+'print(df["RiskLevel"].value_counts())\n' +
+'print(round(df["RiskLevel"].value_counts()["高风险"]/len(df)*100,2), "%")\n' +
+'\n' +
+'# 区间统计：pd.cut 分段 + groupby 计算比例\n' +
+'df["BMI_level"] = pd.cut(df["BMI"], [-1,18.5,24,28,999],\n' +
+'      labels=["偏瘦","正常","超重","肥胖"])\n' +
+'g = df.groupby("BMI_level")\n' +
+'print(g.size())                                  # 各区人数\n' +
+'print(g["RiskLevel"].apply(lambda s:(s=="高风险").mean()))  # 各区高风险比例\n' +
+'\n' +
+'# 截图：代码与输出同屏，存 JPG，命名 1.1.1-1 / -2 / -3\n',
+ tips:['先 print 结构再动手，题面字段名照抄（大小写也别改）','每个统计结果都配一张截图，命名 x.x.x-1、-2、-3','占比要带 % 与小数位，别只给一个裸数字','所有产物落在「准考证号+身份证后六位」文件夹']},
+
+ {code:'1.2',name:'业务模块效果优化',minutes:30,max:25,tpl:
+'# 效果优化类通用骨架（1.2.x）\n' +
+'import pandas as pd, matplotlib.pyplot as plt\n' +
+'plt.rcParams["font.sans-serif"] = ["SimHei"]\n' +
+'df = pd.read_csv("1.2.1.csv"); print(df.head())\n' +
+'\n' +
+'# 1) 现状指标：把题面给的 KPI 算出来\n' +
+'acc = (df["预测"] == df["真实"]).mean()\n' +
+'print("当前准确率", round(acc*100,2), "%")\n' +
+'\n' +
+'# 2) 找问题：按类别看错误分布，定位短板\n' +
+'bad = df[df["预测"] != df["真实"]]\n' +
+'print(bad.groupby("类别").size().sort_values(ascending=False))\n' +
+'\n' +
+'# 3) 给方案：数据/特征/阈值/后处理 四选一，写清预期收益\n' +
+'#    方案要能落地：改什么、怎么改、预计提升多少\n' +
+'plt.bar(bad["类别"].unique(), bad.groupby("类别").size())\n' +
+'plt.title("错误分布"); plt.savefig("1.2.1-1.jpg", dpi=150)\n',
+ tips:['效果优化题得分点在「诊断 + 方案」，不是把模型再训练一遍','先量化现状（准确率/召回/满意度），再指出短板，最后给可执行方案','方案必须写预期收益，例如「补齐长尾样本后准确率预计 +6pp」','图表题记得中文字体，否则方块乱码直接判错']},
+
+ {code:'2.1',name:'数据清洗和标注',minutes:20,max:15,tpl:
+'# 清洗与标注类通用骨架（2.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("2.1.1.csv")\n' +
+'print(df.head()); print(df.shape); print(df.isnull().sum())\n' +
+'\n' +
+'# 1) 缺失值：先统计再处理，别一上来就 dropna\n' +
+'print(df.isnull().mean().round(3))\n' +
+'df = df.dropna(subset=["关键列"])      # 关键列缺失才删行\n' +
+'df["数值列"] = df["数值列"].fillna(df["数值列"].median())\n' +
+'\n' +
+'# 2) 异常值：先看分布再定规则\n' +
+'q1, q3 = df["x"].quantile([.25,.75]); iqr = q3-q1\n' +
+'print("异常条数", ((df["x"] < q1-1.5*iqr) | (df["x"] > q3+1.5*iqr)).sum())\n' +
+'df = df[(df["x"] >= q1-1.5*iqr) & (df["x"] <= q3+1.5*iqr)]\n' +
+'\n' +
+'# 3) 类型转换与去重\n' +
+'df["日期"] = pd.to_datetime(df["日期"], errors="coerce")\n' +
+'df = df.drop_duplicates()\n' +
+'\n' +
+'# 4) 标注规则：写清标签定义 + 抽样校验\n' +
+'df["label"] = df["score"].apply(lambda v: 1 if v >= 4 else 0)\n' +
+'print(df["label"].value_counts())\n' +
+'\n' +
+'# 前后对比截图 + 清洗报告（条数、比例、规则）\n',
+ tips:['清洗题必答三件事：缺失多少、异常多少、清洗后剩多少','每条清洗规则都要能说出理由（为什么用中位数不用均值）','标注题要写标签定义与判定规则，最好抽样 10 条说明','前后对比截图是最容易被核对的，别省']},
+
+ {code:'2.2',name:'模型开发与测试',minutes:20,max:20,tpl:
+'# 模型开发与测试类通用骨架（2.2.x）\n' +
+'import pandas as pd, joblib\n' +
+'from sklearn.model_selection import train_test_split\n' +
+'from sklearn.linear_model import LogisticRegression\n' +
+'from sklearn.metrics import accuracy_score, confusion_matrix, classification_report\n' +
+'\n' +
+'df = pd.read_csv("2.2.1.csv")\n' +
+'print(df.head())                     # 细则：显示前五行\n' +
+'X = df.drop(columns=["target"]); y = df["target"]\n' +
+'Xtr, Xte, ytr, yte = train_test_split(X, y, test_size=0.2, random_state=42)  # 细则：划分\n' +
+'\n' +
+'m = LogisticRegression(max_iter=1000).fit(Xtr, ytr)\n' +
+'pred = m.predict(Xte)\n' +
+'print("准确率", accuracy_score(yte, pred))\n' +
+'print(confusion_matrix(yte, pred))\n' +
+'print(classification_report(yte, pred))   # 错误分析素材\n' +
+'\n' +
+'joblib.dump(m, "2.2.1_model.pkl")         # 细则：模型文件命名与路径\n' +
+'open("2.2.1_results.txt","w").write("acc=" + str(accuracy_score(yte,pred)))\n' +
+'\n' +
+'# 错误分析 -> 纠正 -> 重新训练 -> 再存 X_results_rf / X_report\n' +
+'# 报告三块：性能评估 / 错误原因 / 改进建议\n',
+ tips:['模型题节奏：加载→划分→训练→评估→存模型→错误分析→纠正→再训→写报告','划分一定要写 random_state，否则结果不可复现，细则会扣','错误分析要具体到「哪一类样本被判错、为什么」，不能只贴混淆矩阵','pkl / txt / docx / html 四类交付物一个都不能缺']},
+
+ {code:'3.1',name:'数据分析与优化',minutes:20,max:15,tpl:
+'# 数据分析与优化类通用骨架（3.1.x）\n' +
+'import pandas as pd\n' +
+'df = pd.read_csv("3.1.1.csv"); print(df.head())\n' +
+'\n' +
+'# 1) 描述统计：先回答「用户怎么用」\n' +
+'print(df.describe())\n' +
+'print(df["功能"].value_counts().head(3))       # 最常用前三\n' +
+'print(df["功能"].value_counts().tail(3))       # 较少使用\n' +
+'\n' +
+'# 2) 分组对比：找差异与异常\n' +
+'pivot = df.pivot_table(index="用户群", columns="功能", values="次数", aggfunc="mean")\n' +
+'print(pivot.round(2))\n' +
+'\n' +
+'# 3) 结论 + 优化建议（每条建议对应一个数据证据）\n' +
+'#    「X 功能使用率仅 4%，建议合并入口或做新手引导」\n' +
+'print(df.groupby("时段")["次数"].sum().sort_values(ascending=False))\n',
+ tips:['这类题是「从数据里读结论」，答案要能一句话说清','结论必须挂数据：说哪个功能最常用，就要给次数/占比','优化建议与数据一一对应，别写空话','别把「分析」写成「再训练一个模型」']},
+
+ {code:'3.2',name:'交互流程设计',minutes:20,max:20,tpl:
+'# 交互流程设计 + 代码验证（3.2.x）\n' +
+'# 交付通常是：流程图（或界面草图）+ 一段验证代码 + 说明文档\n' +
+'import numpy as np, joblib\n' +
+'from PIL import Image\n' +
+'\n' +
+'# 1) 模型加载（细则常见：模型加载代码正确 2 分）\n' +
+'model = joblib.load("model.pkl")\n' +
+'\n' +
+'# 2) 图片读取与预处理（细则：从指定路径加载图片、预处理 各 2 分）\n' +
+'img = Image.open("test.jpg").convert("RGB").resize((224,224))\n' +
+'arr = np.asarray(img, dtype=np.float32) / 255.0\n' +
+'arr = arr.reshape(1, 224, 224, 3)\n' +
+'\n' +
+'# 3) 推理与结果展示（含置信度、Top-K）\n' +
+'p = model.predict(arr)[0]\n' +
+'print("预测类别", p)\n' +
+'\n' +
+'# 4) 交互流程：输入 → 预处理 → 推理 → 结果页 → 反馈纠错\n' +
+'#    每步写清「谁在什么界面做什么动作」，并标异常分支\n',
+ tips:['交互设计题一半分在流程图：输入、处理、输出、异常、反馈五个节点齐全','验证代码要能跑出结果，光画流程不给分','结果展示要带置信度与兜底（低置信度给人工复核）','异常分支（图片格式不支持、模型加载失败）最常被漏']},
+
+ {code:'4.1',name:'培训大纲编写',minutes:10,max:5,tpl:
+'# 培训大纲（4.1.x）——纯笔答，10 分钟 5 分\n' +
+'# 五段结构，每段 1 句，凑满评分表的「内容点」：\n' +
+'# 1 培训目标：学完能独立完成 XX 操作\n' +
+'# 2 培训对象：新入职数据标注员 / 转岗人员，零基础\n' +
+'# 3 培训内容：按「环境 → 数据 → 操作 → 质检」四步列知识点\n' +
+'# 4 培训方法：讲授 + 演示 + 实操 + 复盘，课时分配写清\n' +
+'# 4 考核方式：实操任务 + 评分表，合格线 60 分\n' +
+'# 5 时间安排：2 课时理论 + 4 课时实操\n',
+ tips:['这题只有 1 条评分细则，但要求「每个内容点 1 分」，所以必须写得结构化','目标、对象、内容、方法、考核五块缺一块少一分','内容要贴合题目指定的工具（Label studio / Pandas / Matplotlib）','控制在 10 分钟内，别在 5 分题上耗 20 分钟']},
+
+ {code:'4.2',name:'业务指导',minutes:10,max:5,tpl:
+'# 业务指导（4.2.x）——纯笔答，10 分钟 5 分\n' +
+'# 按「场景 → 数据 → 流程 → 质量 → 风险」五段写：\n' +
+'# 1 场景理解：该业务的数据从哪来、要解决什么\n' +
+'# 2 采集要求：字段、频率、格式、来源系统\n' +
+'# 3 处理流程：清洗 → 标注 → 校验 → 入库，每步责任人\n' +
+'# 4 质量标准：准确率、完整率、一致性抽检比例\n' +
+'# 5 风险与合规：隐私脱敏、授权、留痕\n',
+ tips:['指导类要写「让对方能照做」的动作，不要写原理','必须提到隐私/合规，这是三级业务指导的固定得分点','采集要求写成清单（字段/频率/格式），最好像一份小规范','同样 10 分钟，写完检查有没有漏「风险」']}
+];
+
+/* ==================== 状态 ==================== */
+var LS = 'ai3ops_v1';
+var S = {
+  theme:'light', view:'bank',
+  filter:{ mod:'', st:'', q:'', sort:'seq' },
+  learnTab:'tips',    // 学习页子页：tips 思路 / kp 知识点 / term 术语 / ans 标准答案
+  learnQ:'',          // 学习页搜索词（术语与标准答案共用）
+  learnMod:'',        // 术语与知识点的模块筛选
+  tier:'detail',      // 训练档位：detail 详细 / pro 专业 / brev 精炼得分
+  logs:{},            // code -> {best, count, at, last:{score,max,secs}, subs:{}, rub:{}, note}
+  mock:null,          // {startAt, left, done:{code:{score,rub}}, submitted}
+  cur:null            // 当前训练题 code
+};
+
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function pad(n){ return (n<10?'0':'')+n; }
+function fmtDate(ts){ var d=new Date(ts); return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())+' '+pad(d.getHours())+':'+pad(d.getMinutes()); }
+function fmtSecs(s){ s=Math.max(0,Math.round(s)); return pad(Math.floor(s/60))+':'+pad(s%60); }
+function pct(a,b){ return b? Math.round(a/b*1000)/10 : 0; }
+
+function save(){
+  try{
+    localStorage.setItem(LS, JSON.stringify({ theme:S.theme, filter:S.filter, logs:S.logs, mock:S.mock, learnTab:S.learnTab, tier:S.tier }));
+  }catch(e){ toast('本机存储写入失败，这次进度没保存'); }
+}
+function load(){
+  try{
+    var o = JSON.parse(localStorage.getItem(LS) || 'null');
+    if(!o) return;
+    if(o.theme==='dark'||o.theme==='light') S.theme=o.theme;
+    if(o.filter && typeof o.filter==='object'){ ['mod','st','q','sort'].forEach(function(k){ if(typeof o.filter[k]==='string') S.filter[k]=o.filter[k]; }); }
+    if(o.logs && typeof o.logs==='object') S.logs=o.logs;
+    if(o.mock && typeof o.mock==='object') S.mock=o.mock;
+    if(['tips','kp','term','ans'].indexOf(o.learnTab)>=0) S.learnTab=o.learnTab;
+    if(['detail','pro','brev'].indexOf(o.tier)>=0) S.tier=o.tier;
+  }catch(e){}
+}
+function rec(code){ return S.logs[code] || null; }
+function bestPct(code){
+  var r = rec(code); if(!r || !r.last) return -1;
+  return pct(r.last.score, r.last.max);
+}
+
+/* ==================== 提示 / 弹层 ==================== */
+function toast(msg){
+  var w = $('#toastWrap'), el = document.createElement('div');
+  el.className='toast'; el.textContent=msg; w.appendChild(el);
+  setTimeout(function(){ el.style.transition='opacity .3s'; el.style.opacity='0'; setTimeout(function(){ el.remove(); }, 320); }, 2100);
+}
+var modalCb = null;
+function confirmBox(title, body, okText, cb, danger){
+  $('#mTitle').textContent = title;
+  $('#mBody').innerHTML = body;
+  $('#mOk').textContent = okText || '确定';
+  $('#mOk').className = 'btn ' + (danger ? 'dgr' : 'pri');
+  $('#modalBg').classList.add('on');
+  modalCb = cb;
+}
+$('#mCancel').onclick = function(){ $('#modalBg').classList.remove('on'); modalCb=null; };
+$('#mOk').onclick = function(){ $('#modalBg').classList.remove('on'); var f=modalCb; modalCb=null; if(f) f(); };
+$('#modalBg').onclick = function(e){ if(e.target===this){ this.classList.remove('on'); modalCb=null; } };
+
+/* ==================== 导航 ==================== */
+function setView(v){
+  S.view = v;
+  $$('#nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
+  ['bank','train','mock','log','learn','guide'].forEach(function(x){ var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v); });
+  if(v==='bank') renderBank();
+  if(v==='train') renderTrain();
+  if(v==='mock') renderMock();
+  if(v==='log') renderLog();
+  if(v==='learn') renderLearn();
+  window.scrollTo(0,0);
+  if(v!=='train') S.cur = S.cur;
+  save();
+}
+$('#nav').onclick = function(e){
+  var b = e.target.closest('button'); if(!b) return;
+  if(b.dataset.v==='train' && !S.cur){ toast('先从左边的题库里挑一道题'); setView('bank'); return; }
+  setView(b.dataset.v);
+};
+
+function applyTheme(){
+  document.body.classList.toggle('dark', S.theme==='dark');
+  $('#themeBtn').textContent = S.theme==='dark' ? '◑' : '◐';
+}
+$('#themeBtn').onclick = function(){ S.theme = S.theme==='dark'?'light':'dark'; applyTheme(); save(); };
+
+/* ==================== 代码高亮（Python 语法着色） ==================== */
+var HL_KW = /\b(?:import|from|as|for|in|if|elif|else|while|def|return|class|try|except|finally|with|lambda|and|or|not|is|None|True|False|print|range|len|str|int|float|list|dict|set|tuple|sum|min|max|abs|round|sorted|enumerate|zip|open|format|type|isinstance|assert|global|pass|break|continue|yield|raise|del|async|await|self)\b/g;
+var HL_LIB = /\b(?:pd|np|plt|sns|sklearn|os|sys|re|json|csv|math|datetime|joblib)\b/g;
+var HL_FN = /\b([A-Za-z_][A-Za-z0-9_]*)(\s*\()/g;
+function hlRest(s){
+  var t = s.replace(/\b(\d+(?:\.\d+)?)\b/g, '\u0001$1\u0002');
+  t = t.replace(HL_KW, '\u0003$&\u0004');
+  t = t.replace(HL_LIB, '\u0005$&\u0004');
+  t = t.replace(HL_FN, '\u0006$1\u0004$2');
+  t = t.replace(/\u0001/g, '<span class="hl-n">').replace(/\u0002/g, '</span>');
+  t = t.replace(/\u0003/g, '<span class="hl-k">').replace(/\u0005/g, '<span class="hl-b">');
+  t = t.replace(/\u0006/g, '<span class="hl-f">').replace(/\u0004/g, '</span>');
+  return t;
+}
+function stripComments(code){
+  return String(code == null ? '' : code).split('\n').map(function(line){
+    var i = line.indexOf('#');
+    if(i >= 0){
+      var before = line.slice(0, i);
+      var q1 = (before.match(/'/g) || []).length;
+      var q2 = (before.match(/"/g) || []).length;
+      if(q1 % 2 === 0 && q2 % 2 === 0) line = before;
+    }
+    return line.replace(/\s+$/, '');
+  }).filter(function(l){ return l.trim() !== ''; }).join('\n');
+}
+function briefCode(code){
+  var lines = stripComments(code).split('\n');
+  var key = /(read_|to_csv|to_excel|fillna|dropna|drop_duplicates|astype|describe|groupby|train_test_split|LabelEncoder|StandardScaler|Model|Regression|Classifier|Forest|\.fit\(|\.predict|accuracy|precision|recall|f1|confusion|mean_squared|r2_score|print|plt\.|savefig|joblib)/;
+  var out = lines.filter(function(l){ return key.test(l); });
+  if(out.length < 6) out = lines;
+  return out.join('\n');
+}
+function hlCode(src){
+  var lines = String(src == null ? '' : src).split('\n'), out = [];
+  for (var i = 0; i < lines.length; i++){
+    var line = lines[i], segs = [], buf = '', j = 0;
+    while (j < line.length){
+      var ch = line.charAt(j);
+      if (ch === '#'){
+        if (buf){ segs.push(['x', buf]); buf = ''; }
+        segs.push(['m', line.slice(j)]); j = line.length; break;
+      }
+      if (ch === '"' || ch === "'"){
+        if (buf){ segs.push(['x', buf]); buf = ''; }
+        var q = ch, k = j + 1, end = -1;
+        if (line.substr(j, 3) === q + q + q){
+          k = j + 3;
+          while (k < line.length){ if (line.substr(k, 3) === q + q + q){ end = k + 3; break; } k++; }
+          if (end < 0) end = line.length;
+        } else {
+          while (k < line.length){
+            var c2 = line.charAt(k);
+            if (c2 === '\\'){ k += 2; continue; }
+            if (c2 === q){ end = k + 1; break; }
+            k++;
+          }
+          if (end < 0) end = line.length;
+        }
+        segs.push(['s', line.slice(j, end)]); j = end; continue;
+      }
+      buf += ch; j++;
+    }
+    if (buf) segs.push(['x', buf]);
+    var html = '';
+    for (var si = 0; si < segs.length; si++){
+      var sg = segs[si];
+      if (sg[0] === 'x') html += hlRest(esc(sg[1]));
+      else if (sg[0] === 's') html += '<span class="hl-s">' + esc(sg[1]) + '</span>';
+      else html += '<span class="hl-c">' + esc(sg[1]) + '</span>';
+    }
+    out.push(html);
+  }
+  return out.join('\n');
+}
+
+/* ==================== 题库：筛选项 ==================== */
+function modInfo(code){
+  for(var i=0;i<MODS.length;i++) if(MODS[i].code===code) return MODS[i];
+  return {code:code, name:'其他', minutes:20, max:15, tpl:'', tips:[]};
+}
+function itemOf(code){
+  for(var i=0;i<BANK.length;i++) if(BANK[i].code===code) return BANK[i];
+  for(var j=0;j<MOCK.items.length;j++) if(MOCK.items[j].code===code) return MOCK.items[j];
+  return null;
+}
+function isPracticed(code){ var r=rec(code); return !!(r && r.last); }
+function isWeak(code){ var r=rec(code); if(!r||!r.last) return false; return pct(r.last.score, r.last.max) < 60; }
+function practicedN(modCode){
+  return BANK.filter(function(q){ return (!modCode || q.mod===modCode) && isPracticed(q.code); }).length;
+}
+function weakN(modCode){
+  return BANK.filter(function(q){ return (!modCode || q.mod===modCode) && isWeak(q.code); }).length;
+}
+
+function renderSide(){
+  var h = '';
+  var all = BANK.length, done = practicedN(''), weak = weakN('');
+  h += '<h4>练习状态</h4>';
+  var sts = [['','全部',all],['none','未练',all-done],['done','已练',done],['weak','薄弱',weak]];
+  sts.forEach(function(s){
+    h += '<div class="moditem '+(S.filter.st===s[0]?'on':'')+'" data-st="'+s[0]+'">'+s[1]+'<span class="n">'+s[2]+'</span></div>';
+  });
+  h += '<h4>模块（8 类 · 40 题 · 650 分）</h4>';
+  h += '<div class="moditem '+(S.filter.mod===''?'on':'')+'" data-mod="">全部模块<span class="n">'+all+'</span></div>';
+  MODS.forEach(function(m){
+    var n = BANK.filter(function(q){ return q.mod===m.code; }).length;
+    var d = practicedN(m.code);
+    var p = n? Math.round(d/n*100) : 0;
+    h += '<div class="moditem '+(S.filter.mod===m.code?'on':'')+'" data-mod="'+m.code+'">'+
+         '<span class="bar"><i style="width:'+p+'%"></i></span>'+
+         '<span style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.name)+'</span>'+
+         '<span class="n">'+d+'/'+n+'</span></div>';
+  });
+  h += '<h4>快捷</h4>';
+  h += '<div class="moditem" data-act="random">随机抽一题练</div>';
+  h += '<div class="moditem" data-act="weakone">抽一道薄弱的</div>';
+  h += '<div class="moditem" data-act="reset">重置本题库进度</div>';
+  $('#side').innerHTML = h;
+}
+
+function renderBank(){
+  renderSide();
+  var list = BANK.slice();
+  var f = S.filter;
+  if(f.mod) list = list.filter(function(q){ return q.mod===f.mod; });
+  if(f.st==='none') list = list.filter(function(q){ return !isPracticed(q.code); });
+  if(f.st==='done') list = list.filter(function(q){ return isPracticed(q.code); });
+  if(f.st==='weak') list = list.filter(function(q){ return isWeak(q.code); });
+  var kw = (f.q||'').trim().toLowerCase();
+  if(kw){
+    list = list.filter(function(q){
+      var blob = (q.code+' '+q.name+' '+q.task+' '+q.rubric.map(function(r){return r.desc;}).join(' ')).toLowerCase();
+      return blob.indexOf(kw)>=0;
+    });
+  }
+  if(f.sort==='weak') list.sort(function(a,b){ return (bestPct(a.code)<0?101:bestPct(a.code)) - (bestPct(b.code)<0?101:bestPct(b.code)); });
+  else if(f.sort==='recent'){
+    list.sort(function(a,b){ var ra=rec(a.code), rb=rec(b.code); return (rb&&rb.at?rb.at:0)-(ra&&ra.at?ra.at:0); });
+  } else if(f.sort==='unpracticed'){
+    list.sort(function(a,b){ return (isPracticed(a.code)?1:0)-(isPracticed(b.code)?1:0) || a.seq-b.seq; });
+  } else list.sort(function(a,b){ return a.seq-b.seq; });
+
+  var doneAll = practicedN(''), tot = BANK.length;
+  var avg = 0, cnt = 0;
+  BANK.forEach(function(q){ var r=rec(q.code); if(r&&r.last){ avg += pct(r.last.score,r.last.max); cnt++; } });
+  $('#bankHead').innerHTML = '共 <b>'+list.length+'</b> 题（全库 '+tot+' 题） · 已练 '+doneAll+' · 平均得分率 '+
+    (cnt? (Math.round(avg/cnt*10)/10)+'%' : '—') + ' · 薄弱 '+weakN('');
+
+  if(!list.length){ $('#bankGrid').innerHTML = '<div class="empty" style="grid-column:1/-1"><b>没有符合条件的题</b>换个筛选或清空搜索</div>'; return; }
+
+  var h = '';
+  list.forEach(function(q){
+    var r = rec(q.code), bp = bestPct(q.code);
+    var tone = bp<0 ? '' : (bp>=80?'ok':bp>=60?'':'warn');
+    var toneCls = bp<0 ? '' : (bp>=80?'ok':bp>=60?'':'bad');
+    h += '<div class="qcard" data-code="'+q.code+'">'+
+      '<div class="top"><span class="qcode">'+esc(q.code)+'</span>'+
+      '<span class="badge">'+q.minutes+' min</span>'+
+      '<span class="badge pri">'+q.max+' 分</span>'+
+      (isWeak(q.code)?'<span class="badge bad">薄弱</span>':'')+
+      (isPracticed(q.code)&&!isWeak(q.code)?'<span class="badge ok">已练</span>':'')+
+      '<span class="sp" style="flex:1"></span>'+
+      '<span class="meta">'+(r&&r.count?r.count+' 次':'')+'</span></div>'+
+      '<div class="nm">'+esc(q.name)+'</div>'+
+      '<div class="ft"><span>'+esc(q.modName)+'</span><span>·</span><span>评分项 '+q.rubric.length+'</span>'+
+      '<span class="sp"></span><span>'+(bp<0?'未练':'最佳 '+r.last.score+'/'+r.last.max+' · '+bp+'%')+'</span></div>'+
+      '<div class="sbar"><i class="'+toneCls+'" style="width:'+(bp<0?0:bp)+'%"></i></div>'+
+    '</div>';
+  });
+  $('#bankGrid').innerHTML = h;
+}
+
+$('#side').addEventListener('click', function(e){
+  var it = e.target.closest('.moditem'); if(!it) return;
+  if(it.dataset.mod!==undefined && !it.dataset.act){
+    S.filter.mod = it.dataset.mod===''?'':it.dataset.mod;
+    renderBank(); save(); return;
+  }
+  if(it.dataset.st!==undefined && !it.dataset.act){
+    S.filter.st = it.dataset.st; renderBank(); save(); return;
+  }
+  var act = it.dataset.act;
+  if(act==='random'){ openTrain(BANK[Math.floor(Math.random()*BANK.length)].code); }
+  if(act==='weakone'){
+    var w = BANK.filter(function(q){ return isWeak(q.code); });
+    if(!w.length){ toast('还没有薄弱题，先练几道'); return; }
+    openTrain(w[Math.floor(Math.random()*w.length)].code);
+  }
+  if(act==='reset'){
+    confirmBox('重置本题库进度', '会清空 40 道题的得分、笔记、勾选与计时记录，<b>不可恢复</b>。', '确认重置', function(){
+      S.logs = {}; S.mock = null; save(); renderBank(); toast('已重置');
+    }, true);
+  }
+});
+
+$('#bankGrid').addEventListener('click', function(e){
+  var c = e.target.closest('.qcard'); if(!c) return;
+  openTrain(c.dataset.code);
+});
+$('#qSearch').addEventListener('input', function(){
+  S.filter.q = this.value; renderBank(); save();
+});
+$('#qSort').addEventListener('change', function(){ S.filter.sort = this.value; renderBank(); save(); });
+
+/* ==================== 训练页 ==================== */
+var TR = { code:null, left:0, timer:null, running:false, started:false };
+
+function hlTask(txt){
+  var t = esc(txt);
+  t = t.replace(/（(\d+)）/g, '\n（$1）');
+  t = t.replace(/([0-9]+\.[0-9]+\.[0-9]+\.(?:ipynb|pkl|txt|docx|html|jpg|JPG|csv))/g, '<span class="qcode">$1</span>');
+  t = t.replace(/“([\d.]{3,6}-[0-9]+)”/g, '“<span class="qcode">$1</span>”');
+  return t.replace(/\n{2,}/g,'\n');
+}
+
+function extractDeliv(q){
+  var out = [], seen = {};
+  var src = q.task + ' ' + q.skills + ' ' + q.quality;
+  var re = /([0-9]+\.[0-9]+\.[0-9]+\.(?:ipynb|pkl|txt|docx|html|JPG|jpg|csv))/g, m;
+  while((m = re.exec(src))){ if(!seen[m[1]]){ seen[m[1]]=1; out.push(m[1]); } }
+  var shots = [];
+  var re2 = /“([\d.]{3,6}-[0-9]+)”/g;
+  while((m = re2.exec(src))){ if(shots.indexOf(m[1])<0) shots.push(m[1]); }
+  return {files:out, shots:shots};
+}
+
+function rubOf(code, q){
+  var r = rec(code);
+  var base = {};
+  if(r && r.rub) base = r.rub;
+  return base;
+}
+
+function renderTrain(){
+  if(!S.cur){ $('#trainHost').innerHTML = '<div class="empty"><b>还没选题</b>回题库挑一道，或者点「随机抽一题练」</div>'; return; }
+  var q = itemOf(S.cur);
+  if(!q){ $('#trainHost').innerHTML = '<div class="empty"><b>题目不存在</b></div>'; return; }
+  var r = rec(q.code) || {};
+  var subs = r.subs || {}, rub = r.rub || {}, note = r.note || '';
+  var deliv = extractDeliv(q);
+  var mod = modInfo(q.mod);
+
+  var h = '';
+  h += '<div class="tr-top">'+
+    '<button class="btn sm" data-back>← 题库</button>'+
+    '<span class="qcode">'+esc(q.code)+'</span>'+
+    '<h2>'+esc(q.name)+'</h2>'+
+    '<span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+' 分</span>'+
+    '<span class="sp" style="flex:1"></span>'+
+    '<div class="timer" id="trTimer">'+fmtSecs(q.minutes*60)+'</div>'+
+    '<button class="btn" id="trStart">开始计时</button>'+
+    '<button class="btn sm" id="trReset">清零</button>'+
+  '</div>';
+
+  var TIERS = [['detail','详细档','完整流程 + 代码注释，第一次学用'],['pro','专业档','只留专业作答要点，模拟考场'],['brev','精炼得分档','只列必写得分点，考前冲刺']];
+  var tier = S.tier || 'detail';
+  h += '<div class="tier-bar" id="tierBar"><span class="meta">训练档位</span>';
+  TIERS.forEach(function(x){
+    h += '<button class="tier-btn' + (tier === x[0] ? ' on' : '') + '" data-tier="' + x[0] + '" title="' + esc(x[2]) + '">' + esc(x[1]) + '</button>';
+  });
+  h += '<span class="sp"></span><span class="meta" id="tierHint">' + esc((TIERS.filter(function(x){ return x[0] === tier; })[0] || TIERS[0])[2]) + '</span></div>';
+
+  h += '<div class="tr-layout"><div>';
+
+  // 试题单
+  h += '<div class="card"><div class="card-h">试题单（原文）<span class="sp"></span><span class="badge">'+esc(q.modName)+'</span></div><div class="card-b">';
+  h += '<details class="fold"><summary>1. 场地设备要求</summary><div class="fb">'+esc(q.site)+'</div></details>';
+  h += '<details class="fold" open><summary>2. 工作任务（含子任务）</summary><div class="fb">'+hlTask(q.task)+'</div></details>';
+  if(q.skills) h += '<details class="fold" open><summary>3. 技能要求</summary><div class="fb">'+esc(q.skills)+'</div></details>';
+  if(q.quality) h += '<details class="fold"><summary>4. 质量指标</summary><div class="fb">'+esc(q.quality)+'</div></details>';
+  h += '</div></div>';
+
+  // 评分表
+  h += '<div class="card"><div class="card-h">评分表（考评员原表 · 逐项自评）<span class="sp"></span><span class="meta">合计 '+q.max+' 分 / '+q.rubric.length+' 项</span></div><div class="card-b">';
+  h += '<div id="rbList">';
+  q.rubric.forEach(function(row){
+    var v = rub[row.no] || 0;
+    h += '<div class="rbrow" data-no="'+row.no+'"><div class="rbno">M'+row.no+'</div>'+
+      '<div class="d">'+esc(row.desc)+'</div>'+
+      '<input type="number" class="rbscore" data-no="'+row.no+'" min="0" max="'+row.score+'" value="'+v+'">'+
+      '</div>';
+  });
+  h += '</div>';
+  h += '<div class="scorebar"><span class="meta">自评合计</span><span class="big" id="rbSum">0</span><span class="of">/ '+q.max+' 分</span><span class="sp"></span><span class="badge" id="rbPct">0%</span><button class="btn ok sm" id="rbFill">全部打满</button><button class="btn sm" id="rbClear">全部清 0</button></div>';
+  h += '</div></div>';
+  h += '</div>';
+
+  // 右侧
+  h += '<div class="tr-right">';
+
+  // 交付物
+  h += '<div class="card"><div class="card-h">这道题要交什么（自动从题面提取）</div><div class="card-b">';
+  if(deliv.files.length || deliv.shots.length){
+    h += '<div class="row wrap" style="gap:6px;margin-bottom:8px">';
+    deliv.files.forEach(function(f){ h += '<span class="badge pri">'+esc(f)+'</span>'; });
+    deliv.shots.forEach(function(f){ h += '<span class="badge warn">截图 '+esc(f)+'</span>'; });
+    h += '</div>';
+  }
+  h += '<div class="hint">'+'<span>①</span><div>全部产物存进桌面新建的文件夹，命名 <b>准考证号 + 身份证号后六位</b>；截图用 <b>JPG</b>，命名<b>严格按题号</b>。</div></div>';
+  h += '</div></div>';
+
+  // 子任务
+  if(q.subs && q.subs.length){
+    h += '<div class="card"><div class="card-h">子任务清单（勾选完成）<span class="sp"></span><span class="meta" id="subN">0 / '+q.subs.length+'</span></div><div class="card-b" id="subList">';
+    q.subs.forEach(function(s){
+      h += '<div class="subrow '+(subs[s.no]?'done':'')+'" data-sub="'+s.no+'"><div class="bx">'+(subs[s.no]?'✓':'')+'</div><div>('+s.no+') '+esc(s.text)+'</div></div>';
+    });
+    h += '</div></div>';
+  }
+
+  // 拿分要点 / 档位要点
+  if(tier === 'detail'){
+    h += '<div class="card"><div class="card-h">拿分要点（'+esc(mod.name)+' 类通用）</div><div class="card-b"><ul style="margin:0;padding-left:18px;font-size:12.6px;line-height:1.8;color:var(--tx2)">';
+    mod.tips.forEach(function(t){ h += '<li>'+esc(t)+'</li>'; });
+    h += '</ul></div></div>';
+  } else {
+    var topRub = (q.rubric || []).slice().sort(function(a, b){ return b.score - a.score; });
+    if(tier === 'pro'){
+      h += '<div class="card"><div class="card-h">专业档要点<span class="sp"></span><span class="meta">按考场作答顺序</span></div><div class="card-b">';
+      h += '<ul class="ans-ul">';
+      topRub.slice(0, 5).forEach(function(r){ h += '<li><b>' + r.score + ' 分</b> ' + esc(r.desc) + '</li>'; });
+      h += '</ul>';
+      h += '<div class="ans-row" style="border-top:1px dashed var(--line)"><b>结论句式（照这个写就能拿「结论明确」的分）</b><span>经处理，「' + esc(q.name) + '」的关键指标为 <b>X</b>（处理前 Y，处理后 X，变化 Z%），满足质量指标要求；本次共处理记录 N 条，删除异常 M 条。</span></div>';
+      h += '</div></div>';
+    } else {
+      h += '<div class="card"><div class="card-h">精炼必写清单<span class="sp"></span><span class="meta">只列高权重项，逐条命中</span></div><div class="card-b">';
+      h += '<div class="row wrap" style="gap:6px;margin-bottom:9px">';
+      deliv.files.forEach(function(f){ h += '<span class="badge pri">' + esc(f) + '</span>'; });
+      deliv.shots.forEach(function(f){ h += '<span class="badge warn">截图 ' + esc(f) + '</span>'; });
+      h += '</div><ul class="ans-ul">';
+      var big = topRub.filter(function(r){ return r.score >= 3; });
+      if(!big.length) big = topRub.slice(0, 4);
+      big.slice(0, 10).forEach(function(r){ h += '<li><b>' + r.score + ' 分</b> ' + esc(r.desc) + '</li>'; });
+      h += '</ul>';
+      if((q.subs || []).length){
+        h += '<div class="ans-row"><b>子任务关键词</b><span>' + esc((q.subs || []).map(function(s){ return '(' + s.no + ') ' + s.text.slice(0, 26); }).join(' ｜ ')) + '</span></div>';
+      }
+      h += '</div></div>';
+    }
+  }
+
+  // 模板（按档位给不同密度）
+  var tplSrc = tier === 'brev' ? briefCode(mod.tpl) : (tier === 'pro' ? stripComments(mod.tpl) : mod.tpl);
+  var tplNote = tier === 'brev' ? '只留关键语句，按题面字段替换' : (tier === 'pro' ? '已去注释，专业作答用' : '带注释，逐段照着写');
+  h += '<div class="card"><div class="card-h">参考代码模板<span class="sp"></span><span class="meta">' + esc(tplNote) + '</span><button class="btn sm" id="tplCopy">复制模板</button></div><div class="card-b" style="padding:0">'+
+    '<div class="code"><div class="code-bar"><span>Python · '+esc(mod.name)+'</span><span class="sp"></span><span>' + esc(tplNote) + '</span></div><pre class="tmpl" id="tplBox">' + hlCode(tplSrc) + '</pre></div></div></div>';
+
+  // 笔记（精炼档不显示，避免冲刺时分散注意）
+  if(tier !== 'brev') h += '<div class="card"><div class="card-h">我的笔记 / 踩坑<span class="sp"></span><span class="meta" id="noteState"></span></div><div class="card-b">'+
+    '<textarea class="note" id="trNote" placeholder="记下这道题的关键函数、报错、自己踩的坑…（自动保存）">'+esc(note)+'</textarea></div></div>';
+
+  // 提交
+  h += '<div class="card"><div class="card-b"><div class="row"><button class="btn pri" id="trSubmit" style="flex:1">提交本次训练</button><button class="btn" id="trBackBank">回题库</button></div>'+
+    '<div class="meta" style="margin-top:8px">提交会记录得分、用时与勾选进度，历史最佳会保留。</div></div></div>';
+
+  h += '</div></div>';
+  $('#trainHost').innerHTML = h;
+
+  // 计时恢复（切档位重新渲染时不能把正在跑的计时清零）
+  var prevTR = (TR.code === q.code && (TR.started || TR.left !== q.minutes * 60)) ? { left: TR.left, started: TR.started, running: TR.running } : null;
+  if(TR.timer){ clearInterval(TR.timer); TR.timer = null; }
+  if(prevTR){ TR.left = prevTR.left; TR.started = prevTR.started; }
+  else if(r.last && r.last.secs){ TR.left = q.minutes*60 - r.last.secs; if(TR.left<0) TR.left=0; }
+  else TR.left = q.minutes*60;
+  TR.code = q.code; TR.running = false;
+  updTimer();
+  bindTrain();
+  if(prevTR && prevTR.running) startTimer();
+  updSum();
+  var sn0 = $('#subN'); if(sn0) sn0.textContent = document.querySelectorAll('#subList .subrow.done').length + ' / ' + q.subs.length;
+}
+
+function updTimer(){
+  var el = $('#trTimer'); if(!el) return;
+  var q = itemOf(TR.code);
+  el.textContent = fmtSecs(TR.left);
+  var total = q.minutes*60;
+  el.className = 'timer' + (TR.left<=0 ? ' bad' : (TR.left < total*0.25 ? ' warn' : ''));
+}
+
+function startTimer(){
+  var q = itemOf(TR.code);
+  if(TR.timer) return;
+  TR.running = true; TR.started = true;
+  $('#trStart').textContent = '暂停';
+  TR.timer = setInterval(function(){
+    TR.left -= 1; updTimer();
+    if(TR.left<=0){ clearInterval(TR.timer); TR.timer=null; TR.running=false; $('#trStart').textContent='已超时'; toast('时间到 —— 考场里这时候就该收尾了'); }
+  }, 1000);
+}
+function stopTimer(){
+  if(TR.timer){ clearInterval(TR.timer); TR.timer=null; }
+  TR.running = false;
+  var b = $('#trStart'); if(b) b.textContent = TR.started ? '继续计时' : '开始计时';
+}
+
+function readRub(){
+  var o = {};
+  $$('#rbList .rbscore').forEach(function(inp){
+    var v = Math.max(0, Math.min(parseInt(inp.max,10)||0, parseInt(inp.value,10)||0));
+    o[inp.dataset.no] = v;
+  });
+  return o;
+}
+function updSum(){
+  var q = itemOf(TR.code), o = readRub(), s = 0;
+  for(var k in o) s += o[k];
+  var el = $('#rbSum'); if(!el) return;
+  el.textContent = s;
+  var p = pct(s, q.max);
+  $('#rbPct').textContent = p + '%';
+  $('#rbPct').className = 'badge ' + (p>=80?'ok':p>=60?'':'bad');
+  $$('#rbList .rbrow').forEach(function(row){
+    var inp = $('.rbscore', row);
+    row.classList.toggle('full', parseInt(inp.value,10) === parseInt(inp.max,10));
+  });
+}
+
+function bindTrain(){
+  var q = itemOf(TR.code);
+  var back = function(){ stopTimer(); setView('bank'); };
+  var bb = $('[data-back]'); if(bb) bb.onclick = back;
+  var b2 = $('#trBackBank'); if(b2) b2.onclick = back;
+
+  $('#trStart').onclick = function(){
+    if(TR.running){ stopTimer(); }
+    else { startTimer(); }
+  };
+  $('#trReset').onclick = function(){
+    stopTimer(); TR.left = q.minutes*60; TR.started=false; updTimer();
+    var b=$('#trStart'); if(b) b.textContent='开始计时';
+  };
+
+  $$('#rbList .rbscore').forEach(function(inp){
+    inp.addEventListener('input', function(){
+      var mx = parseInt(inp.max,10)||0;
+      var v = parseInt(inp.value,10)||0;
+      if(v>mx){ inp.value = mx; }
+      if(v<0){ inp.value = 0; }
+      updSum();
+    });
+  });
+  $('#rbFill').onclick = function(){ $$('#rbList .rbscore').forEach(function(i){ i.value = i.max; }); updSum(); };
+  $('#rbClear').onclick = function(){ $$('#rbList .rbscore').forEach(function(i){ i.value = 0; }); updSum(); };
+
+  var sl = $('#subList');
+  if(sl) sl.addEventListener('click', function(e){
+    var row = e.target.closest('.subrow'); if(!row) return;
+    row.classList.toggle('done');
+    var bx = $('.bx', row); bx.textContent = row.classList.contains('done') ? '✓' : '';
+    var n = $$('#subList .subrow.done').length;
+    var sn = $('#subN'); if(sn) sn.textContent = n + ' / ' + q.subs.length;
+  });
+
+  $$('#tierBar .tier-btn').forEach(function(b){
+    b.onclick = function(){
+      if(S.tier === b.dataset.tier) return;
+      S.tier = b.dataset.tier; save(); renderTrain();
+    };
+  });
+
+  var cp = $('#tplCopy');
+  if(cp) cp.onclick = function(){
+    var t = $('#tplBox').textContent;
+    if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('模板已复制'); }, function(){ toast('复制失败，手动选中'); });
+    else toast('当前环境不支持自动复制');
+  };
+
+  var nt = $('#trNote'), ns = $('#noteState');
+  var t0 = 0;
+  if(nt) nt.addEventListener('input', function(){
+    ns.textContent = '输入中…';
+    clearTimeout(t0);
+    t0 = setTimeout(function(){
+      var r = rec(q.code) || {count:0};
+      r.note = nt.value; r.at = Date.now();
+      S.logs[q.code] = r; save(); ns.textContent = '已保存 '+fmtDate(Date.now()).slice(11);
+    }, 500);
+  });
+
+  $('#trSubmit').onclick = function(){
+    var rub = readRub(), sum = 0;
+    for(var k in rub) sum += rub[k];
+    var subs = {};
+    $$('#subList .subrow').forEach(function(row){ if(row.classList.contains('done')) subs[row.dataset.sub]=1; });
+    var secs = q.minutes*60 - TR.left;
+    var old = rec(q.code) || {count:0, best:0};
+    var p = pct(sum, q.max);
+    var nr = {
+      count: (old.count||0)+1,
+      best: Math.max(old.best||0, sum),
+      at: Date.now(),
+      last: {score:sum, max:q.max, secs:Math.max(0,secs), pct:p},
+      subs: subs, rub: rub,
+      note: (rec(q.code)&&rec(q.code).note) || ''
+    };
+    S.logs[q.code] = nr; save(); stopTimer();
+    toast('已记录：'+sum+'/'+q.max+' 分（'+p+'%）');
+    if(p>=80) setTimeout(function(){ toast('这一题可以过了，换一道同类题巩固'); }, 1200);
+  };
+}
+
+/* ==================== 学习页：做题思路 / 知识点 / 术语 / 标准答案 ==================== */
+function learnBar(showMod, showQ, ph){
+  var h = '<div class="learn-tools">';
+  if(showQ) h += '<input type="text" id="learnQ" placeholder="' + esc(ph || '搜索') + '" value="' + esc(S.learnQ || '') + '">';
+  if(showMod){
+    var opts = '<option value="">全部模块</option>';
+    MODS.forEach(function(m){ opts += '<option value="' + esc(m.code) + '"' + (S.learnMod === m.code ? ' selected' : '') + '>' + esc(m.code + ' ' + m.name) + '</option>'; });
+    h += '<select id="learnMod">' + opts + '</select>';
+  }
+  return h + '</div>';
+}
+function learnQ(){ return String(S.learnQ || '').toLowerCase(); }
+
+function learnTipsHtml(){
+  var T = LEARN.tips || {};
+  function block(title, hint, arr){
+    var h = '<div class="card"><div class="card-h">' + esc(title) + '<span class="sp"></span><span class="meta">' + esc(hint) + '</span></div><div class="card-b">';
+    (arr || []).forEach(function(x, i){
+      h += '<div class="step"><div class="n">' + (i + 1) + '</div><div class="c"><b>' + esc(x.t) + '</b><span>' + esc(x.d) + '</span></div></div>';
+    });
+    return h + '</div></div>';
+  }
+  return { html: '<div class="learn-grid">' +
+    block('阅读题怎么做（方案 / 报告 / 指导类）', '先定交付物，再倒推依据', T.read) +
+    block('代码题怎么做（补全 ipynb）', '读数据 → 按子任务分段 → 报结论', T.code) +
+    block('评分表怎么拿满分', 'rubric 就是答案', T.score) +
+    '</div>', sub: '三套套路 · 共 ' + ((T.read || []).length + (T.code || []).length + (T.score || []).length) + ' 步' };
+}
+
+function learnKpHtml(){
+  var q = learnQ(), mod = S.learnMod || '', shown = 0, total = 0;
+  var h = learnBar(true, true, '搜索知识点（如 缺失值 / Kappa / 课时配比）');
+  var cards = '';
+  (LEARN.kp || []).forEach(function(g){
+    if(mod && g.code !== mod) return;
+    var items = (g.items || []).filter(function(x){
+      total++;
+      if(!q) return true;
+      return (x.t + ' ' + x.d).toLowerCase().indexOf(q) >= 0;
+    });
+    if(!items.length) return;
+    shown += items.length;
+    cards += '<div class="card"><div class="card-h">' + esc(g.code) + ' ' + esc(g.name) + '<span class="sp"></span><span class="meta">' + items.length + ' 条</span></div><div class="card-b"><ul class="kp-list">';
+    items.forEach(function(x){ cards += '<li><b>' + esc(x.t) + '</b><span>' + esc(x.d) + '</span></li>'; });
+    cards += '</ul></div></div>';
+  });
+  if(!cards) cards = '<div class="empty"><b>没有匹配的知识点</b>换个关键词，或把模块切成「全部模块」</div>';
+  return { html: h + cards, sub: '知识点 ' + shown + ' / ' + total + ' 条 · 8 个模块' };
+}
+
+function learnTermHtml(){
+  var q = learnQ(), mod = S.learnMod || '';
+  var all = LEARN.terms || [];
+  var rows = all.filter(function(t){
+    if(mod && t.mod !== mod) return false;
+    if(!q) return true;
+    return (t.w + ' ' + (t.en || '') + ' ' + t.d + ' ' + t.mod).toLowerCase().indexOf(q) >= 0;
+  });
+  var h = learnBar(true, true, '搜索术语（如 混淆矩阵 / Kappa / CSV）');
+  h += '<div class="card"><div class="card-h">专业术语清单<span class="sp"></span><span class="meta">点「相关题」直接跳到那道题</span></div><div class="card-b" style="padding:0"><div class="tw"><table class="tb terms"><thead><tr><th>模块</th><th>术语</th><th>英文</th><th>一句话解释</th><th>相关题</th></tr></thead><tbody>';
+  rows.forEach(function(t){
+    h += '<tr><td><span class="meta">' + esc(t.mod) + '</span></td><td><b>' + esc(t.w) + '</b></td><td><span class="meta">' + esc(t.en || '') + '</span></td><td>' + esc(t.d) + '</td><td><button class="btn sm" data-goq="' + esc(t.q) + '">' + esc(t.q) + '</button></td></tr>';
+  });
+  h += '</tbody></table></div></div></div>';
+  if(!rows.length) h += '<div class="empty"><b>没有匹配的术语</b>换个关键词，或把模块切成「全部模块」</div>';
+  return { html: h, sub: '术语 ' + rows.length + ' / ' + all.length + ' 条' };
+}
+
+function ansRows(){
+  var q = learnQ(), mod = S.learnMod || '';
+  return BANK.filter(function(x){
+    if(mod && x.mod !== mod) return false;
+    if(!q) return true;
+    var hay = x.code + ' ' + x.name + ' ' + (x.rubric || []).map(function(r){ return r.desc; }).join(' ') + ' ' + (x.subs || []).map(function(s){ return s.text; }).join(' ');
+    return hay.toLowerCase().indexOf(q) >= 0;
+  });
+}
+function learnAnsHtml(){
+  var rows = ansRows();
+  var h = learnBar(true, true, '搜索题号 / 名称 / 评分点（如 截图 / 缺失值）');
+  h += '<div class="learn-tools"><button class="btn sm" id="learnCsv">导出全部评分点 CSV</button><span class="meta">按标准答案逐条对照打分，先拿高权重项</span></div>';
+  rows.forEach(function(x){
+    var d = extractDeliv(x);
+    var rb = x.rubric || [];
+    var hi = rb.filter(function(r){ return r.score >= 3; }).slice(0, 3);
+    h += '<details class="ans"><summary><span class="qcode">' + esc(x.code) + '</span> <b>' + esc(x.name) + '</b>' +
+      '<span class="meta">' + x.max + ' 分 · ' + x.minutes + ' 分钟 · 评分点 ' + rb.length + ' 条 · ' + (x.subs || []).length + ' 个子任务</span></summary>' +
+      '<div class="ans-body">';
+    if(d.files.length || d.shots.length){
+      function chips(arr){ return arr.map(function(s){ return '<span class="qcode">' + esc(s) + '</span>'; }).join(' '); }
+      h += '<div class="ans-row"><b>要交的产物</b><span>' + (d.files.length ? '文件：' + chips(d.files) : '文件：见题面要求') +
+        (d.shots.length ? '　截图：' + chips(d.shots) : '') + '</span></div>';
+    }
+    if((x.subs || []).length){
+      h += '<div class="ans-row"><b>子任务</b><ul class="ans-ul">';
+      (x.subs || []).forEach(function(s){ h += '<li>(' + s.no + ') ' + esc(s.text) + '</li>'; });
+      h += '</ul></div>';
+    }
+    h += '<div class="ans-row"><b>评分点</b><div class="tw"><table class="tb ansrb"><thead><tr><th style="width:52px">配分</th><th style="width:58px">序号</th><th>给分说明（对照写）</th></tr></thead><tbody>';
+    rb.forEach(function(r){ h += '<tr><td><b>' + r.score + '</b></td><td><span class="meta">' + r.no + '</span></td><td>' + esc(r.desc) + '</td></tr>'; });
+    h += '</tbody></table></div></div>';
+    if(hi.length){
+      h += '<div class="ans-row"><b>先拿下这几条</b><ul class="ans-ul">';
+      hi.forEach(function(r){ h += '<li><b>' + r.score + ' 分</b> ' + esc(r.desc) + '</li>'; });
+      h += '</ul></div>';
+    }
+    h += '</div></details>';
+  });
+  if(!rows.length) h += '<div class="empty"><b>没有匹配的题</b>换个关键词，或把模块切成「全部模块」</div>';
+  return { html: h, sub: '标准答案 ' + rows.length + ' / ' + BANK.length + ' 题 · 全部评分点可导出' };
+}
+
+function exportAnsCsv(){
+  var lines = ['题号,题名,模块,配分,序号,分值,给分说明'];
+  BANK.forEach(function(x){
+    (x.rubric || []).forEach(function(r){
+      lines.push([x.code, x.name, x.mod, x.max, r.no, r.score, r.desc].map(function(v){ return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
+    });
+  });
+  var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '实操评分点清单.csv';
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('已导出 ' + (lines.length - 1) + ' 条评分点');
+}
+
+function renderLearn(){
+  var host = $('#learnHost'); if(!host) return;
+  var tab = S.learnTab || 'tips';
+  $$('#learnTabs button').forEach(function(b){ b.classList.toggle('on', b.dataset.lt === tab); });
+  var r;
+  if(tab === 'kp') r = learnKpHtml();
+  else if(tab === 'term') r = learnTermHtml();
+  else if(tab === 'ans') r = learnAnsHtml();
+  else r = learnTipsHtml();
+  host.innerHTML = r.html;
+  var sub = $('#learnSub'); if(sub) sub.textContent = r.sub || '';
+  bindLearn();
+}
+
+function bindLearn(){
+  var host = $('#learnHost');
+  if(host && !host.__lb){
+    host.__lb = 1;
+    host.addEventListener('input', function(e){
+      if(e.target.id !== 'learnQ') return;
+      S.learnQ = e.target.value; save(); renderLearn();
+      var el = $('#learnQ');
+      if(el){ el.focus(); try{ el.setSelectionRange(el.value.length, el.value.length); }catch(err){} }
+    });
+    host.addEventListener('change', function(e){
+      if(e.target.id !== 'learnMod') return;
+      S.learnMod = e.target.value; save(); renderLearn();
+    });
+    host.addEventListener('click', function(e){
+      var go = e.target.closest('[data-goq]');
+      if(go){ openTrain(go.dataset.goq); return; }
+      if(e.target.id === 'learnCsv') exportAnsCsv();
+    });
+  }
+  var tabs = $('#learnTabs');
+  if(tabs && !tabs.__lb){
+    tabs.__lb = 1;
+    tabs.addEventListener('click', function(e){
+      var b = e.target.closest('button'); if(!b) return;
+      S.learnTab = b.dataset.lt; save(); renderLearn();
+    });
+  }
+}
+
+
+/* ==================== 模考 ==================== */
+var MK = { timer:null, left:0 };
+
+function mockTotalMax(){ return MOCK.items.reduce(function(a,b){ return a+b.max; },0); }
+function mockMinutes(){ return MOCK.items.reduce(function(a,b){ return a+b.minutes; },0); }
+
+function renderMock(){
+  var m = S.mock;
+  var h = '';
+  var running = !!(m && m.startedAt && !m.submitted);
+  var totalMin = mockMinutes(), totalMax = mockTotalMax();
+
+  h += '<div class="card"><div class="card-h">官方模拟试卷（第 6 部分）+ 实战计时<span class="sp"></span>'+
+    (running ? '<span class="badge warn">进行中</span>' : (m&&m.submitted?'<span class="badge ok">已交卷</span>':''))+'</div><div class="card-b">';
+  h += '<div class="row wrap" style="gap:10px;margin-bottom:10px">'+
+    '<span class="badge">'+MOCK.items.length+' 题</span><span class="badge">'+totalMax+' 分</span>'+
+    '<span class="badge">官方标注合计 '+totalMin+' min</span>'+
+    (m&&m.submitted?'<span class="badge ok">上次得分 '+m.score+' / '+totalMax+'</span>':'')+
+    '<span class="sp" style="flex:1"></span>';
+  if(!running) h += '<button class="btn pri" id="mkStart">'+(m&&m.submitted?'重新开考':'开始模拟考（120 分钟）')+'</button>';
+  else h += '<div class="timer" id="mkTimer">--:--</div><button class="btn dgr" id="mkSubmit">交卷</button>';
+  h += '</div>';
+  h += '<div class="hint"><span>!</span><div>模拟考只是把你的<b>自评</b>累加成整卷分，不判题。真实考场 120 分钟 6 题，顺序通常按题号；建议按 <b>25 分 → 20 分 → 15 分 → 5 分</b> 的性价比排。</div></div>';
+  h += '</div></div>';
+
+  h += '<div class="card"><div class="card-h">试卷题单</div><div class="card-b"><div class="mock-grid">';
+  MOCK.items.forEach(function(q, i){
+    var done = m && m.done && m.done[q.code];
+    h += '<div class="mock-item">'+
+      '<div class="t"><span class="qcode">'+esc(q.code)+'</span><span class="badge">'+q.minutes+' min</span><span class="badge pri">'+q.max+'</span>'+
+      (done?'<span class="badge ok">已评 '+done.score+'</span>':'')+'</div>'+
+      '<div class="nm">'+esc(q.name)+'</div>'+
+      '<div class="ft"><span>'+esc(q.modName||'')+'</span><span class="sp" style="flex:1"></span><button class="btn sm" data-mkopen="'+q.code+'">自评</button></div>'+
+      '<details class="fold" style="margin:8px 0 0"><summary>评分表（'+q.rubric.length+' 项）</summary><div class="fb" id="mkrb-'+q.code+'"></div></details>'+
+    '</div>';
+  });
+  h += '</div></div></div>';
+
+  if(m && m.submitted){
+    h += '<div class="card"><div class="card-h">上次成绩</div><div class="card-b">';
+    h += '<div class="stat-grid" style="margin:0 0 10px">'+
+      '<div class="stat"><div class="l">整卷得分</div><div class="v">'+m.score+'<span class="u">/ '+totalMax+'</span></div></div>'+
+      '<div class="stat"><div class="l">得分率</div><div class="v">'+pct(m.score,totalMax)+'<span class="u">%</span></div></div>'+
+      '<div class="stat"><div class="l">用时</div><div class="v">'+fmtSecs(m.usedSec||0)+'</div></div>'+
+      '<div class="stat"><div class="l">交卷时间</div><div class="v" style="font-size:14px">'+fmtDate(m.at)+'</div></div>'+
+    '</div>';
+    h += '<div class="meta">分项：'+MOCK.items.map(function(q){ var d=m.done&&m.done[q.code]; return esc(q.code)+' '+(d?d.score:0)+'/'+q.max; }).join('　')+'</div>';
+    h += '</div></div>';
+  }
+  $('#mockHost').innerHTML = h;
+
+  if(running){
+    var left = m.left || 0;
+    MK.left = left;
+    var tick = function(){
+      MK.left -= 1;
+      if(MK.left < 0) MK.left = 0;
+      S.mock.left = MK.left;
+      var el = $('#mkTimer');
+      if(el){ el.textContent = fmtSecs(MK.left); el.className = 'timer' + (MK.left<=0?' bad':(MK.left<600?' warn':'')); }
+      if(MK.left<=0){ clearInterval(MK.timer); MK.timer=null; toast('时间到，请交卷'); }
+    };
+    var el0 = $('#mkTimer'); if(el0) el0.textContent = fmtSecs(MK.left);
+    if(MK.timer) clearInterval(MK.timer);
+    MK.timer = setInterval(tick, 1000);
+  } else if(MK.timer){ clearInterval(MK.timer); MK.timer=null; }
+
+  var bs = $('#mkStart');
+  if(bs) bs.onclick = function(){
+    S.mock = { startedAt: Date.now(), left: 120*60, done:{}, submitted:false };
+    save(); renderMock(); toast('开考：120 分钟，6 题 100 分');
+  };
+  var bsub = $('#mkSubmit');
+  if(bsub) bsub.onclick = function(){
+    var m2 = S.mock; if(!m2) return;
+    var score = 0;
+    MOCK.items.forEach(function(q){ var d=m2.done&&m2.done[q.code]; score += d? d.score : 0; });
+    confirmBox('确认交卷', '当前自评合计 <b>'+score+' / '+totalMaxMax()+'</b> 分。交卷后本次成绩会写进记录。', '交卷', function(){
+      var used = Math.max(0, 120*60 - (m2.left||0));
+      m2.submitted = true; m2.score = score; m2.at = Date.now(); m2.usedSec = used;
+      S.mock = m2; save(); if(MK.timer){ clearInterval(MK.timer); MK.timer=null; }
+      renderMock(); toast('交卷完成：'+score+' 分');
+    }, false);
+  };
+  function totalMaxMax(){ return mockTotalMax(); }
+
+  $$('[data-mkopen]').forEach(function(b){
+    b.onclick = function(){
+      var code = b.dataset.mkopen, q = itemOf(code);
+      var box = document.getElementById('mkrb-'+code);
+      if(!box) return;
+      if(box.dataset.built) return;
+      var hh = '';
+      q.rubric.forEach(function(row){
+        var cur = (S.mock && S.mock.done && S.mock.done[code] && S.mock.done[code].rub && S.mock.done[code].rub[row.no]) || 0;
+        hh += '<div class="rbrow"><div class="rbno">M'+row.no+'</div><div class="d">'+esc(row.desc)+'</div>'+
+          '<input type="number" class="rbscore mkin" data-code="'+code+'" data-no="'+row.no+'" max="'+row.score+'" min="0" value="'+cur+'" style="width:58px"></div>';
+      });
+      hh += '<div class="scorebar" style="margin-top:6px"><span class="meta">本题自评</span><span class="big" id="mksum-'+code+'">0</span><span class="of">/ '+q.max+'</span><span class="sp"></span><button class="btn sm" data-mksave="'+code+'">保存本题</button></div>';
+      box.innerHTML = hh;
+      box.dataset.built = '1';
+      var upd = function(){
+        var s=0; $$('.mkin[data-code="'+code+'"]', box).forEach(function(i){ s += parseInt(i.value,10)||0; });
+        var el = document.getElementById('mksum-'+code); if(el) el.textContent = s;
+      };
+      $$('.mkin', box).forEach(function(i){ i.oninput = function(){ if(parseInt(i.value,10)>parseInt(i.max,10)) i.value=i.max; if(i.value<0) i.value=0; upd(); }; });
+      upd();
+      $('[data-mksave="'+code+'"]', box).onclick = function(){
+        if(!S.mock || S.mock.submitted){ toast('没在考试中，或已交卷'); return; }
+        var rub = {}, s = 0;
+        $$('.mkin[data-code="'+code+'"]', box).forEach(function(i){ var v=parseInt(i.value,10)||0; rub[i.dataset.no]=v; s+=v; });
+        S.mock.done[code] = { score:s, rub:rub };
+        save(); toast(code+' 已记 '+s+'/'+q.max);
+        renderMock();
+      };
+    };
+  });
+}
+
+/* ==================== 记录 ==================== */
+function renderLog(){
+  var n = 0, sumP = 0, secs = 0, weak = 0;
+  BANK.forEach(function(q){
+    var r = rec(q.code); if(r && r.last){ n++; sumP += pct(r.last.score, r.last.max); secs += r.last.secs||0; }
+    if(isWeak(q.code)) weak++;
+  });
+  var avg = n ? Math.round(sumP/n*10)/10 : 0;
+
+  var h = '';
+  h += '<div class="stat-grid">'+
+    '<div class="stat"><div class="l">已练题数</div><div class="v">'+n+'<span class="u">/ '+BANK.length+'</span></div></div>'+
+    '<div class="stat"><div class="l">平均得分率</div><div class="v">'+(n?avg:'—')+'<span class="u">%</span></div></div>'+
+    '<div class="stat"><div class="l">累计训练时长</div><div class="v">'+Math.round(secs/60)+'<span class="u">分钟</span></div></div>'+
+    '<div class="stat"><div class="l">薄弱题</div><div class="v">'+weak+'<span class="u">道</span></div></div>'+
+  '</div>';
+
+  // 模块掌握度
+  h += '<div class="card"><div class="card-h">模块掌握度<span class="sp"></span><span class="meta">按最近一次自评得分率</span></div><div class="card-b" style="padding:0">';
+  h += '<div class="tw"><table class="tb"><thead><tr><th>模块</th><th>题数</th><th>已练</th><th>平均</th><th style="width:34%">掌握度</th><th>薄弱</th></tr></thead><tbody>';
+  MODS.forEach(function(m){
+    var items = BANK.filter(function(q){ return q.mod===m.code; });
+    var dn = 0, sp = 0, wk = 0;
+    items.forEach(function(q){ var r=rec(q.code); if(r&&r.last){ dn++; sp+=pct(r.last.score,r.last.max); } if(isWeak(q.code)) wk++; });
+    var a = dn? Math.round(sp/dn*10)/10 : 0;
+    var cls = !dn ? 'dim' : (a>=80?'ok':a>=60?'warn':'bad');
+    h += '<tr><td><b>'+esc(m.name)+'</b> <span class="meta">'+m.code+'</span></td><td>'+items.length+'</td><td>'+dn+'</td>'+
+      '<td><span class="pill '+cls+'">'+(dn? a+'%':'—')+'</span></td>'+
+      '<td><div class="sbar" style="margin:0"><i class="'+(cls==='dim'?'':cls)+'" style="width:'+a+'%"></i></div></td>'+
+      '<td>'+(wk? '<span class="pill bad">'+wk+'</span>' : '<span class="meta">0</span>')+'</td></tr>';
+  });
+  h += '</tbody></table></div></div></div>';
+
+  // 明细
+  var rows = BANK.map(function(q){ return {q:q, r:rec(q.code)}; }).filter(function(x){ return x.r && x.r.last; });
+  rows.sort(function(a,b){ return (b.r.at||0)-(a.r.at||0); });
+  h += '<div class="card"><div class="card-h">训练明细<span class="sp"></span>'+
+    '<button class="btn sm" id="logExport">导出</button><button class="btn sm" id="logImport">导入</button><button class="btn sm dgr" id="logClear">清空</button>'+
+    '<input type="file" id="logFile" accept=".json" style="display:none"></div><div class="card-b" style="padding:0">';
+  if(!rows.length){
+    h += '<div class="empty"><b>还没有训练记录</b>去题库挑一道题，做完自评提交就会出现在这里</div>';
+  } else {
+    h += '<div class="tw"><table class="tb"><thead><tr><th>题号</th><th>名称</th><th>次数</th><th>最佳</th><th>最近</th><th>用时</th><th>时间</th><th></th></tr></thead><tbody>';
+    rows.forEach(function(x){
+      var q = x.q, r = x.r, p = pct(r.last.score, r.last.max);
+      var cls = p>=80?'ok':p>=60?'warn':'bad';
+      h += '<tr><td><span class="qcode">'+esc(q.code)+'</span></td><td>'+esc(q.name.slice(0,26))+'</td>'+
+        '<td>'+r.count+'</td><td>'+r.best+'/'+q.max+'</td>'+
+        '<td><span class="pill '+cls+'">'+r.last.score+' · '+p+'%</span></td>'+
+        '<td>'+fmtSecs(r.last.secs||0)+'</td><td class="meta">'+fmtDate(r.at)+'</td>'+
+        '<td><button class="btn sm" data-go="'+q.code+'">再练</button></td></tr>';
+    });
+    h += '</tbody></table></div>';
+  }
+  h += '</div></div>';
+
+  // 模考历史
+  if(S.mock && S.mock.submitted){
+    h += '<div class="card"><div class="card-h">模拟考记录</div><div class="card-b"><div class="kv">'+
+      '<div class="k">得分</div><div>'+S.mock.score+' / '+mockTotalMax()+'（'+pct(S.mock.score,mockTotalMax())+'%）</div>'+
+      '<div class="k">用时</div><div>'+fmtSecs(S.mock.usedSec||0)+'</div>'+
+      '<div class="k">时间</div><div>'+fmtDate(S.mock.at)+'</div></div></div></div>';
+  }
+  $('#logHost').innerHTML = h;
+
+  $$('#logHost [data-go]').forEach(function(b){ b.onclick = function(){ openTrain(b.dataset.go); }; });
+  var ex = $('#logExport'); if(ex) ex.onclick = exportAll;
+  var im = $('#logImport'); if(im) im.onclick = function(){ $('#logFile').click(); };
+  var fl = $('#logFile'); if(fl) fl.onchange = function(){ importAll(this.files[0]); };
+  var cl = $('#logClear'); if(cl) cl.onclick = function(){
+    confirmBox('清空训练记录','将删除全部 40 题的得分、勾选、笔记与计时，以及模考记录，<b>不可恢复</b>。','确认清空',function(){
+      S.logs = {}; S.mock = null; save(); renderLog(); toast('已清空');
+    }, true);
+  };
+}
+
+function exportAll(){
+  var data = { app:'ai3ops', v:1, at:Date.now(), logs:S.logs, mock:S.mock };
+  var blob = new Blob(['\ufeff'+JSON.stringify(data,null,1)], {type:'application/json'});
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = '实操训练记录-'+new Date().toISOString().slice(0,10)+'.json';
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 2000);
+  toast('已导出');
+}
+function importAll(file){
+  if(!file) return;
+  var fr = new FileReader();
+  fr.onload = function(){
+    try{
+      var o = JSON.parse(String(fr.result).replace(/^\ufeff/,''));
+      if(!o || o.app!=='ai3ops'){ toast('不是本系统的记录文件'); return; }
+      var n = 0;
+      if(o.logs && typeof o.logs==='object'){
+        for(var k in o.logs){ var src=o.logs[k], dst=S.logs[k]||{count:0,best:0};
+          dst.count = Math.max(dst.count||0, src.count||0);
+          dst.best = Math.max(dst.best||0, src.best||0);
+          if(!dst.at || (src.at||0) > (dst.at||0)){ dst.at=src.at; dst.last=src.last; dst.subs=src.subs; dst.rub=src.rub; }
+          if(src.note && !dst.note) dst.note = src.note;
+          S.logs[k]=dst; n++;
+        }
+      }
+      if(o.mock && (!S.mock || (o.mock.submitted && !S.mock.submitted))) S.mock = o.mock;
+      save(); renderLog(); renderBank(); toast('已合并 '+n+' 条记录');
+    }catch(e){ toast('文件解析失败'); }
+  };
+  fr.readAsText(file);
+}
+
+function openTrain(code){
+  stopTimer();
+  S.cur = code; save();
+  setView('train'); renderTrain();
+}
+
+/* ==================== 键盘 ==================== */
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){
+    if($('#modalBg').classList.contains('on')){ $('#modalBg').classList.remove('on'); modalCb=null; return; }
+    if(S.view==='train' && !$('#trNote') || (S.view==='train' && document.activeElement!==$('#trNote'))){
+      if(S.view==='train'){ stopTimer(); setView('bank'); }
+    }
+  }
+});
+
+/* ==================== 启动 ==================== */
+load();
+applyTheme();
+renderBank();
+renderMock();
+renderLog();
+setView('bank');
+save();
+
+window.__opsApi = {
+  state:function(){ return S; },
+  bank:function(){ return BANK; },
+  mods:function(){ return MODS; },
+  rec:rec, open:openTrain, view:setView, render:function(){ renderBank(); renderMock(); renderLog(); },
+  submit:function(code, rub){
+    stopTimer();
+    var q = itemOf(code); S.cur = code; renderTrain();
+    if(rub){ $$('#rbList .rbscore').forEach(function(i){ if(rub[i.dataset.no]!==undefined) i.value=rub[i.dataset.no]; }); updSum(); }
+    $('#trSubmit').click();
+    return rec(code);
+  },
+  reset:function(){ S.logs={}; S.mock=null; save(); renderBank(); renderLog(); },
+  deliv:extractDeliv, item:itemOf
+};
+}catch(e){window.__bootErr=String((e&&e.stack)||e);document.documentElement.setAttribute('data-boot-error','1');}
+})();
+</script>
+</body>
+</html>
