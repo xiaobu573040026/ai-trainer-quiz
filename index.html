@@ -537,6 +537,19 @@ html,body{overflow-x:hidden}
 .wrc-note{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 13px;border:1px solid rgba(255,171,0,.38);background:rgba(255,171,0,.1);border-radius:11px;font-size:12.5px;line-height:1.6}
 .wrc-note b{font-weight:700;color:var(--warn)}
 .wrc-note .sp{flex:1}
+.wrc-mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.wrc-mode .sp{flex:1}
+.wrc-prog{font-size:12.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.wrc-flash{border:1px solid var(--line);border-radius:13px;padding:13px 14px 16px;background:var(--bg2)}
+.wrc-fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--tx3);margin-bottom:9px}
+.wrc-fbar .sp{flex:1}
+.wrc-step{font-weight:700;color:var(--pri);font-size:12.5px}
+.wrc-tip{color:var(--tx3)}
+.wrc-progbar{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:13px}
+.wrc-progbar>i{display:block;height:100%;background:var(--pri);transition:width .25s ease}
+.wrc-fact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.wrc-fact .sp{flex:1}
+.wrc-flash .qcard{border:none;box-shadow:none;padding:0;background:transparent;margin:0}
 </style>
 </head>
 <body>
@@ -753,6 +766,13 @@ html,body{overflow-x:hidden}
         <button class="btn btn-gh btn-sm" id="wrcSortL">最近答错</button>
         <button class="btn btn-gh btn-sm" id="wrcSortM">按模块</button>
       </div>
+      <div class="wrc-mode">
+        <button class="btn btn-sm" id="wrcModeCard">刷题</button>
+        <button class="btn btn-gh btn-sm" id="wrcModeList">列表</button>
+        <span class="sp"></span>
+        <span class="wrc-prog" id="wrcProgTxt"></span>
+      </div>
+      <div id="wrcDrillCard"></div>
       <div id="wrcList" class="wrc-list"></div>
     </div>
   </div>
@@ -869,7 +889,7 @@ var S = {
   types:{}, diffs:{}, mods:{},
   answers:{}, marks:{}, favs:{},
   log:[], srs:{}, recFilter:'must30', recIdx:0, recShow:false, ovr:{},
-  wrc:{}, wrcV:0, wrongSort:'n', wrongOnly:1, wrongQ:'', wrongType:'',
+  wrc:{}, wrcV:0, wrongSort:'n', wrongOnly:1, wrongQ:'', wrongType:'', wrongMode:'card', wrongIdx:0,
   settings:{autoNext:false, showExp:true, showAns:false, showWhy:true, showGl:true, showRc:true, showKw:true, showTrap:true, font:15},
   exam:null
 };
@@ -903,9 +923,14 @@ function save(){
       types:S.types, diffs:S.diffs, mods:S.mods,
       answers:S.answers, marks:S.marks, favs:S.favs, settings:S.settings,
       log:S.log.slice(-3000), srs:S.srs, recFilter:S.recFilter, ovr:S.ovr,
-      wrc:S.wrc, wrcV:S.wrcV, wrongSort:S.wrongSort, wrongOnly:S.wrongOnly
+      wrc:S.wrc, wrcV:S.wrcV, wrongSort:S.wrongSort, wrongOnly:S.wrongOnly, wrongMode:S.wrongMode
     }));
   }catch(e){}
+}
+var SCOPE_LABELS=[["all","全部"],["undone","未做"],["done","已做"],["wrong","错题"],["fav","收藏"],["marked","标记"]];
+function scopeKey(v){
+  for(var i=0;i<SCOPE_LABELS.length;i++){ if(SCOPE_LABELS[i][0]===v||SCOPE_LABELS[i][1]===v) return SCOPE_LABELS[i][0]; }
+  return v;
 }
 function load(){
   var raw=null;
@@ -915,7 +940,7 @@ function load(){
     var o=JSON.parse(raw);
     if(o.theme) S.theme=o.theme;
     if(o.ver) S.ver=o.ver;
-    if(o.scope) S.scope=o.scope;
+    if(o.scope) S.scope=scopeKey(o.scope);
     if(o.src==='main'||o.src==='org') S.src=o.src;
     if(typeof o.shuffle==='boolean') S.shuffle=o.shuffle;
     ['types','diffs','mods'].forEach(function(k){
@@ -933,6 +958,7 @@ function load(){
     if(typeof o.wrcV==='number') S.wrcV=o.wrcV;
     if(o.wrongSort) S.wrongSort=o.wrongSort;
     if(typeof o.wrongOnly==='number') S.wrongOnly=o.wrongOnly;
+    if(o.wrongMode==='list'||o.wrongMode==='card') S.wrongMode=o.wrongMode;
   }catch(e){}
 }
 
@@ -1063,9 +1089,10 @@ function renderChips(){
   $('#typeChips').innerHTML=th;
   $('#diffChips').innerHTML=dh;
   $('#modChips').innerHTML=mh;
-  var scopes=[['all','全部'],['undone','未做'],['done','已做'],['wrong','错题'],['fav','收藏'],['marked','标记']];
   var sh='';
-  scopes.forEach(function(p){ sh+=chipHtml(p[1],S.scope===p[0],'', p[0]==='wrong'? wrcOpenN() : null); });
+  SCOPE_LABELS.forEach(function(p){
+    sh+='<button class="chip'+(S.scope===p[0]?' on':'')+'" data-k="'+p[0]+'" data-label="'+esc(p[1])+'">'+esc(p[1])+(p[0]==='wrong'? '<span class="n">'+wrcOpenN()+'</span>':'')+'</button>';
+  });
   $('#scopeChips').innerHTML=sh;
   var sch='';
   sch+='<button class="chip'+(SRC==='main'?' on':'')+'" data-sid="main">'+esc(DATA.main.label)+'<span class="n">'+DATA.main.count+'</span></button>';
@@ -1077,7 +1104,7 @@ function renderChips(){
   $$('#typeChips .chip').forEach(function(b){ b.onclick=function(){ toggle('types',b.dataset.label); }; });
   $$('#diffChips .chip').forEach(function(b){ b.onclick=function(){ toggle('diffs',b.dataset.label); }; });
   $$('#modChips .chip').forEach(function(b){ b.onclick=function(){ toggle('mods',b.dataset.label); }; });
-  $$('#scopeChips .chip').forEach(function(b){ b.onclick=function(){ S.scope=b.dataset.label; S.idx=0; save(); renderChips(); refreshPool(); renderQ(); }; });
+  $$('#scopeChips .chip').forEach(function(b){ b.onclick=function(){ S.scope=scopeKey(b.dataset.k||b.dataset.label); S.idx=0; save(); renderChips(); refreshPool(); renderQ(); }; });
   $$('.ver-card').forEach(function(b){
     b.classList.toggle('on', S.ver===b.dataset.ver);
     b.onclick=function(){ S.ver=b.dataset.ver; S.idx=0; save(); renderChips(); refreshPool(); renderQ(); };
@@ -1723,6 +1750,27 @@ function bindKeyboard(){
   document.addEventListener('keydown', function(e){
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if(e.ctrlKey||e.metaKey||e.altKey) return;
+    if(S.view==='wrong' && (S.wrongMode||'card')!=='list'){
+      var ids=wrcFiltered();
+      var qw=ids[S.wrongIdx]? findQ(ids[S.wrongIdx]) : null;
+      var kw=e.key;
+      if(kw==='ArrowRight'||kw==='Enter'){ e.preventDefault(); wrcOpen((S.wrongIdx||0)+1); return; }
+      if(kw==='ArrowLeft'){ e.preventDefault(); wrcOpen((S.wrongIdx||0)-1); return; }
+      if(!qw || S.answers[qw.id]) return;
+      if(qw.t==='判断题'){ if(kw==='1') wrcCommit(qw,'√'); else if(kw==='2') wrcCommit(qw,'×'); return; }
+      var ks0=Object.keys(qw.o||{}), ix=-1;
+      if(/^[1-9]$/.test(kw)) ix=parseInt(kw,10)-1;
+      else if(/^[a-eA-E]$/.test(kw)) ix=kw.toUpperCase().charCodeAt(0)-65;
+      if(ix<0||ix>=ks0.length) return;
+      var kk0=ks0[ix];
+      if(qw.t==='多选题'){
+        if(!S.rpending) S.rpending={};
+        var pp0=S.rpending[qw.id]||(S.rpending[qw.id]={});
+        if(pp0[kk0]) delete pp0[kk0]; else pp0[kk0]=1;
+        renderWrong();
+      } else wrcCommit(qw, kk0);
+      return;
+    }
     if(S.view!=='practice') return;
     var q=POOL[S.idx]; if(!q) return;
     var k=e.key;
@@ -1936,6 +1984,16 @@ window.__selftest=function(){
     t('错题库：已迁移标记为 2', S.wrcV===2, 'v='+S.wrcV);
     t('错题库：导出与导入函数就位', typeof wrcExportJson==='function' && typeof wrcExportCsv==='function' && typeof wrcImportFile==='function');
     S.wrc=_wbk; S.wrongOnly=_wo; S.types=_wt; S.diffs=_wd; S.mods=_wm; S.query=_wq; S.scope=_ws;
+    t('错题库：侧栏筛选片带英文 key（点「错题」后 S.scope===wrong）', (function(){
+      renderChips();
+      var c=document.querySelector('#scopeChips .chip[data-k="wrong"]');
+      if(!c) return false;
+      var bak=S.scope; c.click();
+      var okk=(S.scope==='wrong');
+      S.scope=bak; renderChips(); refreshPool();
+      return okk;
+    })(), String(S.scope));
+    t('错题库：错题本内嵌题卡（card 模式可当场作答）', typeof renderWrongCard==='function' && !!document.getElementById('wrcDrillCard'));
   })();
   save();
   var box=document.getElementById('selftest');
@@ -2155,6 +2213,7 @@ function renderWrong(){
   });
   var si=$('#wrcSearch'); if(si && si.value!==(S.wrongQ||'')) si.value=S.wrongQ||'';
   renderWrongList();
+  renderWrongCard();
   bindWrong();
 }
 function renderWrongList(){
@@ -2180,7 +2239,7 @@ function renderWrongList(){
     if(master) h+='<span style="color:var(--ok)">已掌握</span>';
     h+='</div></div>';
     h+='<div class="wrc-ops">';
-    h+='<button class="btn btn-gh btn-sm" data-wgo="'+esc(k)+'">去练</button>';
+    h+='<button class="btn btn-gh btn-sm" data-wgo="'+esc(k)+'">刷这题</button>';
     h+='<button class="btn btn-gh btn-sm" data-wgm="'+esc(k)+'">'+(master?'取消掌握':'标记掌握')+'</button>';
     h+='<button class="btn btn-gh btn-sm" data-wgx="'+esc(k)+'" title="从错题库移出">移出</button>';
     h+='</div></div>';
@@ -2217,38 +2276,108 @@ function startDrill(all){
   if(!all) ids=ids.filter(function(k){ return (S.wrc[k]||{}).m!==1; });
   if(!ids.length){ toast(all? '错题库还是空的' : '没有未掌握的错题'); return; }
   S.wrongOnly = all? 0 : 1;
-  S.scope='wrong'; S.query=''; S.ver='all'; S.idx=0;
-  TYPES.forEach(function(t){ S.types[t]=1; });
-  DIFFS.forEach(function(d){ S.diffs[d]=1; });
-  MODS.forEach(function(m){ S.mods[m]=1; });
-  var si=$('#searchInput'); if(si) si.value='';
-  save(); renderChips(); refreshPool();
-  setView('practice'); renderQ(); scrollTop();
-  toast('错题强化 · '+POOL.length+' 题'+(S.wrongOnly?'（只未掌握）':''));
+  S.wrongType=''; S.wrongQ='';
+  var si=$('#wrcSearch'); if(si) si.value='';
+  S.wrongMode='card'; S.wrongIdx=0;
+  save();
+  setView('wrong');
+  wrcOpen(0);
+  toast('错题强化 · '+wrcFiltered().length+' 题'+(S.wrongOnly?'（只未掌握）':'')+' · 点选项直接作答');
 }
 function wrcGoQ(k){
-  var q=findQ(k);
-  if(!q){ toast('该题不在当前题库源'); return; }
-  if(!bankHas(k)){
-    var inOrg=false;
-    if(typeof DATA!=='undefined' && DATA.org && DATA.org.bank){
-      for(var i=0;i<DATA.org.bank.length;i++){ if(String(DATA.org.bank[i].id)===String(k)){ inOrg=true; break; } }
-    }
-    setSrc(inOrg? 'org':'main');
-  }
-  S.scope='wrong'; S.wrongOnly=1; S.query=''; S.idx=0; S.ver='all';
-  TYPES.forEach(function(t){ S.types[t]=1; });
-  DIFFS.forEach(function(d){ S.diffs[d]=1; });
-  MODS.forEach(function(m){ S.mods[m]=1; });
-  var si=$('#searchInput'); if(si) si.value='';
-  save(); renderChips(); refreshPool();
-  for(var j=0;j<POOL.length;j++){ if(String(POOL[j].id)===String(k)){ S.idx=j; break; } }
-  /* 去练＝重置这道题的作答状态，落地就能直接重答（否则只会看到上次已答的锁定态） */
-  var hadAns = !!S.answers[k];
-  if(hadAns) delete S.answers[k];
+  if(!findQ(k)){ toast('该题不在当前题库源'); return; }
+  S.wrongMode='card'; S.wrongOnly=1; S.wrongType=''; S.wrongQ='';
+  var si=$('#wrcSearch'); if(si) si.value='';
+  var ids=wrcFiltered();
+  var idx=ids.indexOf(String(k));
+  if(idx<0){ S.wrongOnly=0; ids=wrcFiltered(); idx=ids.indexOf(String(k)); }
+  if(idx<0){ toast('这道题当前不在错题池里'); return; }
   save();
-  setView('practice'); renderQ(); scrollTop();
-  if(hadAns) toast('已重置这道题的作答，可以直接重答');
+  wrcOpen(idx);
+  toast('已定位，点选项即可重答');
+}
+/* ---- 错题本内直接刷题：与背题模式同构（qCard 可作答、可翻页、可重做） ---- */
+function wrcCurId(){
+  var ids=wrcFiltered();
+  if(!ids.length) return '';
+  if(S.wrongIdx>=ids.length) S.wrongIdx=ids.length-1;
+  if(S.wrongIdx<0) S.wrongIdx=0;
+  return ids[S.wrongIdx];
+}
+function wrcOpen(i){
+  var ids=wrcFiltered();
+  if(!ids.length){ renderWrong(); return; }
+  if(i===undefined||i===null) i=S.wrongIdx||0;
+  if(i>=ids.length) i=ids.length-1;
+  if(i<0) i=0;
+  S.wrongIdx=i;
+  var k=ids[i];
+  if(k){
+    if(S.answers[k]) delete S.answers[k];
+    if(S.rpending) delete S.rpending[k];
+    if(S.wpending) delete S.wpending[k];
+  }
+  save();
+  renderWrong();
+}
+function wrcCommit(q, u){
+  var ok=judge(q, u);
+  S.answers[q.id]={u:u, ok:ok, t:Date.now()};
+  if(S.rpending) delete S.rpending[q.id];
+  if(S.wpending) delete S.wpending[q.id];
+  logAnswer(q, ok);
+  save();
+  renderWrong();
+  if(S.view==='practice') renderQ();
+  var r=S.wrc[q.id]||{};
+  if(r.m===1) toast('答对了 · 已掌握，这道题离开错题池');
+  else if(ok) toast('答对了 · 再连对 '+(2-(r.s||0))+' 次自动掌握');
+  else toast('答错了 · 答案与解析已展开，可点「重做本题」再答');
+}
+function renderWrongCard(){
+  var box=$('#wrcDrillCard'); if(!box) return;
+  var listBox=$('#wrcList');
+  var cardMode=(S.wrongMode||'card')!=='list';
+  box.style.display=cardMode? '' : 'none';
+  if(listBox) listBox.style.display=cardMode? 'none' : '';
+  var bc=$('#wrcModeCard'), bl=$('#wrcModeList');
+  if(bc){ bc.classList.toggle('btn-pri', cardMode); bc.classList.toggle('btn-gh', !cardMode); }
+  if(bl){ bl.classList.toggle('btn-pri', !cardMode); bl.classList.toggle('btn-gh', cardMode); }
+  var prog=$('#wrcProgTxt');
+  if(!cardMode){ box.innerHTML=''; if(prog) prog.textContent=''; return; }
+  var ids=wrcFiltered();
+  if(!ids.length){
+    if(prog) prog.textContent='';
+    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<br>练习和模拟考里答错的题会自动进来，打开就能直接刷。')+'</div>';
+    return;
+  }
+  if(S.wrongIdx>=ids.length) S.wrongIdx=ids.length-1;
+  if(S.wrongIdx<0) S.wrongIdx=0;
+  var k=ids[S.wrongIdx], q=findQ(k), r=S.wrc[k]||{};
+  if(prog) prog.textContent='第 '+(S.wrongIdx+1)+' / '+ids.length+' 题';
+  if(!q){
+    box.innerHTML='<div class="wrc-empty">题号 '+esc(k)+' 不在当前题库源<br><button class="btn btn-gh btn-sm" data-wact="remove">移出错题库</button></div>';
+    return;
+  }
+  var h='<div class="wrc-flash">';
+  h+='<div class="wrc-fbar">';
+  h+='<span class="wrc-step">错题强化</span>';
+  h+='<span class="wrc-cnt">错 <b class="e">'+(r.n||0)+'</b> 对 <b class="r">'+(r.c||0)+'</b> 连对 <b class="s">'+(r.s||0)+'</b></span>';
+  h+='<span class="wrc-tip">'+(r.m===1? '已掌握 · 仍可继续练' : '连对 2 次自动掌握并离开错题池')+'</span>';
+  h+='<span class="sp"></span>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="prev">上一题</button>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="next">下一题</button>';
+  h+='</div>';
+  h+='<div class="wrc-progbar"><i style="width:'+Math.round((S.wrongIdx+1)/ids.length*100)+'%"></i></div>';
+  h+=qCard(q, false);
+  h+='<div class="wrc-fact">';
+  h+='<button class="btn btn-gh btn-sm" data-wact="redo">重做本题</button>';
+  h+='<button class="btn btn-pri btn-sm" data-wact="master">'+(r.m===1? '取消掌握':'标记掌握')+'</button>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="remove">移出错题库</button>';
+  h+='<span class="sp"></span>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="list">列表管理</button>';
+  h+='</div></div>';
+  box.innerHTML=h;
 }
 function wrcSetMaster(k, on){
   var r=wrcRec(k);
@@ -2363,7 +2492,11 @@ window.__wrcApi = {
   find:findQ,
   exportJson:wrcExportJson, exportCsv:wrcExportCsv,
   chips:renderChips,
-  reset:function(){ S.wrc={}; S.wrcV=2; S.wrongOnly=1; S.wrongType=''; S.wrongQ=''; S.wrongSort='n'; save(); }
+  mode:function(m){ if(m==='card'||m==='list'){ S.wrongMode=m; save(); renderWrong(); } return S.wrongMode||'card'; },
+  card:renderWrongCard,
+  open:wrcOpen,
+  commit:wrcCommit,
+  reset:function(){ S.wrc={}; S.wrcV=2; S.wrongOnly=1; S.wrongType=''; S.wrongQ=''; S.wrongSort='n'; S.wrongMode='card'; S.wrongIdx=0; save(); renderWrong(); }
 };
 function bindWrong(){
   var root=$('#view-wrong');
@@ -2406,6 +2539,53 @@ function bindWrong(){
     else if(gm) wrcSetMaster(gm, !((S.wrc[gm]||{}).m===1));
     else if(gx) wrcRemove(gx);
   });
+  var mc=$('#wrcModeCard'); if(mc) mc.onclick=function(){ S.wrongMode='card'; save(); renderWrong(); };
+  var ml=$('#wrcModeList'); if(ml) ml.onclick=function(){ S.wrongMode='list'; save(); renderWrong(); };
+  var dc=$('#wrcDrillCard');
+  if(dc && !dc.__wb){
+    dc.__wb=1;
+    dc.addEventListener('click', function(e){
+      var b=e.target.closest? e.target.closest('[data-wact],[data-act]') : null;
+      if(!b) return;
+      var wact=b.getAttribute('data-wact');
+      var k0=wrcCurId();
+      if(wact==='prev'){ wrcOpen((S.wrongIdx||0)-1); return; }
+      if(wact==='next'){ wrcOpen((S.wrongIdx||0)+1); return; }
+      if(wact==='redo'){ if(k0){ delete S.answers[k0]; if(S.rpending) delete S.rpending[k0]; if(S.wpending) delete S.wpending[k0]; save(); renderWrong(); toast('已重置本题，可以直接作答'); } return; }
+      if(wact==='master'){ if(k0) wrcSetMaster(k0, !((S.wrc[k0]||{}).m===1)); return; }
+      if(wact==='remove'){ if(k0) wrcRemove(k0); return; }
+      if(wact==='list'){ S.wrongMode='list'; save(); renderWrong(); return; }
+      var host=b.closest('.qcard');
+      var qid=host? host.dataset.q : '';
+      var qq=qid? findQ(qid) : null;
+      var act=b.getAttribute('data-act');
+      if(act==='ropt'){
+        if(!qq) return;
+        if(S.answers[qq.id]){ toast('本题已作答，点「重做本题」再答一次'); return; }
+        var kk=b.getAttribute('data-k');
+        if(qq.t==='多选题'){
+          if(!S.rpending) S.rpending={};
+          var pp=S.rpending[qq.id]||(S.rpending[qq.id]={});
+          if(pp[kk]) delete pp[kk]; else pp[kk]=1;
+          $('#wrcDrillCard .qc-opt').forEach(function(x){ x.classList.toggle('sel', !!pp[x.getAttribute('data-k')]); });
+          var cb=host.querySelector('[data-act="rcon"]');
+          if(cb){ var n=Object.keys(pp).length; cb.disabled=!n; cb.textContent='确认答案（已选 '+n+' 项）'; }
+          return;
+        }
+        wrcCommit(qq, kk); return;
+      }
+      if(act==='rcon'){
+        if(!qq) return;
+        var p2=(S.rpending && S.rpending[qq.id]) || {};
+        var ks=Object.keys(p2).sort().join('');
+        if(!ks){ toast('先选选项'); return; }
+        wrcCommit(qq, ks); return;
+      }
+      if(act==='reveal'){ if(qid){ ovSet(qid,'ans',1); renderWrong(); } return; }
+      if(act==='qset'){ if(qid) openOvPop(qid, b); return; }
+      if(act==='ovclear'){ if(qid){ ovClear(qid); renderWrong(); } return; }
+    });
+  }
   wrcBadge();
 }
 
