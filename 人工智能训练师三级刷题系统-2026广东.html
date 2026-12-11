@@ -511,6 +511,45 @@ html,body{overflow-x:hidden}
   .ov-tri button{flex:1;padding:7px 6px}
 }
 
+/* --- 错题库 --- */
+.wn{display:inline-block;min-width:17px;padding:0 5px;margin-left:5px;border-radius:9px;background:var(--bad);color:#fff;font-size:11px;line-height:17px;text-align:center;font-weight:600;vertical-align:1px}
+.wrc-kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(108px,1fr));gap:10px;margin-top:14px}
+.wrc-kv>div{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.wrc-kv .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.25}
+.wrc-kv .l{font-size:11.5px;color:var(--tx3);margin-top:2px}
+.wrc-acts{display:flex;gap:9px;flex-wrap:wrap;margin-top:15px}
+.wrc-bar{display:flex;gap:9px;flex-wrap:wrap;align-items:center;margin-bottom:4px}
+.wrc-bar input[type=search]{flex:1;min-width:150px;padding:8px 11px;border:1px solid var(--line2);border-radius:9px;background:var(--bg);color:var(--tx);font-size:13px;outline:none;font-family:inherit}
+.wrc-bar input[type=search]:focus{border-color:var(--pri)}
+.wrc-bar .chips{margin:0}
+.wrc-list>.row{display:flex;gap:11px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line)}
+.wrc-list>.row:last-child{border-bottom:none}
+.wrc-q{flex:1;min-width:0}
+.wrc-q .t{font-size:13.5px;line-height:1.62}
+.wrc-q .m{font-size:11.5px;color:var(--tx3);margin-top:5px;display:flex;gap:9px;flex-wrap:wrap;align-items:center}
+.wrc-cnt{display:inline-flex;gap:7px;font-variant-numeric:tabular-nums;color:var(--tx2)}
+.wrc-cnt b{font-weight:700}
+.wrc-cnt .e{color:var(--bad)}
+.wrc-cnt .r{color:var(--ok)}
+.wrc-cnt .s{color:var(--warn)}
+.wrc-ops{flex:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.wrc-empty{padding:24px 0;text-align:center;color:var(--tx3);font-size:13px;line-height:1.8}
+.wrc-note{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:0 0 12px;padding:10px 13px;border:1px solid rgba(255,171,0,.38);background:rgba(255,171,0,.1);border-radius:11px;font-size:12.5px;line-height:1.6}
+.wrc-note b{font-weight:700;color:var(--warn)}
+.wrc-note .sp{flex:1}
+.wrc-mode{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0 12px}
+.wrc-mode .sp{flex:1}
+.wrc-prog{font-size:12.5px;color:var(--tx3);font-variant-numeric:tabular-nums}
+.wrc-flash{border:1px solid var(--line);border-radius:13px;padding:13px 14px 16px;background:var(--bg2)}
+.wrc-fbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:12px;color:var(--tx3);margin-bottom:9px}
+.wrc-fbar .sp{flex:1}
+.wrc-step{font-weight:700;color:var(--pri);font-size:12.5px}
+.wrc-tip{color:var(--tx3)}
+.wrc-progbar{height:5px;border-radius:4px;background:var(--line);overflow:hidden;margin-bottom:13px}
+.wrc-progbar>i{display:block;height:100%;background:var(--pri);transition:width .25s ease}
+.wrc-fact{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+.wrc-fact .sp{flex:1}
+.wrc-flash .qcard{border:none;box-shadow:none;padding:0;background:transparent;margin:0}
 </style>
 </head>
 <body>
@@ -529,6 +568,7 @@ html,body{overflow-x:hidden}
     <button data-view="recite">背题</button>
     <button data-view="exam">模拟考</button>
     <button data-view="stats">统计</button>
+    <button data-view="wrong">错题本<span class="wn" id="wrongBadge">0</span></button>
   </div>
   <button class="hdr-btn" id="themeBtn" title="切换主题">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
@@ -700,6 +740,43 @@ html,body{overflow-x:hidden}
     </div>
   </div>
 
+  <!-- 错题本 -->
+  <div class="view" id="view-wrong">
+    <div class="card">
+      <h2>错题库 <span class="cnt" id="wrcHead"></span></h2>
+      <div class="sub">练习与模拟考里答错的题自动入库；同一题连续答对 2 次自动标记为已掌握。数据只存本机浏览器，换设备请用下面的导出/导入。</div>
+      <div class="wrc-kv" id="wrcKv"></div>
+      <div class="wrc-acts">
+        <button class="btn btn-pri" id="wrcDrill">刷未掌握</button>
+        <button class="btn btn-gh" id="wrcDrillAll">刷全部错题</button>
+        <button class="btn btn-gh" id="wrcMasterAll">未掌握全标掌握</button>
+        <button class="btn btn-gh" id="wrcExp">导出 JSON</button>
+        <button class="btn btn-gh" id="wrcExpCsv">导出 CSV</button>
+        <button class="btn btn-gh" id="wrcImp">导入 JSON</button>
+        <button class="btn btn-gh" id="wrcClear" style="color:var(--bad)">清空错题库</button>
+        <input type="file" id="wrcFile" accept=".json" style="display:none">
+      </div>
+    </div>
+    <div class="card" style="margin-top:14px">
+      <div class="wrc-bar">
+        <input id="wrcSearch" type="search" placeholder="搜索错题题干或解析…" autocomplete="off">
+        <div class="chips" id="wrcTypeChips"></div>
+        <button class="btn btn-gh btn-sm" id="wrcOnly">只看未掌握</button>
+        <button class="btn btn-gh btn-sm" id="wrcSortN">错次降序</button>
+        <button class="btn btn-gh btn-sm" id="wrcSortL">最近答错</button>
+        <button class="btn btn-gh btn-sm" id="wrcSortM">按模块</button>
+      </div>
+      <div class="wrc-mode">
+        <button class="btn btn-sm" id="wrcModeCard">刷题</button>
+        <button class="btn btn-gh btn-sm" id="wrcModeList">列表</button>
+        <span class="sp"></span>
+        <span class="wrc-prog" id="wrcProgTxt"></span>
+      </div>
+      <div id="wrcDrillCard"></div>
+      <div id="wrcList" class="wrc-list"></div>
+    </div>
+  </div>
+
   <!-- 背题 -->
   <div class="view" id="view-recite">
     <div class="card" style="margin-bottom:14px">
@@ -812,6 +889,7 @@ var S = {
   types:{}, diffs:{}, mods:{},
   answers:{}, marks:{}, favs:{},
   log:[], srs:{}, recFilter:'must30', recIdx:0, recShow:false, ovr:{},
+  wrc:{}, wrcV:0, wrongSort:'n', wrongOnly:1, wrongQ:'', wrongType:'', wrongMode:'card', wrongIdx:0,
   settings:{autoNext:false, showExp:true, showAns:false, showWhy:true, showGl:true, showRc:true, showKw:true, showTrap:true, font:15},
   exam:null
 };
@@ -844,9 +922,15 @@ function save(){
       theme:S.theme, ver:S.ver, scope:S.scope, src:S.src, shuffle:S.shuffle,
       types:S.types, diffs:S.diffs, mods:S.mods,
       answers:S.answers, marks:S.marks, favs:S.favs, settings:S.settings,
-      log:S.log.slice(-3000), srs:S.srs, recFilter:S.recFilter, ovr:S.ovr
+      log:S.log.slice(-3000), srs:S.srs, recFilter:S.recFilter, ovr:S.ovr,
+      wrc:S.wrc, wrcV:S.wrcV, wrongSort:S.wrongSort, wrongOnly:S.wrongOnly, wrongMode:S.wrongMode
     }));
   }catch(e){}
+}
+var SCOPE_LABELS=[["all","全部"],["undone","未做"],["done","已做"],["wrong","错题"],["fav","收藏"],["marked","标记"]];
+function scopeKey(v){
+  for(var i=0;i<SCOPE_LABELS.length;i++){ if(SCOPE_LABELS[i][0]===v||SCOPE_LABELS[i][1]===v) return SCOPE_LABELS[i][0]; }
+  return v;
 }
 function load(){
   var raw=null;
@@ -856,7 +940,7 @@ function load(){
     var o=JSON.parse(raw);
     if(o.theme) S.theme=o.theme;
     if(o.ver) S.ver=o.ver;
-    if(o.scope) S.scope=o.scope;
+    if(o.scope) S.scope=scopeKey(o.scope);
     if(o.src==='main'||o.src==='org') S.src=o.src;
     if(typeof o.shuffle==='boolean') S.shuffle=o.shuffle;
     ['types','diffs','mods'].forEach(function(k){
@@ -870,6 +954,11 @@ function load(){
     if(o.srs && typeof o.srs==='object') S.srs=o.srs;
     if(o.recFilter) S.recFilter=o.recFilter;
     if(o.ovr && typeof o.ovr==='object') S.ovr=o.ovr;
+    if(o.wrc && typeof o.wrc==='object') S.wrc=o.wrc;
+    if(typeof o.wrcV==='number') S.wrcV=o.wrcV;
+    if(o.wrongSort) S.wrongSort=o.wrongSort;
+    if(typeof o.wrongOnly==='number') S.wrongOnly=o.wrongOnly;
+    if(o.wrongMode==='list'||o.wrongMode==='card') S.wrongMode=o.wrongMode;
   }catch(e){}
 }
 
@@ -951,7 +1040,7 @@ function scopeFilter(list){
   var sc=S.scope;
   if(sc==='undone') return list.filter(function(q){ return !S.answers[q.id]; });
   if(sc==='done') return list.filter(function(q){ return !!S.answers[q.id]; });
-  if(sc==='wrong') return list.filter(function(q){ var a=S.answers[q.id]; return a && !a.ok; });
+  if(sc==='wrong'){ return list.filter(function(q){ var r=wrcRec(q.id); if(!r || !r.n) return false; return S.wrongOnly? r.m!==1 : true; }); }
   if(sc==='fav') return list.filter(function(q){ return !!S.favs[q.id]; });
   if(sc==='marked') return list.filter(function(q){ return !!S.marks[q.id]; });
   return list;
@@ -1000,9 +1089,10 @@ function renderChips(){
   $('#typeChips').innerHTML=th;
   $('#diffChips').innerHTML=dh;
   $('#modChips').innerHTML=mh;
-  var scopes=[['all','全部'],['undone','未做'],['done','已做'],['wrong','错题'],['fav','收藏'],['marked','标记']];
   var sh='';
-  scopes.forEach(function(p){ sh+=chipHtml(p[1],S.scope===p[0],'', p[0]==='wrong'?Object.keys(S.answers).filter(function(k){return !S.answers[k].ok;}).length:null); });
+  SCOPE_LABELS.forEach(function(p){
+    sh+='<button class="chip'+(S.scope===p[0]?' on':'')+'" data-k="'+p[0]+'" data-label="'+esc(p[1])+'">'+esc(p[1])+(p[0]==='wrong'? '<span class="n">'+wrcOpenN()+'</span>':'')+'</button>';
+  });
   $('#scopeChips').innerHTML=sh;
   var sch='';
   sch+='<button class="chip'+(SRC==='main'?' on':'')+'" data-sid="main">'+esc(DATA.main.label)+'<span class="n">'+DATA.main.count+'</span></button>';
@@ -1014,7 +1104,7 @@ function renderChips(){
   $$('#typeChips .chip').forEach(function(b){ b.onclick=function(){ toggle('types',b.dataset.label); }; });
   $$('#diffChips .chip').forEach(function(b){ b.onclick=function(){ toggle('diffs',b.dataset.label); }; });
   $$('#modChips .chip').forEach(function(b){ b.onclick=function(){ toggle('mods',b.dataset.label); }; });
-  $$('#scopeChips .chip').forEach(function(b){ b.onclick=function(){ S.scope=b.dataset.label; S.idx=0; save(); renderChips(); refreshPool(); renderQ(); }; });
+  $$('#scopeChips .chip').forEach(function(b){ b.onclick=function(){ S.scope=scopeKey(b.dataset.k||b.dataset.label); S.idx=0; save(); renderChips(); refreshPool(); renderQ(); }; });
   $$('.ver-card').forEach(function(b){
     b.classList.toggle('on', S.ver===b.dataset.ver);
     b.onclick=function(){ S.ver=b.dataset.ver; S.idx=0; save(); renderChips(); refreshPool(); renderQ(); };
@@ -1121,6 +1211,7 @@ function fbHtml(q, rec){
 }
 
 function renderQ(){
+  syncWrongBar();
   refreshPool(true);
   var card=$('#qCard');
   $('#curNo').textContent = POOL.length? (S.idx+1) : 0;
@@ -1495,7 +1586,7 @@ function renderStats(){
   var h='';
   h+='<div><div class="v">'+done+'<span style="font-size:13px;color:var(--tx3);font-weight:500"> / '+all+'</span></div><div class="l">已作答</div></div>';
   h+='<div><div class="v" style="color:var(--ok)">'+(done?Math.round(ok/done*100):0)+'%</div><div class="l">总正确率</div></div>';
-  h+='<div><div class="v" style="color:var(--bad)">'+wrong+'</div><div class="l">错题</div></div>';
+  h+='<div><div class="v" style="color:var(--bad)">'+wrcOpenN()+'</div><div class="l">未掌握错题</div></div>';
   h+='<div><div class="v" style="color:var(--warn)">'+fav+'</div><div class="l">收藏</div></div>';
   h+='<div><div class="v">'+todayN+'</div><div class="l">今日作答</div></div>';
   h+='<div><div class="v">'+Math.round(done/all*100)+'%</div><div class="l">覆盖进度</div></div>';
@@ -1526,9 +1617,8 @@ function renderStats(){
   });
   $('#statsType').innerHTML=th;
 
-  var wl=[];
-  for(var k3 in S.answers){ if(!S.answers[k3].ok) wl.push(k3); }
-  wl.sort(function(a,b){ return (S.answers[b].t||0)-(S.answers[a].t||0); });
+  var wl=wrcOpenIds();
+  wl.sort(function(a,b){ var ra=wrcRec(a)||{}, rb=wrcRec(b)||{}; return (rb.l||0)-(ra.l||0); });
   var wh='';
   if(!wl.length){ wh='<div style="color:var(--tx3);font-size:13px;padding:6px 0">还没有错题。答错的题会自动进这里。</div>'; }
   wl.slice(0,40).forEach(function(id){
@@ -1537,7 +1627,8 @@ function renderStats(){
     wh+='<div style="padding:10px 0;border-bottom:1px solid var(--line);display:flex;gap:10px;align-items:flex-start">';
     wh+='<button class="btn btn-gh btn-sm" data-jump="'+q.id+'" style="flex:none">跳转</button>';
     wh+='<div style="min-width:0"><div style="font-size:13.5px;line-height:1.6">'+esc(q.q.slice(0,90))+(q.q.length>90?'…':'')+'</div>';
-    wh+='<div style="font-size:12px;color:var(--tx3);margin-top:3px">'+q.t+' · '+q.m+' · '+q.d+'　正确答案 <b style="color:var(--ok)">'+esc(q.a)+'</b></div></div>';
+    var _r=wrcRec(q.id)||{};
+    wh+='<div style="font-size:12px;color:var(--tx3);margin-top:3px">'+q.t+' · '+q.m+' · '+q.d+'　错 <b style="color:var(--bad)">'+(_r.n||0)+'</b> 次　正确答案 <b style="color:var(--ok)">'+esc(q.a)+'</b></div></div>';
     wh+='</div>';
   });
   $('#statsWrong').innerHTML=wh;
@@ -1582,7 +1673,7 @@ function openSettings(){
   });
   $('#modalClose').onclick=closeModal;
   $('#expBtn').onclick=function(){
-    var data={v:2, exportAt:new Date().toISOString(), answers:S.answers, marks:S.marks, favs:S.favs, settings:S.settings, log:S.log, srs:S.srs};
+    var data={v:2, exportAt:new Date().toISOString(), answers:S.answers, marks:S.marks, favs:S.favs, settings:S.settings, log:S.log, srs:S.srs, wrc:S.wrc, wrcV:S.wrcV};
     var blob=new Blob([JSON.stringify(data)], {type:'application/json'});
     var a=document.createElement('a');
     a.href=URL.createObjectURL(blob);
@@ -1603,6 +1694,7 @@ function openSettings(){
         if(o.settings) for(var k in o.settings) S.settings[k]=o.settings[k];
         if(o.log && o.log.length) S.log=o.log;
         if(o.srs) S.srs=o.srs;
+        if(o.wrc && typeof o.wrc==='object'){ for(var wk in o.wrc){ var wr=o.wrc[wk]; if(!wr||!(wr.n>0)) continue; var wc=wrcRec(wk,true); wc.n=Math.max(wc.n||0,wr.n||0); wc.c=Math.max(wc.c||0,wr.c||0); wc.s=wr.s||0; wc.l=Math.max(wc.l||0,wr.l||0); wc.f=wc.f||wr.f||0; if(wr.m===1) wc.m=1; } S.wrcV=2; }
         save(); renderChips(); refreshPool(); renderQ(); renderStats(); closeModal(); toast('导入成功');
       }catch(err){ toast('文件格式不对'); }
     };
@@ -1610,7 +1702,7 @@ function openSettings(){
   };
   $('#clrBtn').onclick=function(){
     if(!confirm('清空全部作答记录、错题和收藏？不可恢复。')) return;
-    S.answers={}; S.marks={}; S.favs={}; save();
+    S.answers={}; S.marks={}; S.favs={}; S.wrc={}; S.wrcV=2; save();
     renderChips(); refreshPool(); renderQ(); renderStats(); closeModal(); toast('已清空');
   };
 }
@@ -1622,12 +1714,13 @@ function applyTheme(){
 function setView(v){
   S.view=v;
   $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.view===v); });
-  ['practice','recite','exam','stats'].forEach(function(x){
+  ['practice','recite','exam','stats','wrong'].forEach(function(x){
     var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v);
   });
   if(v==='stats') renderStats();
   if(v==='recite') renderRecite();
   if(v==='exam') renderExamSetup();
+  if(v==='wrong') renderWrong();
   $('#main').scrollTop=0;
 }
 function bindHeader(){
@@ -1657,6 +1750,27 @@ function bindKeyboard(){
   document.addEventListener('keydown', function(e){
     if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
     if(e.ctrlKey||e.metaKey||e.altKey) return;
+    if(S.view==='wrong' && (S.wrongMode||'card')!=='list'){
+      var ids=wrcFiltered();
+      var qw=ids[S.wrongIdx]? findQ(ids[S.wrongIdx]) : null;
+      var kw=e.key;
+      if(kw==='ArrowRight'||kw==='Enter'){ e.preventDefault(); wrcOpen((S.wrongIdx||0)+1); return; }
+      if(kw==='ArrowLeft'){ e.preventDefault(); wrcOpen((S.wrongIdx||0)-1); return; }
+      if(!qw || S.answers[qw.id]) return;
+      if(qw.t==='判断题'){ if(kw==='1') wrcCommit(qw,'√'); else if(kw==='2') wrcCommit(qw,'×'); return; }
+      var ks0=Object.keys(qw.o||{}), ix=-1;
+      if(/^[1-9]$/.test(kw)) ix=parseInt(kw,10)-1;
+      else if(/^[a-eA-E]$/.test(kw)) ix=kw.toUpperCase().charCodeAt(0)-65;
+      if(ix<0||ix>=ks0.length) return;
+      var kk0=ks0[ix];
+      if(qw.t==='多选题'){
+        if(!S.rpending) S.rpending={};
+        var pp0=S.rpending[qw.id]||(S.rpending[qw.id]={});
+        if(pp0[kk0]) delete pp0[kk0]; else pp0[kk0]=1;
+        renderWrong();
+      } else wrcCommit(qw, kk0);
+      return;
+    }
     if(S.view!=='practice') return;
     var q=POOL[S.idx]; if(!q) return;
     var k=e.key;
@@ -1840,6 +1954,47 @@ window.__selftest=function(){
   var _mn=document.getElementById('main');
   if(_mn){ _mn.scrollTop=120; recScrollTop(); t('切卡后滚回顶部', _mn.scrollTop===0, 'got '+_mn.scrollTop); }
   else t('切卡回顶（无 main 容器，跳过）', true);
+  /* ---- 错题库 ---- */
+  (function(){
+    var _wbk=S.wrc, _wo=S.wrongOnly, _wt=S.types, _wd=S.diffs, _wm=S.mods, _wq=S.query, _ws=S.scope;
+    S.types={}; S.diffs={}; S.mods={}; S.query=''; S.scope='wrong';
+    var _qa={id:'__st1', t:'判断题', m:'基本要求', d:'基础', q:'自检占位1', a:'√'};
+    var _qb={id:'__st2', t:'单选题', m:'基本要求', d:'基础', q:'自检占位2', a:'A'};
+    var _qc={id:'__st3', t:'单选题', m:'基本要求', d:'基础', q:'自检占位3', a:'B'};
+    S.wrc={};
+    wrcTally(_qa, false);
+    var _r1=wrcRec('__st1');
+    t('错题库：答错即入库且未掌握', !!_r1 && _r1.n===1 && _r1.m===0, 'n='+(_r1&&_r1.n)+' m='+(_r1&&_r1.m));
+    wrcTally(_qa, true);
+    var _r2=wrcRec('__st1');
+    t('错题库：答对累计并记连对', !!_r2 && _r2.c===1 && _r2.s===1, 'c='+(_r2&&_r2.c)+' s='+(_r2&&_r2.s));
+    wrcTally(_qa, true);
+    t('错题库：连对两次自动标记掌握', wrcRec('__st1').m===1);
+    t('错题库：掌握后移出未掌握集合', wrcOpenIds().indexOf('__st1')<0 && wrcAllIds().indexOf('__st1')>=0);
+    wrcTally(_qb, true);
+    t('错题库：没错过的题不入库', wrcRec('__st2')===null);
+    wrcTally(_qc, false);
+    S.wrongOnly=1;
+    t('错题库：只看未掌握时池子只含未掌握', scopeFilter([_qa,_qb,_qc]).map(function(x){return x.id;}).join(',')==='__st3');
+    S.wrongOnly=0;
+    t('错题库：刷全部错题时含已掌握', scopeFilter([_qa,_qb,_qc]).map(function(x){return x.id;}).join(',')==='__st1,__st3');
+    t('错题库：统计口径自洽', (function(){ var s=wrcStats(); return s.open+s.mastered===s.total && s.total===2; })(), JSON.stringify(wrcStats()));
+    t('错题库：视图与渲染函数就位', !!document.getElementById('view-wrong') && typeof renderWrong==='function');
+    t('错题库：顶部入口带角标', document.getElementById('wrongBadge')!==null);
+    t('错题库：已迁移标记为 2', S.wrcV===2, 'v='+S.wrcV);
+    t('错题库：导出与导入函数就位', typeof wrcExportJson==='function' && typeof wrcExportCsv==='function' && typeof wrcImportFile==='function');
+    S.wrc=_wbk; S.wrongOnly=_wo; S.types=_wt; S.diffs=_wd; S.mods=_wm; S.query=_wq; S.scope=_ws;
+    t('错题库：侧栏筛选片带英文 key（点「错题」后 S.scope===wrong）', (function(){
+      renderChips();
+      var c=document.querySelector('#scopeChips .chip[data-k="wrong"]');
+      if(!c) return false;
+      var bak=S.scope; c.click();
+      var okk=(S.scope==='wrong');
+      S.scope=bak; renderChips(); refreshPool();
+      return okk;
+    })(), String(S.scope));
+    t('错题库：错题本内嵌题卡（card 模式可当场作答）', typeof renderWrongCard==='function' && !!document.getElementById('wrcDrillCard'));
+  })();
   save();
   var box=document.getElementById('selftest');
   box.textContent=JSON.stringify({total:items.length, fail:fail, items:items});
@@ -1867,6 +2022,7 @@ function setSrc(sid){
 /* ---------- init ---------- */
 function init(){
   load();
+  wrcMigrate();
   var _qsrc=/[?&]src=(org|main)/.exec(location.search||'');
   if(_qsrc) S.src=_qsrc[1];
   useSrc(S.src);
@@ -1877,6 +2033,7 @@ function init(){
   bindCard();
   bindExam();
   bindRecite();
+  bindWrong();
   bindHeader();
   bindSearch();
   bindKeyboard();
@@ -1891,7 +2048,7 @@ function init(){
   qs.split('&').forEach(function(kv){ var a=kv.split('='); if(a[0]==='d') qd=a[1]||''; });
   if(!qd && (vd==='lean'||vd==='min'||vd==='full')) qd=vd;
   if(qd==='lean'||qd==='min'||qd==='full'){ S.settings.detail=qd; }
-  setView((['practice','recite','exam','stats'].indexOf(vn)>=0)? vn : 'practice');
+  setView((['practice','recite','exam','stats','wrong'].indexOf(vn)>=0)? vn : 'practice');
   if(va && ANCHOR.map[va]){
     S.recFilter='all'; S.recIdx=0;
     var all0=recPoolNow(), k0=all0.indexOf(va);
@@ -1905,6 +2062,533 @@ function init(){
   }
 }
 
+/* ================== 错题库 ================== */
+function wrcKey(id){ return String(id); }
+function wrcRec(id, create){
+  var k=wrcKey(id);
+  if(!S.wrc || typeof S.wrc!=='object') S.wrc={};
+  if(!S.wrc[k] && create) S.wrc[k]={n:0,c:0,s:0,f:Date.now(),l:0,m:0};
+  return S.wrc[k]||null;
+}
+function wrcAllIds(){
+  if(!S.wrc || typeof S.wrc!=='object') return [];
+  var out=[];
+  for(var k in S.wrc){ var r=S.wrc[k]; if(r && r.n>0) out.push(k); }
+  return out;
+}
+function wrcOpenIds(){
+  var ids=wrcAllIds(), out=[];
+  for(var i=0;i<ids.length;i++){ if(S.wrc[ids[i]].m!==1) out.push(ids[i]); }
+  return out;
+}
+function wrcOpenN(){ return wrcOpenIds().length; }
+function wrcStats(){
+  var ids=wrcAllIds(), open=0, mastered=0, err=0, today=0, tk=todayKey();
+  for(var i=0;i<ids.length;i++){
+    var r=S.wrc[ids[i]];
+    err+=(r.n||0);
+    if(r.m===1) mastered++; else open++;
+    if(r.f && dayKey(r.f)===tk) today++;
+  }
+  return {total:ids.length, open:open, mastered:mastered, err:err, today:today};
+}
+function wrcBadge(){
+  var b=$('#wrongBadge');
+  if(b){ var n=wrcOpenN(); b.textContent = n>99? '99+' : String(n); }
+}
+function wrcTally(q, ok){
+  if(!q) return;
+  var r=wrcRec(q.id, false);
+  var now=Date.now();
+  if(!ok){
+    if(!r) r=wrcRec(q.id, true);
+    r.n=(r.n||0)+1; r.s=0; r.m=0; r.l=now; if(!r.f) r.f=now;
+  }else{
+    if(!r) return;
+    r.c=(r.c||0)+1; r.s=(r.s||0)+1; r.l=now;
+    if(r.s>=2) r.m=1;
+  }
+  wrcBadge();
+  if(typeof renderChips==='function') renderChips();
+}
+function wrcMigrate(){
+  if(S.wrcV>=2) return;
+  if(!S.wrc || typeof S.wrc!=='object') S.wrc={};
+  var logs=(S.log||[]);
+  for(var i=0;i<logs.length;i++){
+    var e=logs[i]; if(!e || e.id==null) continue;
+    var k=wrcKey(e.id);
+    var r=S.wrc[k]||{n:0,c:0,s:0,f:e.t||0,l:0,m:0};
+    if(!e.ok){
+      r.n=(r.n||0)+1; r.s=0; r.m=0; r.l=e.t||r.l; if(!r.f) r.f=e.t||0;
+    }else if(r.n){
+      r.c=(r.c||0)+1; r.s=(r.s||0)+1; r.l=e.t||r.l;
+      if(r.s>=2) r.m=1;
+    }
+    S.wrc[k]=r;
+  }
+  for(var id in S.answers){
+    var a=S.answers[id]; if(!a || a.ok) continue;
+    var k2=wrcKey(id);
+    if(!S.wrc[k2]) S.wrc[k2]={n:1,c:0,s:0,f:a.t||0,l:a.t||0,m:0};
+    else if(!S.wrc[k2].n) S.wrc[k2].n=1;
+  }
+  S.wrcV=2;
+  save();
+}
+function findQ(id){
+  var k=wrcKey(id);
+  if(QMAP && QMAP[k]) return QMAP[k];
+  if(QMAP && QMAP[id]) return QMAP[id];
+  var banks=[(typeof DATA!=='undefined'&&DATA.main)? DATA.main.bank : null, (typeof DATA!=='undefined'&&DATA.org)? DATA.org.bank : null];
+  for(var b=0;b<banks.length;b++){
+    var arr=banks[b]; if(!arr) continue;
+    for(var i=0;i<arr.length;i++){ if(String(arr[i].id)===k) return arr[i]; }
+  }
+  return null;
+}
+function bankHas(id){
+  for(var i=0;i<BANK.length;i++){ if(String(BANK[i].id)===String(id)) return true; }
+  return false;
+}
+function hmDate(ts){
+  if(!ts) return '—';
+  var d=new Date(ts), now=new Date();
+  var sameDay = d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth() && d.getDate()===now.getDate();
+  if(sameDay) return pad(d.getHours())+':'+pad(d.getMinutes());
+  if(d.getFullYear()===now.getFullYear()) return pad(d.getMonth()+1)+'-'+pad(d.getDate());
+  return String(d.getFullYear()).slice(2)+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+}
+function wrcFiltered(){
+  var ids=wrcAllIds();
+  if(S.wrongOnly) ids=ids.filter(function(k){ return S.wrc[k].m!==1; });
+  if(S.wrongType) ids=ids.filter(function(k){ var q=findQ(k); return q && q.t===S.wrongType; });
+  var qq=String(S.wrongQ||'').trim().toLowerCase();
+  if(qq) ids=ids.filter(function(k){ var q=findQ(k); return q && ((q.q||'')+' '+(q.e||'')).toLowerCase().indexOf(qq)>=0; });
+  var mode=S.wrongSort||'n';
+  ids.sort(function(a,b){
+    var ra=S.wrc[a]||{}, rb=S.wrc[b]||{};
+    if(mode==='l') return (rb.l||0)-(ra.l||0);
+    if(mode==='m'){
+      var qa=findQ(a)||{}, qb=findQ(b)||{};
+      var c=String(qa.m||'zz').localeCompare(String(qb.m||'zz'));
+      return c!==0? c : (rb.n||0)-(ra.n||0);
+    }
+    return (rb.n||0)-(ra.n||0) || (rb.l||0)-(ra.l||0);
+  });
+  return ids;
+}
+function renderWrong(){
+  var kv=$('#wrcKv'); if(!kv) return;
+  var st=wrcStats();
+  var h='';
+  h+='<div><div class="v">'+st.total+'</div><div class="l">错题总数</div></div>';
+  h+='<div><div class="v" style="color:var(--bad)">'+st.open+'</div><div class="l">未掌握</div></div>';
+  h+='<div><div class="v" style="color:var(--ok)">'+st.mastered+'</div><div class="l">已掌握</div></div>';
+  h+='<div><div class="v">'+(st.total? (st.err/st.total).toFixed(1) : '0')+'</div><div class="l">平均错次</div></div>';
+  h+='<div><div class="v" style="color:var(--warn)">'+st.today+'</div><div class="l">今日新增</div></div>';
+  h+='<div><div class="v">'+(st.total? Math.round(st.open/st.total*100) : 0)+'%</div><div class="l">待巩固占比</div></div>';
+  kv.innerHTML=h;
+  var hd=$('#wrcHead'); if(hd) hd.textContent = st.total? (st.total+' 题 · 未掌握 '+st.open) : '';
+  wrcBadge();
+  var tc=$('#wrcTypeChips');
+  if(tc){
+    var counts={}, all=wrcAllIds();
+    for(var i=0;i<all.length;i++){ var q=findQ(all[i]); if(q) counts[q.t]=(counts[q.t]||0)+1; }
+    var th=chipHtml('全部', S.wrongType==='', '', all.length);
+    TYPES.forEach(function(t){ th+=chipHtml(t, S.wrongType===t, TYPE_CLS[t]||'', counts[t]||0); });
+    tc.innerHTML=th;
+  }
+  var only=$('#wrcOnly');
+  if(only){
+    only.textContent='只看未掌握';
+    only.classList.toggle('btn-pri', !!S.wrongOnly);
+    only.classList.toggle('btn-gh', !S.wrongOnly);
+  }
+  [['#wrcSortN','n'],['#wrcSortL','l'],['#wrcSortM','m']].forEach(function(p){
+    var b=$(p[0]); if(!b) return;
+    var on=(S.wrongSort||'n')===p[1];
+    b.classList.toggle('btn-pri', on);
+    b.classList.toggle('btn-gh', !on);
+  });
+  var si=$('#wrcSearch'); if(si && si.value!==(S.wrongQ||'')) si.value=S.wrongQ||'';
+  renderWrongList();
+  renderWrongCard();
+  bindWrong();
+}
+function renderWrongList(){
+  var box=$('#wrcList'); if(!box) return;
+  var ids=wrcFiltered();
+  var allN=wrcAllIds().length;
+  if(!ids.length){
+    box.innerHTML='<div class="wrc-empty">'+(allN? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '还没有错题。<br>练习和模拟考里答错的题会自动出现在这里。')+'</div>';
+    return;
+  }
+  var h='';
+  for(var i=0;i<ids.length;i++){
+    var k=ids[i], r=S.wrc[k]||{}, q=findQ(k), master=(r.m===1);
+    var stem=q? (q.q||'') : ('（题号 '+k+' 不在当前题库源）');
+    if(stem.length>112) stem=stem.slice(0,112)+'…';
+    h+='<div class="row">';
+    h+='<div class="wrc-q"><div class="t">'+esc(stem)+'</div><div class="m">';
+    if(q) h+='<span>'+esc(q.t)+'</span><span>'+esc(q.m||'')+'</span><span>'+esc(q.d||'')+'</span>';
+    else h+='<span>缺题</span>';
+    h+='<span class="wrc-cnt">错 <b class="e">'+(r.n||0)+'</b> 对 <b class="r">'+(r.c||0)+'</b> 连对 <b class="s">'+(r.s||0)+'</b></span>';
+    if(q) h+='<span>正确 <b style="color:var(--ok)">'+esc(q.t==='判断题'? (q.a==='√'? '正确':'错误') : q.a)+'</b></span>';
+    h+='<span>最近 '+hmDate(r.l)+'</span>';
+    if(master) h+='<span style="color:var(--ok)">已掌握</span>';
+    h+='</div></div>';
+    h+='<div class="wrc-ops">';
+    h+='<button class="btn btn-gh btn-sm" data-wgo="'+esc(k)+'">刷这题</button>';
+    h+='<button class="btn btn-gh btn-sm" data-wgm="'+esc(k)+'">'+(master?'取消掌握':'标记掌握')+'</button>';
+    h+='<button class="btn btn-gh btn-sm" data-wgx="'+esc(k)+'" title="从错题库移出">移出</button>';
+    h+='</div></div>';
+  }
+  box.innerHTML=h;
+}
+function syncWrongBar(){
+  var wrap=$('#view-practice'); if(!wrap) return;
+  var bar=wrap.querySelector('.wrc-note');
+  if(S.scope!=='wrong'){ if(bar && bar.parentNode) bar.parentNode.removeChild(bar); return; }
+  if(!bar){
+    bar=document.createElement('div');
+    bar.className='wrc-note';
+    var head=wrap.querySelector('.p-head');
+    if(head && head.nextSibling) wrap.insertBefore(bar, head.nextSibling);
+    else wrap.appendChild(bar);
+  }
+  bar.innerHTML='<b>错题强化</b><span>'+(S.wrongOnly?'只刷未掌握':'全部错题')+' · 当前池 '+POOL.length+' 题</span><span class="sp"></span>'
+    +'<button class="btn btn-gh btn-sm" id="wrcBarToggle">'+(S.wrongOnly?'改为全部错题':'只看未掌握')+'</button>'
+    +'<button class="btn btn-gh btn-sm" id="wrcBarExit">退出错题模式</button>';
+  var t=bar.querySelector('#wrcBarToggle');
+  if(t) t.onclick=function(){
+    S.wrongOnly = S.wrongOnly? 0 : 1;
+    save(); renderChips(); refreshPool(); renderQ(); renderWrong();
+  };
+  var e=bar.querySelector('#wrcBarExit');
+  if(e) e.onclick=function(){
+    S.scope='all'; S.wrongOnly=1;
+    save(); renderChips(); refreshPool(); renderQ(); toast('已退出错题模式');
+  };
+}
+function startDrill(all){
+  var ids=wrcAllIds();
+  if(!all) ids=ids.filter(function(k){ return (S.wrc[k]||{}).m!==1; });
+  if(!ids.length){ toast(all? '错题库还是空的' : '没有未掌握的错题'); return; }
+  S.wrongOnly = all? 0 : 1;
+  S.wrongType=''; S.wrongQ='';
+  var si=$('#wrcSearch'); if(si) si.value='';
+  S.wrongMode='card'; S.wrongIdx=0;
+  save();
+  setView('wrong');
+  wrcOpen(0);
+  toast('错题强化 · '+wrcFiltered().length+' 题'+(S.wrongOnly?'（只未掌握）':'')+' · 点选项直接作答');
+}
+function wrcGoQ(k){
+  if(!findQ(k)){ toast('该题不在当前题库源'); return; }
+  S.wrongMode='card'; S.wrongOnly=1; S.wrongType=''; S.wrongQ='';
+  var si=$('#wrcSearch'); if(si) si.value='';
+  var ids=wrcFiltered();
+  var idx=ids.indexOf(String(k));
+  if(idx<0){ S.wrongOnly=0; ids=wrcFiltered(); idx=ids.indexOf(String(k)); }
+  if(idx<0){ toast('这道题当前不在错题池里'); return; }
+  save();
+  wrcOpen(idx);
+  toast('已定位，点选项即可重答');
+}
+/* ---- 错题本内直接刷题：与背题模式同构（qCard 可作答、可翻页、可重做） ---- */
+function wrcCurId(){
+  var ids=wrcFiltered();
+  if(!ids.length) return '';
+  if(S.wrongIdx>=ids.length) S.wrongIdx=ids.length-1;
+  if(S.wrongIdx<0) S.wrongIdx=0;
+  return ids[S.wrongIdx];
+}
+function wrcOpen(i){
+  var ids=wrcFiltered();
+  if(!ids.length){ renderWrong(); return; }
+  if(i===undefined||i===null) i=S.wrongIdx||0;
+  if(i>=ids.length) i=ids.length-1;
+  if(i<0) i=0;
+  S.wrongIdx=i;
+  var k=ids[i];
+  if(k){
+    if(S.answers[k]) delete S.answers[k];
+    if(S.rpending) delete S.rpending[k];
+    if(S.wpending) delete S.wpending[k];
+  }
+  save();
+  renderWrong();
+}
+function wrcCommit(q, u){
+  var ok=judge(q, u);
+  S.answers[q.id]={u:u, ok:ok, t:Date.now()};
+  if(S.rpending) delete S.rpending[q.id];
+  if(S.wpending) delete S.wpending[q.id];
+  logAnswer(q, ok);
+  save();
+  renderWrong();
+  if(S.view==='practice') renderQ();
+  var r=S.wrc[q.id]||{};
+  if(r.m===1) toast('答对了 · 已掌握，这道题离开错题池');
+  else if(ok) toast('答对了 · 再连对 '+(2-(r.s||0))+' 次自动掌握');
+  else toast('答错了 · 答案与解析已展开，可点「重做本题」再答');
+}
+function renderWrongCard(){
+  var box=$('#wrcDrillCard'); if(!box) return;
+  var listBox=$('#wrcList');
+  var cardMode=(S.wrongMode||'card')!=='list';
+  box.style.display=cardMode? '' : 'none';
+  if(listBox) listBox.style.display=cardMode? 'none' : '';
+  var bc=$('#wrcModeCard'), bl=$('#wrcModeList');
+  if(bc){ bc.classList.toggle('btn-pri', cardMode); bc.classList.toggle('btn-gh', !cardMode); }
+  if(bl){ bl.classList.toggle('btn-pri', !cardMode); bl.classList.toggle('btn-gh', cardMode); }
+  var prog=$('#wrcProgTxt');
+  if(!cardMode){ box.innerHTML=''; if(prog) prog.textContent=''; return; }
+  var ids=wrcFiltered();
+  if(!ids.length){
+    if(prog) prog.textContent='';
+    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<br>练习和模拟考里答错的题会自动进来，打开就能直接刷。')+'</div>';
+    return;
+  }
+  if(S.wrongIdx>=ids.length) S.wrongIdx=ids.length-1;
+  if(S.wrongIdx<0) S.wrongIdx=0;
+  var k=ids[S.wrongIdx], q=findQ(k), r=S.wrc[k]||{};
+  if(prog) prog.textContent='第 '+(S.wrongIdx+1)+' / '+ids.length+' 题';
+  if(!q){
+    box.innerHTML='<div class="wrc-empty">题号 '+esc(k)+' 不在当前题库源<br><button class="btn btn-gh btn-sm" data-wact="remove">移出错题库</button></div>';
+    return;
+  }
+  var h='<div class="wrc-flash">';
+  h+='<div class="wrc-fbar">';
+  h+='<span class="wrc-step">错题强化</span>';
+  h+='<span class="wrc-cnt">错 <b class="e">'+(r.n||0)+'</b> 对 <b class="r">'+(r.c||0)+'</b> 连对 <b class="s">'+(r.s||0)+'</b></span>';
+  h+='<span class="wrc-tip">'+(r.m===1? '已掌握 · 仍可继续练' : '连对 2 次自动掌握并离开错题池')+'</span>';
+  h+='<span class="sp"></span>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="prev">上一题</button>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="next">下一题</button>';
+  h+='</div>';
+  h+='<div class="wrc-progbar"><i style="width:'+Math.round((S.wrongIdx+1)/ids.length*100)+'%"></i></div>';
+  h+=qCard(q, false);
+  h+='<div class="wrc-fact">';
+  h+='<button class="btn btn-gh btn-sm" data-wact="redo">重做本题</button>';
+  h+='<button class="btn btn-pri btn-sm" data-wact="master">'+(r.m===1? '取消掌握':'标记掌握')+'</button>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="remove">移出错题库</button>';
+  h+='<span class="sp"></span>';
+  h+='<button class="btn btn-gh btn-sm" data-wact="list">列表管理</button>';
+  h+='</div></div>';
+  box.innerHTML=h;
+}
+function wrcSetMaster(k, on){
+  var r=wrcRec(k);
+  if(!r) return;
+  r.m = on? 1 : 0;
+  if(!on) r.s=0;
+  save(); renderWrong(); renderChips();
+  if(S.scope==='wrong'){ refreshPool(true); renderQ(); }
+  toast(on? '已标记掌握':'已取消掌握');
+}
+function wrcRemove(k){
+  if(!S.wrc[k]) return;
+  delete S.wrc[k];
+  save(); wrcBadge(); renderWrong(); renderChips();
+  if(S.scope==='wrong'){ refreshPool(true); renderQ(); }
+  toast('已移出错题库');
+}
+function wrcMasterAll(){
+  var ids=wrcOpenIds();
+  if(!ids.length){ toast('没有未掌握的错题'); return; }
+  if(!confirm('把 '+ids.length+' 条未掌握的错题全部标记为已掌握？')) return;
+  for(var i=0;i<ids.length;i++){ var r=S.wrc[ids[i]]; if(r) r.m=1; }
+  save(); renderWrong(); renderChips();
+  if(S.scope==='wrong'){ refreshPool(true); renderQ(); }
+  toast('已标记 '+ids.length+' 条');
+}
+function wrcClear(){
+  var n=wrcAllIds().length;
+  if(!n){ toast('错题库已经是空的'); return; }
+  if(!confirm('清空错题库（'+n+' 条记录）？作答记录不受影响，不可恢复。')) return;
+  S.wrc={}; S.wrcV=2;
+  save(); wrcBadge(); renderWrong(); renderChips();
+  if(S.scope==='wrong'){ refreshPool(true); renderQ(); }
+  toast('错题库已清空');
+}
+function wrcExportJson(){
+  var data={v:1, kind:'ai3-wrongbook', exportAt:new Date().toISOString(), wrc:S.wrc};
+  var blob=new Blob([JSON.stringify(data,null,1)], {type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='错题库-'+todayKey()+'.json';
+  a.click();
+  toast('已导出错题库');
+}
+function wrcExportCsv(){
+  var ids=wrcAllIds();
+  if(!ids.length){ toast('错题库还是空的'); return; }
+  function cell(v){
+    var s=String(v==null?'':v);
+    return /[",\r\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s;
+  }
+  var rows=[['题号','题型','模块','难度','题干','正确答案','错次','对次','连续对','首次','最近','已掌握']];
+  for(var i=0;i<ids.length;i++){
+    var k=ids[i], r=S.wrc[k]||{}, q=findQ(k)||{};
+    rows.push([k, q.t||'', q.m||'', q.d||'', q.q||'', q.a||'', r.n||0, r.c||0, r.s||0,
+      r.f? new Date(r.f).toISOString().slice(0,19).replace('T',' ') : '',
+      r.l? new Date(r.l).toISOString().slice(0,19).replace('T',' ') : '',
+      r.m===1? '是':'否']);
+  }
+  var csv='\uFEFF'+rows.map(function(r){ return r.map(cell).join(','); }).join('\r\n');
+  var blob=new Blob([csv], {type:'text/csv;charset=utf-8'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='错题库-'+todayKey()+'.csv';
+  a.click();
+  toast('已导出 CSV（'+ids.length+' 条）');
+}
+function wrcImportFile(file){
+  if(!file) return;
+  var rd=new FileReader();
+  rd.onload=function(){
+    try{
+      var o=JSON.parse(rd.result);
+      var inc=o && (o.wrc||o);
+      if(!inc || typeof inc!=='object') throw new Error('bad');
+      var n=0;
+      for(var k in inc){
+        var r=inc[k];
+        if(!r || typeof r!=='object' || !(r.n>0)) continue;
+        var cur=wrcRec(k, true);
+        cur.n=Math.max(cur.n||0, r.n||0);
+        cur.c=Math.max(cur.c||0, r.c||0);
+        cur.s=r.s||0;
+        cur.l=Math.max(cur.l||0, r.l||0);
+        cur.f=Math.min(cur.f||r.f||0, r.f||0)||r.f||0;
+        if(r.m===1) cur.m=1;
+        n++;
+      }
+      S.wrcV=2;
+      save(); renderWrong(); renderChips();
+      if(S.scope==='wrong'){ refreshPool(true); renderQ(); }
+      toast('已合并 '+n+' 条错题记录');
+    }catch(err){ toast('文件格式不对'); }
+  };
+  rd.readAsText(file);
+}
+window.__wrcApi = {
+  state:function(){ return S; },
+  pool:function(){ return POOL; },
+  stats:wrcStats,
+  rec:wrcRec,
+  openIds:wrcOpenIds,
+  allIds:wrcAllIds,
+  tally:wrcTally,
+  migrate:wrcMigrate,
+  filtered:wrcFiltered,
+  render:renderWrong,
+  drill:startDrill,
+  go:wrcGoQ,
+  master:wrcSetMaster,
+  remove:wrcRemove,
+  find:findQ,
+  exportJson:wrcExportJson, exportCsv:wrcExportCsv,
+  chips:renderChips,
+  mode:function(m){ if(m==='card'||m==='list'){ S.wrongMode=m; save(); renderWrong(); } return S.wrongMode||'card'; },
+  card:renderWrongCard,
+  open:wrcOpen,
+  commit:wrcCommit,
+  reset:function(){ S.wrc={}; S.wrcV=2; S.wrongOnly=1; S.wrongType=''; S.wrongQ=''; S.wrongSort='n'; S.wrongMode='card'; S.wrongIdx=0; save(); renderWrong(); }
+};
+function bindWrong(){
+  var root=$('#view-wrong');
+  var onceBound = !!(root && root.__wb);
+  if(root) root.__wb=1;
+  var d=$('#wrcDrill'); if(d) d.onclick=function(){ startDrill(false); };
+  var da=$('#wrcDrillAll'); if(da) da.onclick=function(){ startDrill(true); };
+  var ma=$('#wrcMasterAll'); if(ma) ma.onclick=wrcMasterAll;
+  var ex=$('#wrcExp'); if(ex) ex.onclick=wrcExportJson;
+  var ec=$('#wrcExpCsv'); if(ec) ec.onclick=wrcExportCsv;
+  var im=$('#wrcImp'); if(im) im.onclick=function(){ var fi=$('#wrcFile'); if(fi) fi.click(); };
+  var fl=$('#wrcFile'); if(fl) fl.onchange=function(e){ wrcImportFile(e.target.files && e.target.files[0]); e.target.value=''; };
+  var cl=$('#wrcClear'); if(cl) cl.onclick=wrcClear;
+  var si=$('#wrcSearch');
+  if(si){
+    var tm=null;
+    si.oninput=function(){
+      clearTimeout(tm);
+      tm=setTimeout(function(){ S.wrongQ=si.value; renderWrongList(); }, 220);
+    };
+  }
+  var only=$('#wrcOnly'); if(only) only.onclick=function(){ S.wrongOnly=S.wrongOnly? 0:1; save(); renderWrong(); };
+  [['#wrcSortN','n'],['#wrcSortL','l'],['#wrcSortM','m']].forEach(function(p){
+    var b=$(p[0]); if(b) b.onclick=function(){ S.wrongSort=p[1]; save(); renderWrong(); };
+  });
+  var tc=$('#wrcTypeChips');
+  if(tc && !onceBound) tc.addEventListener('click', function(e){
+    var b=e.target.closest? e.target.closest('.chip') : null;
+    if(!b) return;
+    var label=b.getAttribute('data-label')||'';
+    S.wrongType = (label==='全部')? '' : label;
+    renderWrong();
+  });
+  var list=$('#wrcList');
+  if(list && !onceBound) list.addEventListener('click', function(e){
+    var b=e.target.closest? e.target.closest('button') : null;
+    if(!b) return;
+    var go=b.getAttribute('data-wgo'), gm=b.getAttribute('data-wgm'), gx=b.getAttribute('data-wgx');
+    if(go) wrcGoQ(go);
+    else if(gm) wrcSetMaster(gm, !((S.wrc[gm]||{}).m===1));
+    else if(gx) wrcRemove(gx);
+  });
+  var mc=$('#wrcModeCard'); if(mc) mc.onclick=function(){ S.wrongMode='card'; save(); renderWrong(); };
+  var ml=$('#wrcModeList'); if(ml) ml.onclick=function(){ S.wrongMode='list'; save(); renderWrong(); };
+  var dc=$('#wrcDrillCard');
+  if(dc && !dc.__wb){
+    dc.__wb=1;
+    dc.addEventListener('click', function(e){
+      var b=e.target.closest? e.target.closest('[data-wact],[data-act]') : null;
+      if(!b) return;
+      var wact=b.getAttribute('data-wact');
+      var k0=wrcCurId();
+      if(wact==='prev'){ wrcOpen((S.wrongIdx||0)-1); return; }
+      if(wact==='next'){ wrcOpen((S.wrongIdx||0)+1); return; }
+      if(wact==='redo'){ if(k0){ delete S.answers[k0]; if(S.rpending) delete S.rpending[k0]; if(S.wpending) delete S.wpending[k0]; save(); renderWrong(); toast('已重置本题，可以直接作答'); } return; }
+      if(wact==='master'){ if(k0) wrcSetMaster(k0, !((S.wrc[k0]||{}).m===1)); return; }
+      if(wact==='remove'){ if(k0) wrcRemove(k0); return; }
+      if(wact==='list'){ S.wrongMode='list'; save(); renderWrong(); return; }
+      var host=b.closest('.qcard');
+      var qid=host? host.dataset.q : '';
+      var qq=qid? findQ(qid) : null;
+      var act=b.getAttribute('data-act');
+      if(act==='ropt'){
+        if(!qq) return;
+        if(S.answers[qq.id]){ toast('本题已作答，点「重做本题」再答一次'); return; }
+        var kk=b.getAttribute('data-k');
+        if(qq.t==='多选题'){
+          if(!S.rpending) S.rpending={};
+          var pp=S.rpending[qq.id]||(S.rpending[qq.id]={});
+          if(pp[kk]) delete pp[kk]; else pp[kk]=1;
+          $('#wrcDrillCard .qc-opt').forEach(function(x){ x.classList.toggle('sel', !!pp[x.getAttribute('data-k')]); });
+          var cb=host.querySelector('[data-act="rcon"]');
+          if(cb){ var n=Object.keys(pp).length; cb.disabled=!n; cb.textContent='确认答案（已选 '+n+' 项）'; }
+          return;
+        }
+        wrcCommit(qq, kk); return;
+      }
+      if(act==='rcon'){
+        if(!qq) return;
+        var p2=(S.rpending && S.rpending[qq.id]) || {};
+        var ks=Object.keys(p2).sort().join('');
+        if(!ks){ toast('先选选项'); return; }
+        wrcCommit(qq, ks); return;
+      }
+      if(act==='reveal'){ if(qid){ ovSet(qid,'ans',1); renderWrong(); } return; }
+      if(act==='qset'){ if(qid) openOvPop(qid, b); return; }
+      if(act==='ovclear'){ if(qid){ ovClear(qid); renderWrong(); } return; }
+    });
+  }
+  wrcBadge();
+}
+
 /* ================== 学习记录 ================== */
 var QMAP={};
 function rebuildQmap(){ QMAP={}; for(var i=0;i<BANK.length;i++){ QMAP[BANK[i].id]=BANK[i]; } }
@@ -1914,6 +2598,7 @@ function logAnswer(q, ok){
   if(!S.log) S.log=[];
   S.log.push({t:Date.now(), id:q.id, ok:ok?1:0, a:q.a_id});
   if(S.log.length>3000) S.log=S.log.slice(-3000);
+  wrcTally(q, ok);
   updateSideExtra();
 }
 function dayKey(ts){
