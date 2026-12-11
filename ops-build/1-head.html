@@ -261,7 +261,10 @@ table.tb tr:hover td{background:var(--bg)}
   .op-top{flex-wrap:wrap;row-gap:7px;padding:9px 12px;gap:8px}
   .op-brand{flex:1 1 auto;font-size:13.5px;min-width:0}
   .op-sp{display:none}
-  .op-nav{order:6;width:100%;margin-left:0;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;padding:3px;background:var(--bg2);border-radius:9px}
+  /* 跟理论页一致：页签独占一行、横向滚动不换行 */
+  .op-nav{order:6;width:100%;margin-left:0;display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;justify-content:flex-start;gap:3px;padding:3px;border-radius:9px}
+  .op-nav::-webkit-scrollbar{display:none}
+  .op-nav button{flex:0 0 auto;padding:8px 13px}
   .op-nav button{padding:8px 1px;font-size:12.5px;text-align:center}
   .op-shell{padding:12px 12px 78px}
   .bank-layout,.tr-layout,.guide-grid,.mock-grid{grid-template-columns:1fr}
@@ -392,10 +395,10 @@ body[data-mdr] .mdraw-mask{opacity:1;pointer-events:auto}
   body[data-mdr="l"] .side{transform:translateX(0)}
   .side .card{box-shadow:none;border:0;background:transparent}
   .side .card-b{padding:0}
-  /* 右抽屉：训练页的评分表 / 笔记 / 提交 */
+  /* 右栏不再抽屉：直接接在试题单下面，占满整屏（跟理论页一样没有遮罩、没有多余点击） */
   .tr-layout{grid-template-columns:1fr;gap:0}
-  .tr-right{position:fixed;top:0;right:0;bottom:0;left:auto;width:min(92vw,430px);z-index:70;transform:translateX(102%);transition:transform .26s cubic-bezier(.4,0,.2,1);overflow-y:auto;overscroll-behavior:contain;background:var(--bg);border-left:1px solid var(--line);box-shadow:0 0 40px rgba(6,13,25,.3);padding:0 12px 90px;margin:0;border-radius:0}
-  body[data-mdr="r"] .tr-right{transform:translateX(0)}
+  .tr-right{position:static;width:auto;max-height:none;overflow:visible;transform:none;background:transparent;border:0;box-shadow:none;padding:0;margin:12px 0 0;border-radius:0}
+  #openRight{display:none!important}
   .drawer-x{display:inline-flex!important}
   /* 抽屉顶部收起条（sticky） */
   .mdr-head{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:3;padding:11px 0;margin:0 0 9px;background:var(--bg);border-bottom:1px solid var(--line)}
