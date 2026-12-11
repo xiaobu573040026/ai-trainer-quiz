@@ -137,7 +137,7 @@ function renderLog(){
 
   // 模块掌握度
   h += '<div class="card"><div class="card-h">模块掌握度<span class="sp"></span><span class="meta">按最近一次自评得分率</span></div><div class="card-b" style="padding:0">';
-  h += '<table class="tb"><thead><tr><th>模块</th><th>题数</th><th>已练</th><th>平均</th><th style="width:34%">掌握度</th><th>薄弱</th></tr></thead><tbody>';
+  h += '<div class="tw"><table class="tb"><thead><tr><th>模块</th><th>题数</th><th>已练</th><th>平均</th><th style="width:34%">掌握度</th><th>薄弱</th></tr></thead><tbody>';
   MODS.forEach(function(m){
     var items = BANK.filter(function(q){ return q.mod===m.code; });
     var dn = 0, sp = 0, wk = 0;
@@ -149,7 +149,7 @@ function renderLog(){
       '<td><div class="sbar" style="margin:0"><i class="'+(cls==='dim'?'':cls)+'" style="width:'+a+'%"></i></div></td>'+
       '<td>'+(wk? '<span class="pill bad">'+wk+'</span>' : '<span class="meta">0</span>')+'</td></tr>';
   });
-  h += '</tbody></table></div></div>';
+  h += '</tbody></table></div></div></div>';
 
   // 明细
   var rows = BANK.map(function(q){ return {q:q, r:rec(q.code)}; }).filter(function(x){ return x.r && x.r.last; });
@@ -160,7 +160,7 @@ function renderLog(){
   if(!rows.length){
     h += '<div class="empty"><b>还没有训练记录</b>去题库挑一道题，做完自评提交就会出现在这里</div>';
   } else {
-    h += '<table class="tb"><thead><tr><th>题号</th><th>名称</th><th>次数</th><th>最佳</th><th>最近</th><th>用时</th><th>时间</th><th></th></tr></thead><tbody>';
+    h += '<div class="tw"><table class="tb"><thead><tr><th>题号</th><th>名称</th><th>次数</th><th>最佳</th><th>最近</th><th>用时</th><th>时间</th><th></th></tr></thead><tbody>';
     rows.forEach(function(x){
       var q = x.q, r = x.r, p = pct(r.last.score, r.last.max);
       var cls = p>=80?'ok':p>=60?'warn':'bad';
@@ -170,7 +170,7 @@ function renderLog(){
         '<td>'+fmtSecs(r.last.secs||0)+'</td><td class="meta">'+fmtDate(r.at)+'</td>'+
         '<td><button class="btn sm" data-go="'+q.code+'">再练</button></td></tr>';
     });
-    h += '</tbody></table>';
+    h += '</tbody></table></div>';
   }
   h += '</div></div>';
 

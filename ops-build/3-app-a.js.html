@@ -5,6 +5,7 @@
 /* ==================== 数据 ==================== */
 var DATA = JSON.parse(document.getElementById('ops-data').textContent);
 var BANK = DATA.bank, MOCK = DATA.mock;
+var LEARN = (function(){ try{ return JSON.parse(document.getElementById('learn-data').textContent); }catch(e){ return {tips:{},kp:[],terms:[]}; } })();
 
 var MODS = [
  {code:'1.1',name:'数据采集与处理',minutes:30,max:25,tpl:
@@ -169,6 +170,10 @@ var LS = 'ai3ops_v1';
 var S = {
   theme:'light', view:'bank',
   filter:{ mod:'', st:'', q:'', sort:'seq' },
+  learnTab:'tips',    // 学习页子页：tips 思路 / kp 知识点 / term 术语 / ans 标准答案
+  learnQ:'',          // 学习页搜索词（术语与标准答案共用）
+  learnMod:'',        // 术语与知识点的模块筛选
+  tier:'detail',      // 训练档位：detail 详细 / pro 专业 / brev 精炼得分
   logs:{},            // code -> {best, count, at, last:{score,max,secs}, subs:{}, rub:{}, note}
   mock:null,          // {startAt, left, done:{code:{score,rub}}, submitted}
   cur:null            // 当前训练题 code
@@ -184,7 +189,7 @@ function pct(a,b){ return b? Math.round(a/b*1000)/10 : 0; }
 
 function save(){
   try{
-    localStorage.setItem(LS, JSON.stringify({ theme:S.theme, filter:S.filter, logs:S.logs, mock:S.mock }));
+    localStorage.setItem(LS, JSON.stringify({ theme:S.theme, filter:S.filter, logs:S.logs, mock:S.mock, learnTab:S.learnTab, tier:S.tier }));
   }catch(e){ toast('本机存储写入失败，这次进度没保存'); }
 }
 function load(){
@@ -195,6 +200,8 @@ function load(){
     if(o.filter && typeof o.filter==='object'){ ['mod','st','q','sort'].forEach(function(k){ if(typeof o.filter[k]==='string') S.filter[k]=o.filter[k]; }); }
     if(o.logs && typeof o.logs==='object') S.logs=o.logs;
     if(o.mock && typeof o.mock==='object') S.mock=o.mock;
+    if(['tips','kp','term','ans'].indexOf(o.learnTab)>=0) S.learnTab=o.learnTab;
+    if(['detail','pro','brev'].indexOf(o.tier)>=0) S.tier=o.tier;
   }catch(e){}
 }
 function rec(code){ return S.logs[code] || null; }
@@ -226,11 +233,12 @@ $('#modalBg').onclick = function(e){ if(e.target===this){ this.classList.remove(
 function setView(v){
   S.view = v;
   $$('#nav button').forEach(function(b){ b.classList.toggle('on', b.dataset.v===v); });
-  ['bank','train','mock','log','guide'].forEach(function(x){ var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v); });
+  ['bank','train','mock','log','learn','guide'].forEach(function(x){ var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v); });
   if(v==='bank') renderBank();
   if(v==='train') renderTrain();
   if(v==='mock') renderMock();
   if(v==='log') renderLog();
+  if(v==='learn') renderLearn();
   window.scrollTo(0,0);
   if(v!=='train') S.cur = S.cur;
   save();

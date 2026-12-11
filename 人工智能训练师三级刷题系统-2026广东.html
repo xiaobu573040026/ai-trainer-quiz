@@ -8,12 +8,12 @@
 <meta name="description" content="2026 广东省 人工智能训练师（三级）理论知识题库：900 题官方题库 + 610 题机构题库（广州盈培·勤练优），支持双来源切换、背题精讲、模拟考试、错题本。">
 <style>
 :root{
-  --bg:#f5f7fb; --bg2:#ffffff; --bg3:#eef2f9; --line:#e3e9f2; --line2:#d3dce9;
-  --tx:#0f172a; --tx2:#475569; --tx3:#8494a9;
-  --pri:#4f46e5; --pri2:#6366f1; --pri-soft:#eef0ff;
-  --ok:#059669; --ok-soft:#e7f8f1; --bad:#e11d48; --bad-soft:#fdeef1;
-  --warn:#d97706; --warn-soft:#fef4e6;
-  --cy:#0891b2; --pu:#7c3aed;
+  --bg:#eef3fc; --bg2:#ffffff; --bg3:#e3ecfa; --line:#c9d7ee; --line2:#aec2e0;
+  --tx:#08101d; --tx2:#31445f; --tx3:#5d718f;
+  --pri:#1d4ed8; --pri2:#2563eb; --pri-soft:#e2ecff; --card:#ffffff;
+  --ok:#067a4b; --ok-soft:#d8f5e6; --bad:#bf1839; --bad-soft:#ffe3e9;
+  --warn:#8a5300; --warn-soft:#ffefcd;
+  --cy:#086f8c; --pu:#5b21b6;
   --sh1:0 1px 2px rgba(15,23,42,.05); --sh2:0 4px 16px rgba(15,23,42,.07);
   --sh3:0 12px 40px rgba(15,23,42,.12);
   --r:16px; --r2:12px; --r3:9px;
@@ -21,12 +21,12 @@
   --mono:ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace;
 }
 html[data-theme="dark"]{
-  --bg:#0b1220; --bg2:#121b2e; --bg3:#182338; --line:#22304a; --line2:#2c3d5c;
-  --tx:#e8eefc; --tx2:#a8b8d4; --tx3:#6f83a3;
-  --pri:#818cf8; --pri2:#6366f1; --pri-soft:#1e2749;
-  --ok:#34d399; --ok-soft:#0f3a2e; --bad:#fb7185; --bad-soft:#3d1420;
-  --warn:#fbbf24; --warn-soft:#3a2a0a;
-  --cy:#22d3ee; --pu:#a78bfa;
+  --bg:#060d19; --bg2:#0d1a2d; --bg3:#132238; --line:#2b4062; --line2:#3d5579;
+  --tx:#f4f8ff; --tx2:#c0d1e9; --tx3:#8ba1c1;
+  --pri:#7aa7ff; --pri2:#5b8cff; --pri-soft:#16264a; --card:#0d1a2d;
+  --ok:#3ddb9b; --ok-soft:#0c3a2a; --bad:#ff7d92; --bad-soft:#3d1120;
+  --warn:#ffc34d; --warn-soft:#3a2a06;
+  --cy:#3fd8e8; --pu:#b39bff;
   --sh1:0 1px 2px rgba(0,0,0,.3); --sh2:0 4px 16px rgba(0,0,0,.35); --sh3:0 12px 40px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
@@ -613,6 +613,32 @@ html,body{overflow-x:hidden}
 .kw-row.justdone{border-color:color-mix(in srgb, var(--ok) 45%, transparent);background:color-mix(in srgb, var(--ok) 5%, var(--card))}
 .kw-row.justdone .nm::after{content:"刚练完";margin-left:7px;padding:1px 6px;border-radius:6px;font-size:11px;
   background:color-mix(in srgb, var(--ok) 18%, transparent);color:var(--ok)}
+
+/* ================= 清晰度与移动端增强（2026-12） ================= */
+body{font-size:15.5px;line-height:1.74}
+.q-stem,.qc-q{line-height:1.85}
+.chip{height:31px;font-size:13px}
+.btn{height:40px}
+.qc-ans,.qc-exp,.qc-why{line-height:1.8}
+@media (max-width:760px){
+  .hdr-seg{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;justify-content:flex-start!important;flex-wrap:nowrap}
+  .hdr-seg::-webkit-scrollbar{display:none}
+  .hdr-seg button{flex:0 0 auto;height:34px;padding:0 13px;font-size:13px}
+  main{padding:12px 12px 88px}
+  .card{border-radius:14px}
+  .btn{min-height:42px}
+  [data-act="opt"],[data-act="judge"]{min-height:46px;font-size:14.5px;line-height:1.6}
+  .kc-q,.q-stem{font-size:16px}
+  .wrc-pcard{padding:13px}
+  .kw-btn{min-height:36px}
+  .kw-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+  .kw-btn{width:100%;justify-content:center;font-size:11.5px;padding:7px 4px;min-height:38px;line-height:1.35;white-space:normal;text-align:center}
+}
+@media (max-width:420px){
+  body{font-size:15px}
+  main{padding:10px 10px 92px}
+  .hdr-seg button{height:32px;padding:0 10px;font-size:12.5px}
+}
 </style>
 </head>
 <body>

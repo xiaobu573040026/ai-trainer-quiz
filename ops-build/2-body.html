@@ -6,6 +6,7 @@
     <button data-v="train">训练</button>
     <button data-v="mock">模考</button>
     <button data-v="log">记录</button>
+    <button data-v="learn">学习</button>
     <button data-v="guide">攻略</button>
   </div>
   <div class="op-sp"></div>
@@ -48,6 +49,20 @@
 
   <!-- ============ 记录 ============ -->
   <div class="view" id="view-log"><div id="logHost"></div></div>
+
+  <!-- ============ 学习（做题思路 / 知识点 / 术语 / 标准答案） ============ -->
+  <div class="view" id="view-learn">
+    <div class="learn-bar">
+      <div class="learn-tabs" id="learnTabs">
+        <button data-lt="tips" class="on">做题思路</button>
+        <button data-lt="kp">知识点</button>
+        <button data-lt="term">专业术语</button>
+        <button data-lt="ans">标准答案</button>
+      </div>
+      <span class="meta" id="learnSub"></span>
+    </div>
+    <div id="learnHost"></div>
+  </div>
 
   <!-- ============ 攻略 ============ -->
   <div class="view" id="view-guide">
