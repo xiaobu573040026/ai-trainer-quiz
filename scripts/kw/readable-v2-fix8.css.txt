@@ -1,0 +1,12 @@
+/* ================= 可读性 v2 · 修正 8：步骤块内部不改排列 =================
+   .bstep 之前用 flex，把条内的 <code> 也当成 flex 列，导致「0.5 分 1 分 1.5 分」错位。
+   改成 block + 序号绝对定位，正文回到正常行内流。 */
+.kw-basis .bstep{
+  display:block !important; position:relative !important;
+  padding:12px 0 12px 36px !important;
+}
+.kw-basis .bstep i{
+  position:absolute !important; left:0 !important; top:12px !important;
+  margin:0 !important;
+}
+.kw-basis .bstep code{ display:inline !important; white-space:nowrap }
