@@ -1,0 +1,19 @@
+/* ================= 可读性 v2 · 修正 4：窄屏不裁字 ================= */
+#view-kw .kw-row{ overflow:hidden }
+#view-kw .kw-row>.h{ flex-wrap:wrap !important }
+#view-kw .kw-row>.h .aid{ flex:1 1 auto; min-width:0; overflow-wrap:anywhere }
+#view-kw .kw-row>.h .meta{ white-space:normal !important; flex:0 0 auto }
+#view-kw .kw-sec>div, #view-kw .kw-sec>b, #view-kw .kw-oneline, #view-kw .kw-eg{
+  overflow-wrap:anywhere !important; word-break:break-word !important; white-space:normal !important;
+}
+@media(max-width:560px){
+  #view-kw .kw-row>.h{ padding:12px 13px !important; gap:7px !important }
+  #view-kw .kw-row>.h .aid{ font-size:16px !important }
+  #view-kw .kw-row>.h .meta{ font-size:12.4px !important }
+  #view-kw .kw-oneline{ font-size:14.6px !important; padding:0 13px 12px !important }
+  #view-kw .kw-row.open>.kw-body{ padding:4px 13px 15px !important }
+  #view-kw .kw-sec>div{ font-size:14.6px !important; line-height:1.9 !important }
+  #view-kw .kw-sec>b{ font-size:13px !important }
+  #view-kw .kw-eg{ font-size:14px !important }
+  #view-kw .kw-anc{ font-size:12.4px !important; padding:3px 8px !important }
+}
