@@ -1,0 +1,2341 @@
+{
+ "version": 2,
+ "note": "术语表：页面『关键词』页签的数据源。alias 全部按 canon（小写、去空格/连字符/点/斜杠）匹配；英文 alias 需词边界。",
+ "terms": [
+  {
+   "id": "W001",
+   "cat": "data",
+   "name": "数据处理",
+   "alias": [
+    "数据处理"
+   ]
+  },
+  {
+   "id": "W002",
+   "cat": "data",
+   "name": "数据采集",
+   "alias": [
+    "数据采集",
+    "数据收集"
+   ]
+  },
+  {
+   "id": "W003",
+   "cat": "data",
+   "name": "数据清洗",
+   "alias": [
+    "数据清洗"
+   ]
+  },
+  {
+   "id": "W004",
+   "cat": "data",
+   "name": "数据标注",
+   "alias": [
+    "数据标注",
+    "标注"
+   ]
+  },
+  {
+   "id": "W005",
+   "cat": "data",
+   "name": "数据预处理",
+   "alias": [
+    "数据预处理",
+    "预处理"
+   ]
+  },
+  {
+   "id": "W006",
+   "cat": "data",
+   "name": "数据转换",
+   "alias": [
+    "数据转换",
+    "数据迁移"
+   ]
+  },
+  {
+   "id": "W007",
+   "cat": "data",
+   "name": "数据存储",
+   "alias": [
+    "数据存储"
+   ]
+  },
+  {
+   "id": "W008",
+   "cat": "data",
+   "name": "数据挖掘",
+   "alias": [
+    "数据挖掘"
+   ]
+  },
+  {
+   "id": "W009",
+   "cat": "data",
+   "name": "数据分析",
+   "alias": [
+    "数据分析"
+   ]
+  },
+  {
+   "id": "W010",
+   "cat": "data",
+   "name": "数据质量",
+   "alias": [
+    "数据质量"
+   ]
+  },
+  {
+   "id": "W011",
+   "cat": "data",
+   "name": "数据安全",
+   "alias": [
+    "数据安全"
+   ]
+  },
+  {
+   "id": "W012",
+   "cat": "data",
+   "name": "数据脱敏",
+   "alias": [
+    "数据脱敏"
+   ]
+  },
+  {
+   "id": "W013",
+   "cat": "data",
+   "name": "数据隐私",
+   "alias": [
+    "数据隐私"
+   ]
+  },
+  {
+   "id": "W014",
+   "cat": "data",
+   "name": "数据集",
+   "alias": [
+    "数据集"
+   ]
+  },
+  {
+   "id": "W015",
+   "cat": "data",
+   "name": "训练集",
+   "alias": [
+    "训练集"
+   ]
+  },
+  {
+   "id": "W016",
+   "cat": "data",
+   "name": "验证集",
+   "alias": [
+    "验证集"
+   ]
+  },
+  {
+   "id": "W017",
+   "cat": "data",
+   "name": "测试集",
+   "alias": [
+    "测试集"
+   ]
+  },
+  {
+   "id": "W018",
+   "cat": "data",
+   "name": "数据库",
+   "alias": [
+    "数据库"
+   ]
+  },
+  {
+   "id": "W019",
+   "cat": "data",
+   "name": "数据表",
+   "alias": [
+    "数据表"
+   ]
+  },
+  {
+   "id": "W020",
+   "cat": "data",
+   "name": "数据字段",
+   "alias": [
+    "字段"
+   ]
+  },
+  {
+   "id": "W021",
+   "cat": "data",
+   "name": "缺失值",
+   "alias": [
+    "缺失值"
+   ]
+  },
+  {
+   "id": "W022",
+   "cat": "data",
+   "name": "异常值",
+   "alias": [
+    "异常值",
+    "离群值"
+   ]
+  },
+  {
+   "id": "W023",
+   "cat": "data",
+   "name": "重复值",
+   "alias": [
+    "重复值",
+    "去重"
+   ]
+  },
+  {
+   "id": "W024",
+   "cat": "data",
+   "name": "数据源",
+   "alias": [
+    "数据源"
+   ]
+  },
+  {
+   "id": "W025",
+   "cat": "data",
+   "name": "数据规范",
+   "alias": [
+    "数据规范"
+   ]
+  },
+  {
+   "id": "W026",
+   "cat": "data",
+   "name": "数据格式",
+   "alias": [
+    "数据格式"
+   ]
+  },
+  {
+   "id": "W027",
+   "cat": "data",
+   "name": "结构化数据",
+   "alias": [
+    "结构化数据"
+   ]
+  },
+  {
+   "id": "W028",
+   "cat": "data",
+   "name": "非结构化数据",
+   "alias": [
+    "非结构化数据"
+   ]
+  },
+  {
+   "id": "W029",
+   "cat": "data",
+   "name": "半结构化数据",
+   "alias": [
+    "半结构化数据"
+   ]
+  },
+  {
+   "id": "W030",
+   "cat": "data",
+   "name": "元数据",
+   "alias": [
+    "元数据"
+   ]
+  },
+  {
+   "id": "W031",
+   "cat": "data",
+   "name": "数据仓库",
+   "alias": [
+    "数据仓库"
+   ]
+  },
+  {
+   "id": "W032",
+   "cat": "data",
+   "name": "数据湖",
+   "alias": [
+    "数据湖"
+   ]
+  },
+  {
+   "id": "W033",
+   "cat": "data",
+   "name": "ETL",
+   "alias": [
+    "ETL"
+   ]
+  },
+  {
+   "id": "W034",
+   "cat": "data",
+   "name": "CSV",
+   "alias": [
+    "CSV"
+   ]
+  },
+  {
+   "id": "W035",
+   "cat": "data",
+   "name": "JSON",
+   "alias": [
+    "JSON"
+   ]
+  },
+  {
+   "id": "W036",
+   "cat": "data",
+   "name": "XML",
+   "alias": [
+    "XML"
+   ]
+  },
+  {
+   "id": "W037",
+   "cat": "data",
+   "name": "数据透视表",
+   "alias": [
+    "数据透视表"
+   ]
+  },
+  {
+   "id": "W038",
+   "cat": "data",
+   "name": "抽样",
+   "alias": [
+    "抽样"
+   ]
+  },
+  {
+   "id": "W039",
+   "cat": "data",
+   "name": "样本",
+   "alias": [
+    "样本"
+   ]
+  },
+  {
+   "id": "W040",
+   "cat": "data",
+   "name": "标签",
+   "alias": [
+    "标签"
+   ]
+  },
+  {
+   "id": "W041",
+   "cat": "data",
+   "name": "标签噪声",
+   "alias": [
+    "标签噪声"
+   ]
+  },
+  {
+   "id": "W042",
+   "cat": "data",
+   "name": "标注规范",
+   "alias": [
+    "标注规范",
+    "标注规则"
+   ]
+  },
+  {
+   "id": "W043",
+   "cat": "data",
+   "name": "标注流程",
+   "alias": [
+    "标注流程"
+   ]
+  },
+  {
+   "id": "W044",
+   "cat": "data",
+   "name": "标注工具",
+   "alias": [
+    "标注工具"
+   ]
+  },
+  {
+   "id": "W045",
+   "cat": "data",
+   "name": "标注质量",
+   "alias": [
+    "标注质量"
+   ]
+  },
+  {
+   "id": "W046",
+   "cat": "data",
+   "name": "质检",
+   "alias": [
+    "质检"
+   ]
+  },
+  {
+   "id": "W047",
+   "cat": "data",
+   "name": "返修",
+   "alias": [
+    "返修",
+    "返工"
+   ]
+  },
+  {
+   "id": "W048",
+   "cat": "data",
+   "name": "双人复核",
+   "alias": [
+    "双人复核"
+   ]
+  },
+  {
+   "id": "W049",
+   "cat": "data",
+   "name": "一致性检验",
+   "alias": [
+    "一致性检验",
+    "Kappa"
+   ]
+  },
+  {
+   "id": "W050",
+   "cat": "data",
+   "name": "数据校验",
+   "alias": [
+    "数据校验"
+   ]
+  },
+  {
+   "id": "W051",
+   "cat": "data",
+   "name": "数据量",
+   "alias": [
+    "数据量"
+   ]
+  },
+  {
+   "id": "W052",
+   "cat": "model",
+   "name": "人工智能",
+   "alias": [
+    "人工智能",
+    "AI"
+   ]
+  },
+  {
+   "id": "W053",
+   "cat": "model",
+   "name": "机器学习",
+   "alias": [
+    "机器学习"
+   ]
+  },
+  {
+   "id": "W054",
+   "cat": "model",
+   "name": "深度学习",
+   "alias": [
+    "深度学习"
+   ]
+  },
+  {
+   "id": "W055",
+   "cat": "model",
+   "name": "神经网络",
+   "alias": [
+    "神经网络"
+   ]
+  },
+  {
+   "id": "W056",
+   "cat": "model",
+   "name": "CNN",
+   "alias": [
+    "CNN",
+    "卷积神经网络"
+   ]
+  },
+  {
+   "id": "W057",
+   "cat": "model",
+   "name": "RNN",
+   "alias": [
+    "RNN",
+    "循环神经网络"
+   ]
+  },
+  {
+   "id": "W058",
+   "cat": "model",
+   "name": "LSTM",
+   "alias": [
+    "LSTM"
+   ]
+  },
+  {
+   "id": "W059",
+   "cat": "model",
+   "name": "Transformer",
+   "alias": [
+    "Transformer"
+   ]
+  },
+  {
+   "id": "W060",
+   "cat": "model",
+   "name": "BERT",
+   "alias": [
+    "BERT"
+   ]
+  },
+  {
+   "id": "W061",
+   "cat": "model",
+   "name": "GPT",
+   "alias": [
+    "GPT"
+   ]
+  },
+  {
+   "id": "W062",
+   "cat": "model",
+   "name": "大模型",
+   "alias": [
+    "大模型"
+   ]
+  },
+  {
+   "id": "W063",
+   "cat": "model",
+   "name": "预训练",
+   "alias": [
+    "预训练"
+   ]
+  },
+  {
+   "id": "W064",
+   "cat": "model",
+   "name": "微调",
+   "alias": [
+    "微调",
+    "Fine-tune"
+   ]
+  },
+  {
+   "id": "W065",
+   "cat": "model",
+   "name": "Prompt",
+   "alias": [
+    "Prompt",
+    "提示词"
+   ]
+  },
+  {
+   "id": "W066",
+   "cat": "model",
+   "name": "Token",
+   "alias": [
+    "Token"
+   ]
+  },
+  {
+   "id": "W067",
+   "cat": "model",
+   "name": "自然语言处理",
+   "alias": [
+    "自然语言处理",
+    "NLP"
+   ]
+  },
+  {
+   "id": "W068",
+   "cat": "model",
+   "name": "计算机视觉",
+   "alias": [
+    "计算机视觉"
+   ]
+  },
+  {
+   "id": "W069",
+   "cat": "model",
+   "name": "OCR",
+   "alias": [
+    "OCR"
+   ]
+  },
+  {
+   "id": "W070",
+   "cat": "model",
+   "name": "ASR",
+   "alias": [
+    "ASR",
+    "语音识别"
+   ]
+  },
+  {
+   "id": "W071",
+   "cat": "model",
+   "name": "TTS",
+   "alias": [
+    "TTS",
+    "语音合成"
+   ]
+  },
+  {
+   "id": "W072",
+   "cat": "model",
+   "name": "图像识别",
+   "alias": [
+    "图像识别"
+   ]
+  },
+  {
+   "id": "W073",
+   "cat": "model",
+   "name": "目标检测",
+   "alias": [
+    "目标检测"
+   ]
+  },
+  {
+   "id": "W074",
+   "cat": "model",
+   "name": "推荐系统",
+   "alias": [
+    "推荐系统"
+   ]
+  },
+  {
+   "id": "W075",
+   "cat": "model",
+   "name": "知识图谱",
+   "alias": [
+    "知识图谱"
+   ]
+  },
+  {
+   "id": "W076",
+   "cat": "model",
+   "name": "模型训练",
+   "alias": [
+    "模型训练",
+    "训练模型"
+   ]
+  },
+  {
+   "id": "W077",
+   "cat": "model",
+   "name": "算力",
+   "alias": [
+    "算力"
+   ]
+  },
+  {
+   "id": "W078",
+   "cat": "model",
+   "name": "GPU",
+   "alias": [
+    "GPU"
+   ]
+  },
+  {
+   "id": "W079",
+   "cat": "model",
+   "name": "过拟合",
+   "alias": [
+    "过拟合"
+   ]
+  },
+  {
+   "id": "W080",
+   "cat": "model",
+   "name": "欠拟合",
+   "alias": [
+    "欠拟合"
+   ]
+  },
+  {
+   "id": "W081",
+   "cat": "model",
+   "name": "泛化能力",
+   "alias": [
+    "泛化"
+   ]
+  },
+  {
+   "id": "W082",
+   "cat": "model",
+   "name": "正则化",
+   "alias": [
+    "正则化"
+   ]
+  },
+  {
+   "id": "W083",
+   "cat": "model",
+   "name": "Dropout",
+   "alias": [
+    "Dropout"
+   ]
+  },
+  {
+   "id": "W084",
+   "cat": "model",
+   "name": "早停",
+   "alias": [
+    "早停",
+    "EarlyStopping"
+   ]
+  },
+  {
+   "id": "W085",
+   "cat": "model",
+   "name": "交叉验证",
+   "alias": [
+    "交叉验证"
+   ]
+  },
+  {
+   "id": "W086",
+   "cat": "model",
+   "name": "网格搜索",
+   "alias": [
+    "网格搜索"
+   ]
+  },
+  {
+   "id": "W087",
+   "cat": "model",
+   "name": "超参数",
+   "alias": [
+    "超参数"
+   ]
+  },
+  {
+   "id": "W088",
+   "cat": "model",
+   "name": "特征工程",
+   "alias": [
+    "特征工程"
+   ]
+  },
+  {
+   "id": "W089",
+   "cat": "model",
+   "name": "特征选择",
+   "alias": [
+    "特征选择"
+   ]
+  },
+  {
+   "id": "W090",
+   "cat": "model",
+   "name": "特征提取",
+   "alias": [
+    "特征提取"
+   ]
+  },
+  {
+   "id": "W091",
+   "cat": "model",
+   "name": "降维",
+   "alias": [
+    "降维"
+   ]
+  },
+  {
+   "id": "W092",
+   "cat": "model",
+   "name": "PCA",
+   "alias": [
+    "PCA",
+    "主成分分析"
+   ]
+  },
+  {
+   "id": "W093",
+   "cat": "model",
+   "name": "聚类",
+   "alias": [
+    "聚类"
+   ]
+  },
+  {
+   "id": "W094",
+   "cat": "model",
+   "name": "K-means",
+   "alias": [
+    "K-means",
+    "Kmeans"
+   ]
+  },
+  {
+   "id": "W095",
+   "cat": "model",
+   "name": "DBSCAN",
+   "alias": [
+    "DBSCAN"
+   ]
+  },
+  {
+   "id": "W096",
+   "cat": "model",
+   "name": "分类",
+   "alias": [
+    "分类"
+   ]
+  },
+  {
+   "id": "W097",
+   "cat": "model",
+   "name": "回归",
+   "alias": [
+    "回归"
+   ]
+  },
+  {
+   "id": "W098",
+   "cat": "model",
+   "name": "决策树",
+   "alias": [
+    "决策树"
+   ]
+  },
+  {
+   "id": "W099",
+   "cat": "model",
+   "name": "随机森林",
+   "alias": [
+    "随机森林"
+   ]
+  },
+  {
+   "id": "W100",
+   "cat": "model",
+   "name": "SVM",
+   "alias": [
+    "SVM",
+    "支持向量机"
+   ]
+  },
+  {
+   "id": "W101",
+   "cat": "model",
+   "name": "KNN",
+   "alias": [
+    "KNN",
+    "K近邻"
+   ]
+  },
+  {
+   "id": "W102",
+   "cat": "model",
+   "name": "朴素贝叶斯",
+   "alias": [
+    "朴素贝叶斯"
+   ]
+  },
+  {
+   "id": "W103",
+   "cat": "model",
+   "name": "损失函数",
+   "alias": [
+    "损失函数"
+   ]
+  },
+  {
+   "id": "W104",
+   "cat": "model",
+   "name": "梯度下降",
+   "alias": [
+    "梯度下降"
+   ]
+  },
+  {
+   "id": "W105",
+   "cat": "model",
+   "name": "学习率",
+   "alias": [
+    "学习率"
+   ]
+  },
+  {
+   "id": "W106",
+   "cat": "model",
+   "name": "激活函数",
+   "alias": [
+    "激活函数"
+   ]
+  },
+  {
+   "id": "W107",
+   "cat": "model",
+   "name": "准确率",
+   "alias": [
+    "准确率"
+   ]
+  },
+  {
+   "id": "W108",
+   "cat": "model",
+   "name": "精确率",
+   "alias": [
+    "精确率",
+    "查准率"
+   ]
+  },
+  {
+   "id": "W109",
+   "cat": "model",
+   "name": "召回率",
+   "alias": [
+    "召回率",
+    "查全率"
+   ]
+  },
+  {
+   "id": "W110",
+   "cat": "model",
+   "name": "F1",
+   "alias": [
+    "F1"
+   ]
+  },
+  {
+   "id": "W111",
+   "cat": "model",
+   "name": "混淆矩阵",
+   "alias": [
+    "混淆矩阵"
+   ]
+  },
+  {
+   "id": "W112",
+   "cat": "model",
+   "name": "ROC",
+   "alias": [
+    "ROC"
+   ]
+  },
+  {
+   "id": "W113",
+   "cat": "model",
+   "name": "AUC",
+   "alias": [
+    "AUC"
+   ]
+  },
+  {
+   "id": "W114",
+   "cat": "model",
+   "name": "模型评估",
+   "alias": [
+    "模型评估"
+   ]
+  },
+  {
+   "id": "W115",
+   "cat": "model",
+   "name": "模型部署",
+   "alias": [
+    "模型部署"
+   ]
+  },
+  {
+   "id": "W116",
+   "cat": "model",
+   "name": "推理",
+   "alias": [
+    "推理"
+   ]
+  },
+  {
+   "id": "W117",
+   "cat": "model",
+   "name": "Z-score",
+   "alias": [
+    "Z-score"
+   ]
+  },
+  {
+   "id": "W118",
+   "cat": "model",
+   "name": "标准化",
+   "alias": [
+    "标准化",
+    "归一化"
+   ]
+  },
+  {
+   "id": "W119",
+   "cat": "model",
+   "name": "类别不平衡",
+   "alias": [
+    "类别不平衡",
+    "样本不平衡"
+   ]
+  },
+  {
+   "id": "W120",
+   "cat": "tool",
+   "name": "Python",
+   "alias": [
+    "Python"
+   ]
+  },
+  {
+   "id": "W121",
+   "cat": "tool",
+   "name": "Pandas",
+   "alias": [
+    "Pandas"
+   ]
+  },
+  {
+   "id": "W122",
+   "cat": "tool",
+   "name": "NumPy",
+   "alias": [
+    "NumPy"
+   ]
+  },
+  {
+   "id": "W123",
+   "cat": "tool",
+   "name": "Matplotlib",
+   "alias": [
+    "Matplotlib"
+   ]
+  },
+  {
+   "id": "W124",
+   "cat": "tool",
+   "name": "Scikit-learn",
+   "alias": [
+    "Scikit-learn",
+    "sklearn"
+   ]
+  },
+  {
+   "id": "W125",
+   "cat": "tool",
+   "name": "TensorFlow",
+   "alias": [
+    "TensorFlow"
+   ]
+  },
+  {
+   "id": "W126",
+   "cat": "tool",
+   "name": "PyTorch",
+   "alias": [
+    "PyTorch"
+   ]
+  },
+  {
+   "id": "W127",
+   "cat": "tool",
+   "name": "Keras",
+   "alias": [
+    "Keras"
+   ]
+  },
+  {
+   "id": "W128",
+   "cat": "tool",
+   "name": "Jupyter",
+   "alias": [
+    "Jupyter"
+   ]
+  },
+  {
+   "id": "W129",
+   "cat": "tool",
+   "name": "SQL",
+   "alias": [
+    "SQL"
+   ]
+  },
+  {
+   "id": "W130",
+   "cat": "tool",
+   "name": "MySQL",
+   "alias": [
+    "MySQL"
+   ]
+  },
+  {
+   "id": "W131",
+   "cat": "tool",
+   "name": "Oracle",
+   "alias": [
+    "Oracle"
+   ]
+  },
+  {
+   "id": "W132",
+   "cat": "tool",
+   "name": "NoSQL",
+   "alias": [
+    "NoSQL"
+   ]
+  },
+  {
+   "id": "W133",
+   "cat": "tool",
+   "name": "MongoDB",
+   "alias": [
+    "MongoDB"
+   ]
+  },
+  {
+   "id": "W134",
+   "cat": "tool",
+   "name": "Hadoop",
+   "alias": [
+    "Hadoop",
+    "ApacheHadoop"
+   ]
+  },
+  {
+   "id": "W135",
+   "cat": "tool",
+   "name": "Spark",
+   "alias": [
+    "Spark"
+   ]
+  },
+  {
+   "id": "W136",
+   "cat": "tool",
+   "name": "Hive",
+   "alias": [
+    "Hive"
+   ]
+  },
+  {
+   "id": "W137",
+   "cat": "tool",
+   "name": "HBase",
+   "alias": [
+    "HBase"
+   ]
+  },
+  {
+   "id": "W138",
+   "cat": "tool",
+   "name": "BI",
+   "alias": [
+    "BI",
+    "商业智能"
+   ]
+  },
+  {
+   "id": "W139",
+   "cat": "tool",
+   "name": "Tableau",
+   "alias": [
+    "Tableau"
+   ]
+  },
+  {
+   "id": "W140",
+   "cat": "tool",
+   "name": "Power BI",
+   "alias": [
+    "Power BI",
+    "PowerBI"
+   ]
+  },
+  {
+   "id": "W141",
+   "cat": "tool",
+   "name": "API",
+   "alias": [
+    "API"
+   ]
+  },
+  {
+   "id": "W142",
+   "cat": "tool",
+   "name": "SDK",
+   "alias": [
+    "SDK"
+   ]
+  },
+  {
+   "id": "W143",
+   "cat": "tool",
+   "name": "Git",
+   "alias": [
+    "Git"
+   ]
+  },
+  {
+   "id": "W144",
+   "cat": "tool",
+   "name": "GitHub",
+   "alias": [
+    "GitHub"
+   ]
+  },
+  {
+   "id": "W145",
+   "cat": "tool",
+   "name": "Linux",
+   "alias": [
+    "Linux"
+   ]
+  },
+  {
+   "id": "W146",
+   "cat": "tool",
+   "name": "Windows",
+   "alias": [
+    "Windows"
+   ]
+  },
+  {
+   "id": "W147",
+   "cat": "tool",
+   "name": "Excel",
+   "alias": [
+    "Excel"
+   ]
+  },
+  {
+   "id": "W148",
+   "cat": "tool",
+   "name": "Word",
+   "alias": [
+    "Word"
+   ]
+  },
+  {
+   "id": "W149",
+   "cat": "tool",
+   "name": "PowerPoint",
+   "alias": [
+    "PowerPoint",
+    "PPT"
+   ]
+  },
+  {
+   "id": "W150",
+   "cat": "tool",
+   "name": "Kettle",
+   "alias": [
+    "Kettle"
+   ]
+  },
+  {
+   "id": "W151",
+   "cat": "tool",
+   "name": "VS Code",
+   "alias": [
+    "VS Code",
+    "VSCode"
+   ]
+  },
+  {
+   "id": "W152",
+   "cat": "tool",
+   "name": "PyCharm",
+   "alias": [
+    "PyCharm"
+   ]
+  },
+  {
+   "id": "W153",
+   "cat": "tool",
+   "name": "Anaconda",
+   "alias": [
+    "Anaconda"
+   ]
+  },
+  {
+   "id": "W154",
+   "cat": "tool",
+   "name": "pip",
+   "alias": [
+    "pip"
+   ]
+  },
+  {
+   "id": "W155",
+   "cat": "design",
+   "name": "UI",
+   "alias": [
+    "UI",
+    "用户界面"
+   ]
+  },
+  {
+   "id": "W156",
+   "cat": "design",
+   "name": "UX",
+   "alias": [
+    "UX"
+   ]
+  },
+  {
+   "id": "W157",
+   "cat": "design",
+   "name": "界面设计",
+   "alias": [
+    "界面设计"
+   ]
+  },
+  {
+   "id": "W158",
+   "cat": "design",
+   "name": "交互设计",
+   "alias": [
+    "交互设计"
+   ]
+  },
+  {
+   "id": "W159",
+   "cat": "design",
+   "name": "用户体验",
+   "alias": [
+    "用户体验"
+   ]
+  },
+  {
+   "id": "W160",
+   "cat": "design",
+   "name": "人机交互",
+   "alias": [
+    "人机交互"
+   ]
+  },
+  {
+   "id": "W161",
+   "cat": "design",
+   "name": "原型",
+   "alias": [
+    "原型"
+   ]
+  },
+  {
+   "id": "W162",
+   "cat": "design",
+   "name": "线框图",
+   "alias": [
+    "线框图"
+   ]
+  },
+  {
+   "id": "W163",
+   "cat": "design",
+   "name": "低保真",
+   "alias": [
+    "低保真"
+   ]
+  },
+  {
+   "id": "W164",
+   "cat": "design",
+   "name": "高保真",
+   "alias": [
+    "高保真"
+   ]
+  },
+  {
+   "id": "W165",
+   "cat": "design",
+   "name": "Adobe XD",
+   "alias": [
+    "Adobe XD",
+    "XD"
+   ]
+  },
+  {
+   "id": "W166",
+   "cat": "design",
+   "name": "Axure",
+   "alias": [
+    "Axure"
+   ]
+  },
+  {
+   "id": "W167",
+   "cat": "design",
+   "name": "Sketch",
+   "alias": [
+    "Sketch"
+   ]
+  },
+  {
+   "id": "W168",
+   "cat": "design",
+   "name": "Figma",
+   "alias": [
+    "Figma"
+   ]
+  },
+  {
+   "id": "W169",
+   "cat": "design",
+   "name": "Balsamiq",
+   "alias": [
+    "Balsamiq"
+   ]
+  },
+  {
+   "id": "W170",
+   "cat": "design",
+   "name": "Mockups",
+   "alias": [
+    "Mockups"
+   ]
+  },
+  {
+   "id": "W171",
+   "cat": "design",
+   "name": "Marvel",
+   "alias": [
+    "Marvel"
+   ]
+  },
+  {
+   "id": "W172",
+   "cat": "design",
+   "name": "Photoshop",
+   "alias": [
+    "Photoshop"
+   ]
+  },
+  {
+   "id": "W173",
+   "cat": "design",
+   "name": "Illustrator",
+   "alias": [
+    "Illustrator"
+   ]
+  },
+  {
+   "id": "W174",
+   "cat": "design",
+   "name": "设计规范",
+   "alias": [
+    "设计规范"
+   ]
+  },
+  {
+   "id": "W175",
+   "cat": "design",
+   "name": "设计工具",
+   "alias": [
+    "设计工具"
+   ]
+  },
+  {
+   "id": "W176",
+   "cat": "design",
+   "name": "可用性",
+   "alias": [
+    "可用性"
+   ]
+  },
+  {
+   "id": "W177",
+   "cat": "design",
+   "name": "易用性",
+   "alias": [
+    "易用性"
+   ]
+  },
+  {
+   "id": "W178",
+   "cat": "design",
+   "name": "信息架构",
+   "alias": [
+    "信息架构"
+   ]
+  },
+  {
+   "id": "W179",
+   "cat": "design",
+   "name": "导航设计",
+   "alias": [
+    "导航设计"
+   ]
+  },
+  {
+   "id": "W180",
+   "cat": "design",
+   "name": "视觉设计",
+   "alias": [
+    "视觉设计"
+   ]
+  },
+  {
+   "id": "W181",
+   "cat": "design",
+   "name": "配色",
+   "alias": [
+    "配色"
+   ]
+  },
+  {
+   "id": "W182",
+   "cat": "design",
+   "name": "字体",
+   "alias": [
+    "字体"
+   ]
+  },
+  {
+   "id": "W183",
+   "cat": "design",
+   "name": "图标",
+   "alias": [
+    "图标"
+   ]
+  },
+  {
+   "id": "W184",
+   "cat": "design",
+   "name": "响应式设计",
+   "alias": [
+    "响应式"
+   ]
+  },
+  {
+   "id": "W185",
+   "cat": "design",
+   "name": "移动端",
+   "alias": [
+    "移动端"
+   ]
+  },
+  {
+   "id": "W186",
+   "cat": "design",
+   "name": "布局",
+   "alias": [
+    "布局"
+   ]
+  },
+  {
+   "id": "W187",
+   "cat": "biz",
+   "name": "业务流程",
+   "alias": [
+    "业务流程"
+   ]
+  },
+  {
+   "id": "W188",
+   "cat": "biz",
+   "name": "BPM",
+   "alias": [
+    "BPM"
+   ]
+  },
+  {
+   "id": "W189",
+   "cat": "biz",
+   "name": "流程建模",
+   "alias": [
+    "流程建模"
+   ]
+  },
+  {
+   "id": "W190",
+   "cat": "biz",
+   "name": "流程优化",
+   "alias": [
+    "流程优化"
+   ]
+  },
+  {
+   "id": "W191",
+   "cat": "biz",
+   "name": "RPA",
+   "alias": [
+    "RPA"
+   ]
+  },
+  {
+   "id": "W192",
+   "cat": "biz",
+   "name": "需求分析",
+   "alias": [
+    "需求分析"
+   ]
+  },
+  {
+   "id": "W193",
+   "cat": "biz",
+   "name": "需求文档",
+   "alias": [
+    "需求文档"
+   ]
+  },
+  {
+   "id": "W194",
+   "cat": "biz",
+   "name": "竞品分析",
+   "alias": [
+    "竞品分析"
+   ]
+  },
+  {
+   "id": "W195",
+   "cat": "biz",
+   "name": "用户画像",
+   "alias": [
+    "用户画像"
+   ]
+  },
+  {
+   "id": "W196",
+   "cat": "biz",
+   "name": "用户反馈",
+   "alias": [
+    "用户反馈"
+   ]
+  },
+  {
+   "id": "W197",
+   "cat": "biz",
+   "name": "留存率",
+   "alias": [
+    "留存率"
+   ]
+  },
+  {
+   "id": "W198",
+   "cat": "biz",
+   "name": "转化率",
+   "alias": [
+    "转化率"
+   ]
+  },
+  {
+   "id": "W199",
+   "cat": "biz",
+   "name": "活跃度",
+   "alias": [
+    "活跃度"
+   ]
+  },
+  {
+   "id": "W200",
+   "cat": "biz",
+   "name": "埋点",
+   "alias": [
+    "埋点"
+   ]
+  },
+  {
+   "id": "W201",
+   "cat": "biz",
+   "name": "A/B 测试",
+   "alias": [
+    "A/B 测试",
+    "AB测试"
+   ]
+  },
+  {
+   "id": "W202",
+   "cat": "biz",
+   "name": "灰度发布",
+   "alias": [
+    "灰度"
+   ]
+  },
+  {
+   "id": "W203",
+   "cat": "biz",
+   "name": "KPI",
+   "alias": [
+    "KPI"
+   ]
+  },
+  {
+   "id": "W204",
+   "cat": "biz",
+   "name": "OKR",
+   "alias": [
+    "OKR"
+   ]
+  },
+  {
+   "id": "W205",
+   "cat": "biz",
+   "name": "SWOT",
+   "alias": [
+    "SWOT"
+   ]
+  },
+  {
+   "id": "W206",
+   "cat": "biz",
+   "name": "ROI",
+   "alias": [
+    "ROI"
+   ]
+  },
+  {
+   "id": "W207",
+   "cat": "biz",
+   "name": "项目管理",
+   "alias": [
+    "项目管理"
+   ]
+  },
+  {
+   "id": "W208",
+   "cat": "biz",
+   "name": "敏捷开发",
+   "alias": [
+    "敏捷"
+   ]
+  },
+  {
+   "id": "W209",
+   "cat": "biz",
+   "name": "Scrum",
+   "alias": [
+    "Scrum"
+   ]
+  },
+  {
+   "id": "W210",
+   "cat": "biz",
+   "name": "迭代",
+   "alias": [
+    "迭代"
+   ]
+  },
+  {
+   "id": "W211",
+   "cat": "biz",
+   "name": "甘特图",
+   "alias": [
+    "甘特图"
+   ]
+  },
+  {
+   "id": "W212",
+   "cat": "biz",
+   "name": "里程碑",
+   "alias": [
+    "里程碑"
+   ]
+  },
+  {
+   "id": "W213",
+   "cat": "biz",
+   "name": "成本控制",
+   "alias": [
+    "成本"
+   ]
+  },
+  {
+   "id": "W214",
+   "cat": "biz",
+   "name": "风险控制",
+   "alias": [
+    "风险"
+   ]
+  },
+  {
+   "id": "W215",
+   "cat": "biz",
+   "name": "知识管理",
+   "alias": [
+    "知识管理"
+   ]
+  },
+  {
+   "id": "W216",
+   "cat": "biz",
+   "name": "文档管理",
+   "alias": [
+    "文档管理"
+   ]
+  },
+  {
+   "id": "W217",
+   "cat": "pro",
+   "name": "职业道德",
+   "alias": [
+    "职业道德"
+   ]
+  },
+  {
+   "id": "W218",
+   "cat": "pro",
+   "name": "职业守则",
+   "alias": [
+    "职业守则"
+   ]
+  },
+  {
+   "id": "W219",
+   "cat": "pro",
+   "name": "职业素养",
+   "alias": [
+    "职业素养"
+   ]
+  },
+  {
+   "id": "W220",
+   "cat": "pro",
+   "name": "法律法规",
+   "alias": [
+    "法律法规",
+    "法律"
+   ]
+  },
+  {
+   "id": "W221",
+   "cat": "pro",
+   "name": "知识产权",
+   "alias": [
+    "知识产权"
+   ]
+  },
+  {
+   "id": "W222",
+   "cat": "pro",
+   "name": "保密协议",
+   "alias": [
+    "保密"
+   ]
+  },
+  {
+   "id": "W223",
+   "cat": "pro",
+   "name": "个人信息保护",
+   "alias": [
+    "个人信息保护"
+   ]
+  },
+  {
+   "id": "W224",
+   "cat": "pro",
+   "name": "合规",
+   "alias": [
+    "合规"
+   ]
+  },
+  {
+   "id": "W225",
+   "cat": "pro",
+   "name": "安全规范",
+   "alias": [
+    "安全规范"
+   ]
+  },
+  {
+   "id": "W226",
+   "cat": "pro",
+   "name": "网络安全",
+   "alias": [
+    "网络安全"
+   ]
+  },
+  {
+   "id": "W227",
+   "cat": "pro",
+   "name": "隐私保护",
+   "alias": [
+    "隐私"
+   ]
+  },
+  {
+   "id": "W228",
+   "cat": "pro",
+   "name": "社会责任",
+   "alias": [
+    "社会责任"
+   ]
+  },
+  {
+   "id": "W229",
+   "cat": "pro",
+   "name": "伦理",
+   "alias": [
+    "伦理"
+   ]
+  },
+  {
+   "id": "W230",
+   "cat": "pro",
+   "name": "算法偏见",
+   "alias": [
+    "偏见"
+   ]
+  },
+  {
+   "id": "W231",
+   "cat": "pro",
+   "name": "公平性",
+   "alias": [
+    "公平性"
+   ]
+  },
+  {
+   "id": "W232",
+   "cat": "train",
+   "name": "培训需求",
+   "alias": [
+    "培训需求"
+   ]
+  },
+  {
+   "id": "W233",
+   "cat": "train",
+   "name": "培训计划",
+   "alias": [
+    "培训计划"
+   ]
+  },
+  {
+   "id": "W234",
+   "cat": "train",
+   "name": "培训目标",
+   "alias": [
+    "培训目标"
+   ]
+  },
+  {
+   "id": "W235",
+   "cat": "train",
+   "name": "培训评估",
+   "alias": [
+    "培训评估"
+   ]
+  },
+  {
+   "id": "W236",
+   "cat": "train",
+   "name": "柯氏",
+   "alias": [
+    "柯氏"
+   ]
+  },
+  {
+   "id": "W237",
+   "cat": "train",
+   "name": "ADDIE",
+   "alias": [
+    "ADDIE"
+   ]
+  },
+  {
+   "id": "W238",
+   "cat": "train",
+   "name": "讲义",
+   "alias": [
+    "讲义"
+   ]
+  },
+  {
+   "id": "W239",
+   "cat": "train",
+   "name": "课件",
+   "alias": [
+    "课件"
+   ]
+  },
+  {
+   "id": "W240",
+   "cat": "train",
+   "name": "微课",
+   "alias": [
+    "微课"
+   ]
+  },
+  {
+   "id": "W241",
+   "cat": "train",
+   "name": "MOOC",
+   "alias": [
+    "MOOC"
+   ]
+  },
+  {
+   "id": "W242",
+   "cat": "train",
+   "name": "课程设计",
+   "alias": [
+    "课程设计"
+   ]
+  },
+  {
+   "id": "W243",
+   "cat": "train",
+   "name": "学习目标",
+   "alias": [
+    "学习目标"
+   ]
+  },
+  {
+   "id": "W244",
+   "cat": "train",
+   "name": "知识沉淀",
+   "alias": [
+    "知识沉淀"
+   ]
+  },
+  {
+   "id": "W245",
+   "cat": "train",
+   "name": "题库",
+   "alias": [
+    "题库"
+   ]
+  },
+  {
+   "id": "W246",
+   "cat": "train",
+   "name": "题型",
+   "alias": [
+    "题型"
+   ]
+  },
+  {
+   "id": "W247",
+   "cat": "train",
+   "name": "干扰项",
+   "alias": [
+    "干扰项"
+   ]
+  },
+  {
+   "id": "W248",
+   "cat": "train",
+   "name": "错题",
+   "alias": [
+    "错题"
+   ]
+  },
+  {
+   "id": "W249",
+   "cat": "train",
+   "name": "模拟考",
+   "alias": [
+    "模拟考"
+   ]
+  },
+  {
+   "id": "W250",
+   "cat": "data",
+   "name": "准确性",
+   "alias": [
+    "准确性"
+   ]
+  },
+  {
+   "id": "W251",
+   "cat": "data",
+   "name": "一致性",
+   "alias": [
+    "一致性"
+   ]
+  },
+  {
+   "id": "W252",
+   "cat": "data",
+   "name": "完整性",
+   "alias": [
+    "完整性"
+   ]
+  },
+  {
+   "id": "W253",
+   "cat": "data",
+   "name": "及时性",
+   "alias": [
+    "及时性"
+   ]
+  },
+  {
+   "id": "W254",
+   "cat": "data",
+   "name": "安全性",
+   "alias": [
+    "安全性"
+   ]
+  },
+  {
+   "id": "W255",
+   "cat": "data",
+   "name": "稳定性",
+   "alias": [
+    "稳定性"
+   ]
+  },
+  {
+   "id": "W256",
+   "cat": "data",
+   "name": "复杂度",
+   "alias": [
+    "复杂度"
+   ]
+  },
+  {
+   "id": "W257",
+   "cat": "data",
+   "name": "多样性",
+   "alias": [
+    "多样性"
+   ]
+  },
+  {
+   "id": "W258",
+   "cat": "model",
+   "name": "可解释性",
+   "alias": [
+    "可解释性",
+    "解释性"
+   ]
+  },
+  {
+   "id": "W259",
+   "cat": "model",
+   "name": "自动化",
+   "alias": [
+    "自动化"
+   ]
+  },
+  {
+   "id": "W260",
+   "cat": "model",
+   "name": "分布式",
+   "alias": [
+    "分布式"
+   ]
+  },
+  {
+   "id": "W261",
+   "cat": "model",
+   "name": "可视化",
+   "alias": [
+    "可视化"
+   ]
+  },
+  {
+   "id": "W262",
+   "cat": "model",
+   "name": "模型性能",
+   "alias": [
+    "模型性能"
+   ]
+  },
+  {
+   "id": "W263",
+   "cat": "data",
+   "name": "处理流程",
+   "alias": [
+    "处理流程"
+   ]
+  },
+  {
+   "id": "W264",
+   "cat": "biz",
+   "name": "效率",
+   "alias": [
+    "效率"
+   ]
+  },
+  {
+   "id": "W265",
+   "cat": "data",
+   "name": "可扩展性",
+   "alias": [
+    "可扩展性"
+   ]
+  },
+  {
+   "id": "W266",
+   "cat": "data",
+   "name": "可维护性",
+   "alias": [
+    "可维护性"
+   ]
+  },
+  {
+   "id": "W267",
+   "cat": "model",
+   "name": "测试",
+   "alias": [
+    "测试"
+   ]
+  },
+  {
+   "id": "W268",
+   "cat": "model",
+   "name": "验证",
+   "alias": [
+    "验证"
+   ]
+  },
+  {
+   "id": "W269",
+   "cat": "model",
+   "name": "部署",
+   "alias": [
+    "部署"
+   ]
+  },
+  {
+   "id": "W270",
+   "cat": "tool",
+   "name": "监控",
+   "alias": [
+    "监控"
+   ]
+  },
+  {
+   "id": "W271",
+   "cat": "data",
+   "name": "备份",
+   "alias": [
+    "备份"
+   ]
+  },
+  {
+   "id": "W272",
+   "cat": "pro",
+   "name": "权限",
+   "alias": [
+    "权限"
+   ]
+  },
+  {
+   "id": "W273",
+   "cat": "pro",
+   "name": "加密",
+   "alias": [
+    "加密"
+   ]
+  },
+  {
+   "id": "W274",
+   "cat": "pro",
+   "name": "匿名化",
+   "alias": [
+    "匿名化"
+   ]
+  },
+  {
+   "id": "W275",
+   "cat": "tool",
+   "name": "接口",
+   "alias": [
+    "接口"
+   ]
+  },
+  {
+   "id": "W276",
+   "cat": "tool",
+   "name": "日志",
+   "alias": [
+    "日志"
+   ]
+  },
+  {
+   "id": "W277",
+   "cat": "tool",
+   "name": "集群",
+   "alias": [
+    "集群"
+   ]
+  },
+  {
+   "id": "W278",
+   "cat": "tool",
+   "name": "虚拟化",
+   "alias": [
+    "虚拟化"
+   ]
+  },
+  {
+   "id": "W279",
+   "cat": "tool",
+   "name": "云服务",
+   "alias": [
+    "云服务",
+    "云计算"
+   ]
+  },
+  {
+   "id": "W280",
+   "cat": "tool",
+   "name": "边缘计算",
+   "alias": [
+    "边缘计算"
+   ]
+  },
+  {
+   "id": "W281",
+   "cat": "model",
+   "name": "物联网",
+   "alias": [
+    "物联网"
+   ]
+  },
+  {
+   "id": "W282",
+   "cat": "model",
+   "name": "区块链",
+   "alias": [
+    "区块链"
+   ]
+  },
+  {
+   "id": "W283",
+   "cat": "data",
+   "name": "抽查",
+   "alias": [
+    "抽查"
+   ]
+  },
+  {
+   "id": "W284",
+   "cat": "train",
+   "name": "评估",
+   "alias": [
+    "评估"
+   ]
+  },
+  {
+   "id": "W285",
+   "cat": "biz",
+   "name": "复盘",
+   "alias": [
+    "复盘"
+   ]
+  },
+  {
+   "id": "W286",
+   "cat": "biz",
+   "name": "闭环",
+   "alias": [
+    "闭环"
+   ]
+  },
+  {
+   "id": "W287",
+   "cat": "train",
+   "name": "计算机",
+   "alias": [
+    "计算机"
+   ]
+  }
+ ]
+}
