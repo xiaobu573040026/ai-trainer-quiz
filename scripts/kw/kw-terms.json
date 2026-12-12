@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 5,
  "note": "术语表：页面『关键词』页签的数据源。alias 全部按 canon（小写、去空格/连字符/点/斜杠）匹配；英文 alias 需词边界。",
  "terms": [
   {
@@ -2335,6 +2335,2436 @@
    "name": "计算机",
    "alias": [
     "计算机"
+   ]
+  },
+  {
+   "id": "W288",
+   "cat": "stat",
+   "name": "方差",
+   "alias": [
+    "方差"
+   ]
+  },
+  {
+   "id": "W289",
+   "cat": "stat",
+   "name": "标准差",
+   "alias": [
+    "标准差"
+   ]
+  },
+  {
+   "id": "W290",
+   "cat": "stat",
+   "name": "均值",
+   "alias": [
+    "均值",
+    "平均值"
+   ]
+  },
+  {
+   "id": "W291",
+   "cat": "stat",
+   "name": "中位数",
+   "alias": [
+    "中位数"
+   ]
+  },
+  {
+   "id": "W292",
+   "cat": "stat",
+   "name": "众数",
+   "alias": [
+    "众数"
+   ]
+  },
+  {
+   "id": "W293",
+   "cat": "stat",
+   "name": "极差",
+   "alias": [
+    "极差"
+   ]
+  },
+  {
+   "id": "W294",
+   "cat": "stat",
+   "name": "四分位数",
+   "alias": [
+    "四分位数"
+   ]
+  },
+  {
+   "id": "W295",
+   "cat": "stat",
+   "name": "正态分布",
+   "alias": [
+    "正态分布"
+   ]
+  },
+  {
+   "id": "W296",
+   "cat": "stat",
+   "name": "偏态",
+   "alias": [
+    "偏态",
+    "偏度"
+   ]
+  },
+  {
+   "id": "W297",
+   "cat": "stat",
+   "name": "置信区间",
+   "alias": [
+    "置信区间"
+   ]
+  },
+  {
+   "id": "W298",
+   "cat": "stat",
+   "name": "置信水平",
+   "alias": [
+    "置信水平"
+   ]
+  },
+  {
+   "id": "W299",
+   "cat": "stat",
+   "name": "假设检验",
+   "alias": [
+    "假设检验"
+   ]
+  },
+  {
+   "id": "W300",
+   "cat": "stat",
+   "name": "显著性",
+   "alias": [
+    "显著性"
+   ]
+  },
+  {
+   "id": "W301",
+   "cat": "stat",
+   "name": "P值",
+   "alias": [
+    "P值",
+    "p值"
+   ]
+  },
+  {
+   "id": "W302",
+   "cat": "stat",
+   "name": "抽样误差",
+   "alias": [
+    "抽样误差"
+   ]
+  },
+  {
+   "id": "W303",
+   "cat": "stat",
+   "name": "样本量",
+   "alias": [
+    "样本量"
+   ]
+  },
+  {
+   "id": "W304",
+   "cat": "stat",
+   "name": "总体",
+   "alias": [
+    "总体"
+   ]
+  },
+  {
+   "id": "W305",
+   "cat": "stat",
+   "name": "参数估计",
+   "alias": [
+    "参数估计"
+   ]
+  },
+  {
+   "id": "W306",
+   "cat": "stat",
+   "name": "点估计",
+   "alias": [
+    "点估计"
+   ]
+  },
+  {
+   "id": "W307",
+   "cat": "stat",
+   "name": "区间估计",
+   "alias": [
+    "区间估计"
+   ]
+  },
+  {
+   "id": "W308",
+   "cat": "stat",
+   "name": "相关系数",
+   "alias": [
+    "相关系数"
+   ]
+  },
+  {
+   "id": "W309",
+   "cat": "stat",
+   "name": "协方差",
+   "alias": [
+    "协方差"
+   ]
+  },
+  {
+   "id": "W310",
+   "cat": "stat",
+   "name": "回归分析",
+   "alias": [
+    "回归分析"
+   ]
+  },
+  {
+   "id": "W311",
+   "cat": "stat",
+   "name": "残差",
+   "alias": [
+    "残差"
+   ]
+  },
+  {
+   "id": "W312",
+   "cat": "stat",
+   "name": "决定系数",
+   "alias": [
+    "决定系数",
+    "R平方"
+   ]
+  },
+  {
+   "id": "W313",
+   "cat": "stat",
+   "name": "方差分析",
+   "alias": [
+    "方差分析"
+   ]
+  },
+  {
+   "id": "W314",
+   "cat": "stat",
+   "name": "卡方检验",
+   "alias": [
+    "卡方检验"
+   ]
+  },
+  {
+   "id": "W315",
+   "cat": "stat",
+   "name": "t检验",
+   "alias": [
+    "t检验",
+    "T检验"
+   ]
+  },
+  {
+   "id": "W316",
+   "cat": "stat",
+   "name": "离散程度",
+   "alias": [
+    "离散程度",
+    "离散度"
+   ]
+  },
+  {
+   "id": "W317",
+   "cat": "stat",
+   "name": "分布",
+   "alias": [
+    "分布"
+   ]
+  },
+  {
+   "id": "W318",
+   "cat": "stat",
+   "name": "频数",
+   "alias": [
+    "频数"
+   ]
+  },
+  {
+   "id": "W319",
+   "cat": "stat",
+   "name": "频率",
+   "alias": [
+    "频率"
+   ]
+  },
+  {
+   "id": "W320",
+   "cat": "eval",
+   "name": "真阳性",
+   "alias": [
+    "真阳性"
+   ]
+  },
+  {
+   "id": "W321",
+   "cat": "eval",
+   "name": "假阳性",
+   "alias": [
+    "假阳性"
+   ]
+  },
+  {
+   "id": "W322",
+   "cat": "eval",
+   "name": "真阴性",
+   "alias": [
+    "真阴性"
+   ]
+  },
+  {
+   "id": "W323",
+   "cat": "eval",
+   "name": "假阴性",
+   "alias": [
+    "假阴性"
+   ]
+  },
+  {
+   "id": "W324",
+   "cat": "eval",
+   "name": "PR曲线",
+   "alias": [
+    "PR曲线"
+   ]
+  },
+  {
+   "id": "W325",
+   "cat": "eval",
+   "name": "MSE",
+   "alias": [
+    "MSE",
+    "均方误差"
+   ]
+  },
+  {
+   "id": "W326",
+   "cat": "eval",
+   "name": "RMSE",
+   "alias": [
+    "RMSE",
+    "均方根误差"
+   ]
+  },
+  {
+   "id": "W327",
+   "cat": "eval",
+   "name": "MAE",
+   "alias": [
+    "MAE",
+    "平均绝对误差"
+   ]
+  },
+  {
+   "id": "W328",
+   "cat": "eval",
+   "name": "R2",
+   "alias": [
+    "R2",
+    "R²"
+   ]
+  },
+  {
+   "id": "W329",
+   "cat": "eval",
+   "name": "轮廓系数",
+   "alias": [
+    "轮廓系数"
+   ]
+  },
+  {
+   "id": "W330",
+   "cat": "eval",
+   "name": "DBI",
+   "alias": [
+    "DBI"
+   ]
+  },
+  {
+   "id": "W331",
+   "cat": "eval",
+   "name": "DI",
+   "alias": [
+    "DI"
+   ]
+  },
+  {
+   "id": "W332",
+   "cat": "eval",
+   "name": "Jaccard",
+   "alias": [
+    "Jaccard"
+   ]
+  },
+  {
+   "id": "W333",
+   "cat": "eval",
+   "name": "FM指数",
+   "alias": [
+    "FM指数"
+   ]
+  },
+  {
+   "id": "W334",
+   "cat": "eval",
+   "name": "Rand指数",
+   "alias": [
+    "Rand指数"
+   ]
+  },
+  {
+   "id": "W335",
+   "cat": "eval",
+   "name": "SSE",
+   "alias": [
+    "SSE",
+    "误差平方和"
+   ]
+  },
+  {
+   "id": "W336",
+   "cat": "eval",
+   "name": "肘部法",
+   "alias": [
+    "肘部法"
+   ]
+  },
+  {
+   "id": "W337",
+   "cat": "eval",
+   "name": "交叉熵",
+   "alias": [
+    "交叉熵"
+   ]
+  },
+  {
+   "id": "W338",
+   "cat": "eval",
+   "name": "评估指标",
+   "alias": [
+    "评估指标"
+   ]
+  },
+  {
+   "id": "W339",
+   "cat": "eval",
+   "name": "基准值",
+   "alias": [
+    "基线",
+    "基准值"
+   ]
+  },
+  {
+   "id": "W340",
+   "cat": "ml",
+   "name": "监督学习",
+   "alias": [
+    "监督学习"
+   ]
+  },
+  {
+   "id": "W341",
+   "cat": "ml",
+   "name": "无监督学习",
+   "alias": [
+    "无监督学习"
+   ]
+  },
+  {
+   "id": "W342",
+   "cat": "ml",
+   "name": "半监督学习",
+   "alias": [
+    "半监督学习"
+   ]
+  },
+  {
+   "id": "W343",
+   "cat": "ml",
+   "name": "强化学习",
+   "alias": [
+    "强化学习"
+   ]
+  },
+  {
+   "id": "W344",
+   "cat": "ml",
+   "name": "迁移学习",
+   "alias": [
+    "迁移学习"
+   ]
+  },
+  {
+   "id": "W345",
+   "cat": "ml",
+   "name": "集成学习",
+   "alias": [
+    "集成学习"
+   ]
+  },
+  {
+   "id": "W346",
+   "cat": "ml",
+   "name": "Bagging",
+   "alias": [
+    "Bagging"
+   ]
+  },
+  {
+   "id": "W347",
+   "cat": "ml",
+   "name": "Boosting",
+   "alias": [
+    "Boosting"
+   ]
+  },
+  {
+   "id": "W348",
+   "cat": "ml",
+   "name": "AdaBoost",
+   "alias": [
+    "AdaBoost"
+   ]
+  },
+  {
+   "id": "W349",
+   "cat": "ml",
+   "name": "GBDT",
+   "alias": [
+    "GBDT"
+   ]
+  },
+  {
+   "id": "W350",
+   "cat": "ml",
+   "name": "XGBoost",
+   "alias": [
+    "XGBoost"
+   ]
+  },
+  {
+   "id": "W351",
+   "cat": "ml",
+   "name": "逻辑回归",
+   "alias": [
+    "逻辑回归"
+   ]
+  },
+  {
+   "id": "W352",
+   "cat": "ml",
+   "name": "线性回归",
+   "alias": [
+    "线性回归"
+   ]
+  },
+  {
+   "id": "W353",
+   "cat": "ml",
+   "name": "层次聚类",
+   "alias": [
+    "层次聚类"
+   ]
+  },
+  {
+   "id": "W354",
+   "cat": "ml",
+   "name": "密度聚类",
+   "alias": [
+    "密度聚类"
+   ]
+  },
+  {
+   "id": "W355",
+   "cat": "ml",
+   "name": "LDA",
+   "alias": [
+    "LDA"
+   ]
+  },
+  {
+   "id": "W356",
+   "cat": "ml",
+   "name": "t-SNE",
+   "alias": [
+    "t-SNE"
+   ]
+  },
+  {
+   "id": "W357",
+   "cat": "ml",
+   "name": "流形学习",
+   "alias": [
+    "流形学习"
+   ]
+  },
+  {
+   "id": "W358",
+   "cat": "ml",
+   "name": "L1正则",
+   "alias": [
+    "L1"
+   ]
+  },
+  {
+   "id": "W359",
+   "cat": "ml",
+   "name": "L2正则",
+   "alias": [
+    "L2"
+   ]
+  },
+  {
+   "id": "W360",
+   "cat": "ml",
+   "name": "Lasso",
+   "alias": [
+    "Lasso"
+   ]
+  },
+  {
+   "id": "W361",
+   "cat": "ml",
+   "name": "Ridge",
+   "alias": [
+    "Ridge",
+    "岭回归"
+   ]
+  },
+  {
+   "id": "W362",
+   "cat": "ml",
+   "name": "K折",
+   "alias": [
+    "K折",
+    "K-fold"
+   ]
+  },
+  {
+   "id": "W363",
+   "cat": "ml",
+   "name": "留一法",
+   "alias": [
+    "留一法"
+   ]
+  },
+  {
+   "id": "W364",
+   "cat": "ml",
+   "name": "随机搜索",
+   "alias": [
+    "随机搜索"
+   ]
+  },
+  {
+   "id": "W365",
+   "cat": "ml",
+   "name": "贝叶斯优化",
+   "alias": [
+    "贝叶斯优化"
+   ]
+  },
+  {
+   "id": "W366",
+   "cat": "ml",
+   "name": "学习率衰减",
+   "alias": [
+    "学习率衰减"
+   ]
+  },
+  {
+   "id": "W367",
+   "cat": "ml",
+   "name": "优化器",
+   "alias": [
+    "优化器"
+   ]
+  },
+  {
+   "id": "W368",
+   "cat": "ml",
+   "name": "SGD",
+   "alias": [
+    "SGD"
+   ]
+  },
+  {
+   "id": "W369",
+   "cat": "ml",
+   "name": "Adam",
+   "alias": [
+    "Adam"
+   ]
+  },
+  {
+   "id": "W370",
+   "cat": "ml",
+   "name": "RMSProp",
+   "alias": [
+    "RMSProp"
+   ]
+  },
+  {
+   "id": "W371",
+   "cat": "ml",
+   "name": "AdaGrad",
+   "alias": [
+    "AdaGrad"
+   ]
+  },
+  {
+   "id": "W372",
+   "cat": "ml",
+   "name": "反向传播",
+   "alias": [
+    "反向传播"
+   ]
+  },
+  {
+   "id": "W373",
+   "cat": "ml",
+   "name": "ReLU",
+   "alias": [
+    "ReLU"
+   ]
+  },
+  {
+   "id": "W374",
+   "cat": "ml",
+   "name": "Sigmoid",
+   "alias": [
+    "Sigmoid"
+   ]
+  },
+  {
+   "id": "W375",
+   "cat": "ml",
+   "name": "Tanh",
+   "alias": [
+    "Tanh"
+   ]
+  },
+  {
+   "id": "W376",
+   "cat": "ml",
+   "name": "Softmax",
+   "alias": [
+    "Softmax"
+   ]
+  },
+  {
+   "id": "W377",
+   "cat": "ml",
+   "name": "Epoch",
+   "alias": [
+    "Epoch",
+    "epoch"
+   ]
+  },
+  {
+   "id": "W378",
+   "cat": "ml",
+   "name": "Batch",
+   "alias": [
+    "Batch",
+    "batch"
+   ]
+  },
+  {
+   "id": "W379",
+   "cat": "ml",
+   "name": "Batch size",
+   "alias": [
+    "Batch size",
+    "batch size"
+   ]
+  },
+  {
+   "id": "W380",
+   "cat": "ml",
+   "name": "权重",
+   "alias": [
+    "权重"
+   ]
+  },
+  {
+   "id": "W381",
+   "cat": "ml",
+   "name": "偏置",
+   "alias": [
+    "偏置",
+    "bias"
+   ]
+  },
+  {
+   "id": "W382",
+   "cat": "ml",
+   "name": "梯度消失",
+   "alias": [
+    "梯度消失"
+   ]
+  },
+  {
+   "id": "W383",
+   "cat": "ml",
+   "name": "梯度爆炸",
+   "alias": [
+    "梯度爆炸"
+   ]
+  },
+  {
+   "id": "W384",
+   "cat": "ml",
+   "name": "批归一化",
+   "alias": [
+    "批归一化",
+    "BatchNorm",
+    "BN层"
+   ]
+  },
+  {
+   "id": "W385",
+   "cat": "ml",
+   "name": "卷积",
+   "alias": [
+    "卷积"
+   ]
+  },
+  {
+   "id": "W386",
+   "cat": "ml",
+   "name": "池化",
+   "alias": [
+    "池化"
+   ]
+  },
+  {
+   "id": "W387",
+   "cat": "ml",
+   "name": "全连接",
+   "alias": [
+    "全连接"
+   ]
+  },
+  {
+   "id": "W388",
+   "cat": "ml",
+   "name": "感受野",
+   "alias": [
+    "感受野"
+   ]
+  },
+  {
+   "id": "W389",
+   "cat": "ml",
+   "name": "stride",
+   "alias": [
+    "stride",
+    "步长"
+   ]
+  },
+  {
+   "id": "W390",
+   "cat": "ml",
+   "name": "padding",
+   "alias": [
+    "padding",
+    "填充"
+   ]
+  },
+  {
+   "id": "W391",
+   "cat": "ml",
+   "name": "特征图",
+   "alias": [
+    "特征图"
+   ]
+  },
+  {
+   "id": "W392",
+   "cat": "ml",
+   "name": "激活函数",
+   "alias": [
+    "激活函数"
+   ]
+  },
+  {
+   "id": "W393",
+   "cat": "nlp",
+   "name": "分词",
+   "alias": [
+    "分词"
+   ]
+  },
+  {
+   "id": "W394",
+   "cat": "nlp",
+   "name": "词向量",
+   "alias": [
+    "词向量"
+   ]
+  },
+  {
+   "id": "W395",
+   "cat": "nlp",
+   "name": "Embedding",
+   "alias": [
+    "Embedding",
+    "嵌入"
+   ]
+  },
+  {
+   "id": "W396",
+   "cat": "nlp",
+   "name": "Word2Vec",
+   "alias": [
+    "Word2Vec"
+   ]
+  },
+  {
+   "id": "W397",
+   "cat": "nlp",
+   "name": "TF-IDF",
+   "alias": [
+    "TF-IDF",
+    "TFIDF"
+   ]
+  },
+  {
+   "id": "W398",
+   "cat": "nlp",
+   "name": "停用词",
+   "alias": [
+    "停用词"
+   ]
+  },
+  {
+   "id": "W399",
+   "cat": "nlp",
+   "name": "词干提取",
+   "alias": [
+    "词干提取"
+   ]
+  },
+  {
+   "id": "W400",
+   "cat": "nlp",
+   "name": "命名实体识别",
+   "alias": [
+    "命名实体识别",
+    "NER"
+   ]
+  },
+  {
+   "id": "W401",
+   "cat": "nlp",
+   "name": "依存句法",
+   "alias": [
+    "依存句法"
+   ]
+  },
+  {
+   "id": "W402",
+   "cat": "nlp",
+   "name": "语义分析",
+   "alias": [
+    "语义分析"
+   ]
+  },
+  {
+   "id": "W403",
+   "cat": "nlp",
+   "name": "情感分析",
+   "alias": [
+    "情感分析"
+   ]
+  },
+  {
+   "id": "W404",
+   "cat": "nlp",
+   "name": "意图识别",
+   "alias": [
+    "意图识别"
+   ]
+  },
+  {
+   "id": "W405",
+   "cat": "nlp",
+   "name": "文本分类",
+   "alias": [
+    "文本分类"
+   ]
+  },
+  {
+   "id": "W406",
+   "cat": "nlp",
+   "name": "机器翻译",
+   "alias": [
+    "机器翻译"
+   ]
+  },
+  {
+   "id": "W407",
+   "cat": "nlp",
+   "name": "问答系统",
+   "alias": [
+    "问答系统"
+   ]
+  },
+  {
+   "id": "W408",
+   "cat": "nlp",
+   "name": "语言模型",
+   "alias": [
+    "语言模型"
+   ]
+  },
+  {
+   "id": "W409",
+   "cat": "nlp",
+   "name": "n-gram",
+   "alias": [
+    "n-gram",
+    "N-gram"
+   ]
+  },
+  {
+   "id": "W410",
+   "cat": "nlp",
+   "name": "注意力机制",
+   "alias": [
+    "注意力机制",
+    "Attention"
+   ]
+  },
+  {
+   "id": "W411",
+   "cat": "nlp",
+   "name": "幻觉",
+   "alias": [
+    "幻觉"
+   ]
+  },
+  {
+   "id": "W412",
+   "cat": "nlp",
+   "name": "上下文窗口",
+   "alias": [
+    "上下文窗口"
+   ]
+  },
+  {
+   "id": "W413",
+   "cat": "cv",
+   "name": "图像分类",
+   "alias": [
+    "图像分类"
+   ]
+  },
+  {
+   "id": "W414",
+   "cat": "cv",
+   "name": "YOLO",
+   "alias": [
+    "YOLO"
+   ]
+  },
+  {
+   "id": "W415",
+   "cat": "cv",
+   "name": "R-CNN",
+   "alias": [
+    "R-CNN"
+   ]
+  },
+  {
+   "id": "W416",
+   "cat": "cv",
+   "name": "Faster R-CNN",
+   "alias": [
+    "Faster R-CNN"
+   ]
+  },
+  {
+   "id": "W417",
+   "cat": "cv",
+   "name": "SSD",
+   "alias": [
+    "SSD"
+   ]
+  },
+  {
+   "id": "W418",
+   "cat": "cv",
+   "name": "实例分割",
+   "alias": [
+    "实例分割"
+   ]
+  },
+  {
+   "id": "W419",
+   "cat": "cv",
+   "name": "全景分割",
+   "alias": [
+    "全景分割"
+   ]
+  },
+  {
+   "id": "W420",
+   "cat": "cv",
+   "name": "关键点检测",
+   "alias": [
+    "关键点检测"
+   ]
+  },
+  {
+   "id": "W421",
+   "cat": "cv",
+   "name": "人脸识别",
+   "alias": [
+    "人脸识别"
+   ]
+  },
+  {
+   "id": "W422",
+   "cat": "cv",
+   "name": "数据增强",
+   "alias": [
+    "数据增强"
+   ]
+  },
+  {
+   "id": "W423",
+   "cat": "cv",
+   "name": "标注框",
+   "alias": [
+    "标注框"
+   ]
+  },
+  {
+   "id": "W424",
+   "cat": "cv",
+   "name": "多边形标注",
+   "alias": [
+    "多边形标注"
+   ]
+  },
+  {
+   "id": "W425",
+   "cat": "cv",
+   "name": "IOU",
+   "alias": [
+    "IOU",
+    "交并比"
+   ]
+  },
+  {
+   "id": "W426",
+   "cat": "cv",
+   "name": "mAP",
+   "alias": [
+    "mAP"
+   ]
+  },
+  {
+   "id": "W427",
+   "cat": "dw",
+   "name": "数据仓库",
+   "alias": [
+    "数据仓库"
+   ]
+  },
+  {
+   "id": "W428",
+   "cat": "dw",
+   "name": "数据集市",
+   "alias": [
+    "数据集市"
+   ]
+  },
+  {
+   "id": "W429",
+   "cat": "dw",
+   "name": "OLAP",
+   "alias": [
+    "OLAP"
+   ]
+  },
+  {
+   "id": "W430",
+   "cat": "dw",
+   "name": "OLTP",
+   "alias": [
+    "OLTP"
+   ]
+  },
+  {
+   "id": "W431",
+   "cat": "dw",
+   "name": "星型模型",
+   "alias": [
+    "星型模型"
+   ]
+  },
+  {
+   "id": "W432",
+   "cat": "dw",
+   "name": "雪花模型",
+   "alias": [
+    "雪花模型"
+   ]
+  },
+  {
+   "id": "W433",
+   "cat": "dw",
+   "name": "事实表",
+   "alias": [
+    "事实表"
+   ]
+  },
+  {
+   "id": "W434",
+   "cat": "dw",
+   "name": "维度表",
+   "alias": [
+    "维度表"
+   ]
+  },
+  {
+   "id": "W435",
+   "cat": "dw",
+   "name": "数据血缘",
+   "alias": [
+    "数据血缘"
+   ]
+  },
+  {
+   "id": "W436",
+   "cat": "dw",
+   "name": "数据字典",
+   "alias": [
+    "数据字典"
+   ]
+  },
+  {
+   "id": "W437",
+   "cat": "dw",
+   "name": "主键",
+   "alias": [
+    "主键"
+   ]
+  },
+  {
+   "id": "W438",
+   "cat": "dw",
+   "name": "外键",
+   "alias": [
+    "外键"
+   ]
+  },
+  {
+   "id": "W439",
+   "cat": "dw",
+   "name": "索引",
+   "alias": [
+    "索引"
+   ]
+  },
+  {
+   "id": "W440",
+   "cat": "dw",
+   "name": "视图",
+   "alias": [
+    "视图"
+   ]
+  },
+  {
+   "id": "W441",
+   "cat": "dw",
+   "name": "存储过程",
+   "alias": [
+    "存储过程"
+   ]
+  },
+  {
+   "id": "W442",
+   "cat": "dw",
+   "name": "事务",
+   "alias": [
+    "事务"
+   ]
+  },
+  {
+   "id": "W443",
+   "cat": "dw",
+   "name": "ACID",
+   "alias": [
+    "ACID"
+   ]
+  },
+  {
+   "id": "W444",
+   "cat": "dw",
+   "name": "join",
+   "alias": [
+    "join",
+    "JOIN"
+   ]
+  },
+  {
+   "id": "W445",
+   "cat": "dw",
+   "name": "group by",
+   "alias": [
+    "group by",
+    "GROUP BY"
+   ]
+  },
+  {
+   "id": "W446",
+   "cat": "dw",
+   "name": "子查询",
+   "alias": [
+    "子查询"
+   ]
+  },
+  {
+   "id": "W447",
+   "cat": "dw",
+   "name": "窗口函数",
+   "alias": [
+    "窗口函数"
+   ]
+  },
+  {
+   "id": "W448",
+   "cat": "dw",
+   "name": "ELT",
+   "alias": [
+    "ELT"
+   ]
+  },
+  {
+   "id": "W449",
+   "cat": "dw",
+   "name": "DataX",
+   "alias": [
+    "DataX"
+   ]
+  },
+  {
+   "id": "W450",
+   "cat": "dw",
+   "name": "Flume",
+   "alias": [
+    "Flume"
+   ]
+  },
+  {
+   "id": "W451",
+   "cat": "dw",
+   "name": "Sqoop",
+   "alias": [
+    "Sqoop"
+   ]
+  },
+  {
+   "id": "W452",
+   "cat": "dw",
+   "name": "Kafka",
+   "alias": [
+    "Kafka"
+   ]
+  },
+  {
+   "id": "W453",
+   "cat": "dw",
+   "name": "Flink",
+   "alias": [
+    "Flink"
+   ]
+  },
+  {
+   "id": "W454",
+   "cat": "dw",
+   "name": "MapReduce",
+   "alias": [
+    "MapReduce"
+   ]
+  },
+  {
+   "id": "W455",
+   "cat": "dw",
+   "name": "YARN",
+   "alias": [
+    "YARN"
+   ]
+  },
+  {
+   "id": "W456",
+   "cat": "dw",
+   "name": "HDFS",
+   "alias": [
+    "HDFS"
+   ]
+  },
+  {
+   "id": "W457",
+   "cat": "dw",
+   "name": "数据中台",
+   "alias": [
+    "数据中台"
+   ]
+  },
+  {
+   "id": "W458",
+   "cat": "dw",
+   "name": "主数据",
+   "alias": [
+    "主数据"
+   ]
+  },
+  {
+   "id": "W459",
+   "cat": "dw",
+   "name": "数据标准",
+   "alias": [
+    "数据标准"
+   ]
+  },
+  {
+   "id": "W460",
+   "cat": "dw",
+   "name": "数据资产",
+   "alias": [
+    "数据资产"
+   ]
+  },
+  {
+   "id": "W461",
+   "cat": "dw",
+   "name": "数据治理",
+   "alias": [
+    "数据治理"
+   ]
+  },
+  {
+   "id": "W462",
+   "cat": "dw",
+   "name": "数据血缘图谱",
+   "alias": [
+    "血缘图谱"
+   ]
+  },
+  {
+   "id": "W463",
+   "cat": "la",
+   "name": "分类标注",
+   "alias": [
+    "分类标注"
+   ]
+  },
+  {
+   "id": "W464",
+   "cat": "la",
+   "name": "框选标注",
+   "alias": [
+    "框选标注",
+    "标框"
+   ]
+  },
+  {
+   "id": "W465",
+   "cat": "la",
+   "name": "关键点标注",
+   "alias": [
+    "关键点标注"
+   ]
+  },
+  {
+   "id": "W466",
+   "cat": "la",
+   "name": "语音转写",
+   "alias": [
+    "语音转写",
+    "转写"
+   ]
+  },
+  {
+   "id": "W467",
+   "cat": "la",
+   "name": "实体标注",
+   "alias": [
+    "实体标注"
+   ]
+  },
+  {
+   "id": "W468",
+   "cat": "la",
+   "name": "关系标注",
+   "alias": [
+    "关系标注"
+   ]
+  },
+  {
+   "id": "W469",
+   "cat": "la",
+   "name": "情感标注",
+   "alias": [
+    "情感标注"
+   ]
+  },
+  {
+   "id": "W470",
+   "cat": "la",
+   "name": "意图标注",
+   "alias": [
+    "意图标注"
+   ]
+  },
+  {
+   "id": "W471",
+   "cat": "la",
+   "name": "质量抽检",
+   "alias": [
+    "质量抽检",
+    "抽检"
+   ]
+  },
+  {
+   "id": "W472",
+   "cat": "la",
+   "name": "双人标注",
+   "alias": [
+    "双人标注"
+   ]
+  },
+  {
+   "id": "W473",
+   "cat": "la",
+   "name": "Kappa系数",
+   "alias": [
+    "Kappa"
+   ]
+  },
+  {
+   "id": "W474",
+   "cat": "la",
+   "name": "标注指南",
+   "alias": [
+    "标注指南",
+    "标注手册"
+   ]
+  },
+  {
+   "id": "W475",
+   "cat": "la",
+   "name": "试标",
+   "alias": [
+    "试标"
+   ]
+  },
+  {
+   "id": "W476",
+   "cat": "la",
+   "name": "预标注",
+   "alias": [
+    "预标注"
+   ]
+  },
+  {
+   "id": "W477",
+   "cat": "la",
+   "name": "主动学习",
+   "alias": [
+    "主动学习"
+   ]
+  },
+  {
+   "id": "W478",
+   "cat": "la",
+   "name": "半自动标注",
+   "alias": [
+    "半自动标注"
+   ]
+  },
+  {
+   "id": "W479",
+   "cat": "la",
+   "name": "标注类型",
+   "alias": [
+    "标注类型"
+   ]
+  },
+  {
+   "id": "W480",
+   "cat": "la",
+   "name": "标注成本",
+   "alias": [
+    "标注成本"
+   ]
+  },
+  {
+   "id": "W481",
+   "cat": "tool",
+   "name": "Java",
+   "alias": [
+    "Java"
+   ]
+  },
+  {
+   "id": "W482",
+   "cat": "tool",
+   "name": "JavaScript",
+   "alias": [
+    "JavaScript"
+   ]
+  },
+  {
+   "id": "W483",
+   "cat": "tool",
+   "name": "C++",
+   "alias": [
+    "C++"
+   ]
+  },
+  {
+   "id": "W484",
+   "cat": "tool",
+   "name": "R语言",
+   "alias": [
+    "R语言"
+   ]
+  },
+  {
+   "id": "W485",
+   "cat": "tool",
+   "name": "Shell",
+   "alias": [
+    "Shell"
+   ]
+  },
+  {
+   "id": "W486",
+   "cat": "tool",
+   "name": "HTML",
+   "alias": [
+    "HTML"
+   ]
+  },
+  {
+   "id": "W487",
+   "cat": "tool",
+   "name": "CSS",
+   "alias": [
+    "CSS"
+   ]
+  },
+  {
+   "id": "W488",
+   "cat": "tool",
+   "name": "Seaborn",
+   "alias": [
+    "Seaborn"
+   ]
+  },
+  {
+   "id": "W489",
+   "cat": "tool",
+   "name": "requests",
+   "alias": [
+    "requests"
+   ]
+  },
+  {
+   "id": "W490",
+   "cat": "tool",
+   "name": "Scrapy",
+   "alias": [
+    "Scrapy"
+   ]
+  },
+  {
+   "id": "W491",
+   "cat": "tool",
+   "name": "BeautifulSoup",
+   "alias": [
+    "BeautifulSoup"
+   ]
+  },
+  {
+   "id": "W492",
+   "cat": "tool",
+   "name": "Selenium",
+   "alias": [
+    "Selenium"
+   ]
+  },
+  {
+   "id": "W493",
+   "cat": "tool",
+   "name": "Docker",
+   "alias": [
+    "Docker"
+   ]
+  },
+  {
+   "id": "W494",
+   "cat": "tool",
+   "name": "Kubernetes",
+   "alias": [
+    "Kubernetes",
+    "K8s"
+   ]
+  },
+  {
+   "id": "W495",
+   "cat": "tool",
+   "name": "Jenkins",
+   "alias": [
+    "Jenkins"
+   ]
+  },
+  {
+   "id": "W496",
+   "cat": "tool",
+   "name": "Nagios",
+   "alias": [
+    "Nagios"
+   ]
+  },
+  {
+   "id": "W497",
+   "cat": "tool",
+   "name": "Zabbix",
+   "alias": [
+    "Zabbix"
+   ]
+  },
+  {
+   "id": "W498",
+   "cat": "tool",
+   "name": "Prometheus",
+   "alias": [
+    "Prometheus"
+   ]
+  },
+  {
+   "id": "W499",
+   "cat": "tool",
+   "name": "Grafana",
+   "alias": [
+    "Grafana"
+   ]
+  },
+  {
+   "id": "W500",
+   "cat": "tool",
+   "name": "Kibana",
+   "alias": [
+    "Kibana"
+   ]
+  },
+  {
+   "id": "W501",
+   "cat": "tool",
+   "name": "Wireshark",
+   "alias": [
+    "Wireshark"
+   ]
+  },
+  {
+   "id": "W502",
+   "cat": "tool",
+   "name": "netstat",
+   "alias": [
+    "netstat"
+   ]
+  },
+  {
+   "id": "W503",
+   "cat": "tool",
+   "name": "top命令",
+   "alias": [
+    "top"
+   ]
+  },
+  {
+   "id": "W504",
+   "cat": "tool",
+   "name": "ps命令",
+   "alias": [
+    "ps命令"
+   ]
+  },
+  {
+   "id": "W505",
+   "cat": "tool",
+   "name": "dig",
+   "alias": [
+    "dig"
+   ]
+  },
+  {
+   "id": "W506",
+   "cat": "tool",
+   "name": "ping",
+   "alias": [
+    "ping"
+   ]
+  },
+  {
+   "id": "W507",
+   "cat": "tool",
+   "name": "curl",
+   "alias": [
+    "curl"
+   ]
+  },
+  {
+   "id": "W508",
+   "cat": "tool",
+   "name": "SSH",
+   "alias": [
+    "SSH"
+   ]
+  },
+  {
+   "id": "W509",
+   "cat": "tool",
+   "name": "FTP",
+   "alias": [
+    "FTP"
+   ]
+  },
+  {
+   "id": "W510",
+   "cat": "tool",
+   "name": "HTTP",
+   "alias": [
+    "HTTP"
+   ]
+  },
+  {
+   "id": "W511",
+   "cat": "tool",
+   "name": "HTTPS",
+   "alias": [
+    "HTTPS"
+   ]
+  },
+  {
+   "id": "W512",
+   "cat": "tool",
+   "name": "TCP",
+   "alias": [
+    "TCP"
+   ]
+  },
+  {
+   "id": "W513",
+   "cat": "tool",
+   "name": "UDP",
+   "alias": [
+    "UDP"
+   ]
+  },
+  {
+   "id": "W514",
+   "cat": "tool",
+   "name": "IP地址",
+   "alias": [
+    "IP"
+   ]
+  },
+  {
+   "id": "W515",
+   "cat": "tool",
+   "name": "DNS",
+   "alias": [
+    "DNS"
+   ]
+  },
+  {
+   "id": "W516",
+   "cat": "tool",
+   "name": "CDN",
+   "alias": [
+    "CDN"
+   ]
+  },
+  {
+   "id": "W517",
+   "cat": "tool",
+   "name": "JSON",
+   "alias": [
+    "JSON"
+   ]
+  },
+  {
+   "id": "W518",
+   "cat": "tool",
+   "name": "XML",
+   "alias": [
+    "XML"
+   ]
+  },
+  {
+   "id": "W519",
+   "cat": "tool",
+   "name": "YAML",
+   "alias": [
+    "YAML"
+   ]
+  },
+  {
+   "id": "W520",
+   "cat": "tool",
+   "name": "CSV",
+   "alias": [
+    "CSV"
+   ]
+  },
+  {
+   "id": "W521",
+   "cat": "tool",
+   "name": "EXE",
+   "alias": [
+    "EXE"
+   ]
+  },
+  {
+   "id": "W522",
+   "cat": "tool",
+   "name": "TXT",
+   "alias": [
+    "TXT"
+   ]
+  },
+  {
+   "id": "W523",
+   "cat": "tool",
+   "name": "ROM",
+   "alias": [
+    "ROM"
+   ]
+  },
+  {
+   "id": "W524",
+   "cat": "tool",
+   "name": "RAM",
+   "alias": [
+    "RAM"
+   ]
+  },
+  {
+   "id": "W525",
+   "cat": "tool",
+   "name": "CPU",
+   "alias": [
+    "CPU"
+   ]
+  },
+  {
+   "id": "W526",
+   "cat": "tool",
+   "name": "GPU",
+   "alias": [
+    "GPU"
+   ]
+  },
+  {
+   "id": "W527",
+   "cat": "tool",
+   "name": "MySQL",
+   "alias": [
+    "MySQL"
+   ]
+  },
+  {
+   "id": "W528",
+   "cat": "tool",
+   "name": "SQL Server",
+   "alias": [
+    "SQL Server"
+   ]
+  },
+  {
+   "id": "W529",
+   "cat": "tool",
+   "name": "PostgreSQL",
+   "alias": [
+    "PostgreSQL"
+   ]
+  },
+  {
+   "id": "W530",
+   "cat": "tool",
+   "name": "Redis",
+   "alias": [
+    "Redis"
+   ]
+  },
+  {
+   "id": "W531",
+   "cat": "tool",
+   "name": "Access",
+   "alias": [
+    "Access"
+   ]
+  },
+  {
+   "id": "W532",
+   "cat": "tool",
+   "name": "SPSS",
+   "alias": [
+    "SPSS"
+   ]
+  },
+  {
+   "id": "W533",
+   "cat": "tool",
+   "name": "MATLAB",
+   "alias": [
+    "MATLAB"
+   ]
+  },
+  {
+   "id": "W534",
+   "cat": "tool",
+   "name": "Puppet",
+   "alias": [
+    "Puppet"
+   ]
+  },
+  {
+   "id": "W535",
+   "cat": "tool",
+   "name": "SAS",
+   "alias": [
+    "SAS"
+   ]
+  },
+  {
+   "id": "W536",
+   "cat": "design",
+   "name": "可访问性",
+   "alias": [
+    "可访问性"
+   ]
+  },
+  {
+   "id": "W537",
+   "cat": "design",
+   "name": "交互流程",
+   "alias": [
+    "交互流程"
+   ]
+  },
+  {
+   "id": "W538",
+   "cat": "design",
+   "name": "用户旅程",
+   "alias": [
+    "用户旅程"
+   ]
+  },
+  {
+   "id": "W539",
+   "cat": "design",
+   "name": "人物角色",
+   "alias": [
+    "人物角色"
+   ]
+  },
+  {
+   "id": "W540",
+   "cat": "design",
+   "name": "场景剧本",
+   "alias": [
+    "场景剧本"
+   ]
+  },
+  {
+   "id": "W541",
+   "cat": "design",
+   "name": "任务分析",
+   "alias": [
+    "任务分析"
+   ]
+  },
+  {
+   "id": "W542",
+   "cat": "design",
+   "name": "启发式评估",
+   "alias": [
+    "启发式评估"
+   ]
+  },
+  {
+   "id": "W543",
+   "cat": "design",
+   "name": "认知走查",
+   "alias": [
+    "认知走查"
+   ]
+  },
+  {
+   "id": "W544",
+   "cat": "design",
+   "name": "可用性测试",
+   "alias": [
+    "可用性测试"
+   ]
+  },
+  {
+   "id": "W545",
+   "cat": "design",
+   "name": "跳出率",
+   "alias": [
+    "跳出率"
+   ]
+  },
+  {
+   "id": "W546",
+   "cat": "design",
+   "name": "DAU",
+   "alias": [
+    "DAU"
+   ]
+  },
+  {
+   "id": "W547",
+   "cat": "design",
+   "name": "MAU",
+   "alias": [
+    "MAU"
+   ]
+  },
+  {
+   "id": "W548",
+   "cat": "design",
+   "name": "NPS",
+   "alias": [
+    "NPS"
+   ]
+  },
+  {
+   "id": "W549",
+   "cat": "design",
+   "name": "满意度",
+   "alias": [
+    "满意度"
+   ]
+  },
+  {
+   "id": "W550",
+   "cat": "design",
+   "name": "眼动追踪",
+   "alias": [
+    "眼动追踪"
+   ]
+  },
+  {
+   "id": "W551",
+   "cat": "design",
+   "name": "栅格",
+   "alias": [
+    "栅格"
+   ]
+  },
+  {
+   "id": "W552",
+   "cat": "design",
+   "name": "对比度",
+   "alias": [
+    "对比度"
+   ]
+  },
+  {
+   "id": "W553",
+   "cat": "design",
+   "name": "留白",
+   "alias": [
+    "留白"
+   ]
+  },
+  {
+   "id": "W554",
+   "cat": "design",
+   "name": "一手照片",
+   "alias": [
+    "原型工具"
+   ]
+  },
+  {
+   "id": "W555",
+   "cat": "biz",
+   "name": "用户故事",
+   "alias": [
+    "用户故事"
+   ]
+  },
+  {
+   "id": "W556",
+   "cat": "biz",
+   "name": "MVP",
+   "alias": [
+    "MVP"
+   ]
+  },
+  {
+   "id": "W557",
+   "cat": "biz",
+   "name": "Sprint",
+   "alias": [
+    "Sprint"
+   ]
+  },
+  {
+   "id": "W558",
+   "cat": "biz",
+   "name": "看板",
+   "alias": [
+    "看板"
+   ]
+  },
+  {
+   "id": "W559",
+   "cat": "biz",
+   "name": "WBS",
+   "alias": [
+    "WBS"
+   ]
+  },
+  {
+   "id": "W560",
+   "cat": "biz",
+   "name": "变更管理",
+   "alias": [
+    "变更管理"
+   ]
+  },
+  {
+   "id": "W561",
+   "cat": "biz",
+   "name": "商业模式",
+   "alias": [
+    "商业模式"
+   ]
+  },
+  {
+   "id": "W562",
+   "cat": "biz",
+   "name": "用户增长",
+   "alias": [
+    "用户增长"
+   ]
+  },
+  {
+   "id": "W563",
+   "cat": "biz",
+   "name": "漏斗分析",
+   "alias": [
+    "漏斗分析"
+   ]
+  },
+  {
+   "id": "W564",
+   "cat": "biz",
+   "name": "归因分析",
+   "alias": [
+    "归因分析"
+   ]
+  },
+  {
+   "id": "W565",
+   "cat": "biz",
+   "name": "需求文档",
+   "alias": [
+    "PRD",
+    "需求文档"
+   ]
+  },
+  {
+   "id": "W566",
+   "cat": "biz",
+   "name": "回滚",
+   "alias": [
+    "回滚"
+   ]
+  },
+  {
+   "id": "W567",
+   "cat": "pro",
+   "name": "著作权",
+   "alias": [
+    "著作权"
+   ]
+  },
+  {
+   "id": "W568",
+   "cat": "pro",
+   "name": "专利权",
+   "alias": [
+    "专利权"
+   ]
+  },
+  {
+   "id": "W569",
+   "cat": "pro",
+   "name": "商标权",
+   "alias": [
+    "商标权"
+   ]
+  },
+  {
+   "id": "W570",
+   "cat": "pro",
+   "name": "商业秘密",
+   "alias": [
+    "商业秘密"
+   ]
+  },
+  {
+   "id": "W571",
+   "cat": "pro",
+   "name": "竞业限制",
+   "alias": [
+    "竞业限制"
+   ]
+  },
+  {
+   "id": "W572",
+   "cat": "pro",
+   "name": "数据安全法",
+   "alias": [
+    "数据安全法"
+   ]
+  },
+  {
+   "id": "W573",
+   "cat": "pro",
+   "name": "个人信息保护法",
+   "alias": [
+    "个人信息保护法"
+   ]
+  },
+  {
+   "id": "W574",
+   "cat": "pro",
+   "name": "GDPR",
+   "alias": [
+    "GDPR"
+   ]
+  },
+  {
+   "id": "W575",
+   "cat": "pro",
+   "name": "脱敏",
+   "alias": [
+    "脱敏"
+   ]
+  },
+  {
+   "id": "W576",
+   "cat": "pro",
+   "name": "最小必要",
+   "alias": [
+    "最小必要"
+   ]
+  },
+  {
+   "id": "W577",
+   "cat": "pro",
+   "name": "知情同意",
+   "alias": [
+    "知情同意"
+   ]
+  },
+  {
+   "id": "W578",
+   "cat": "pro",
+   "name": "审计",
+   "alias": [
+    "审计"
+   ]
+  },
+  {
+   "id": "W579",
+   "cat": "train",
+   "name": "柯氏四级",
+   "alias": [
+    "柯氏四级"
+   ]
+  },
+  {
+   "id": "W580",
+   "cat": "train",
+   "name": "培训需求分析",
+   "alias": [
+    "培训需求分析"
+   ]
+  },
+  {
+   "id": "W581",
+   "cat": "train",
+   "name": "学习路径",
+   "alias": [
+    "学习路径"
+   ]
+  },
+  {
+   "id": "W582",
+   "cat": "train",
+   "name": "考核标准",
+   "alias": [
+    "考核标准"
+   ]
+  },
+  {
+   "id": "W583",
+   "cat": "cv",
+   "name": "语义分割",
+   "alias": [
+    "语义分割"
+   ]
+  },
+  {
+   "id": "W584",
+   "cat": "pro",
+   "name": "网络安全法",
+   "alias": [
+    "网络安全法"
+   ]
+  },
+  {
+   "id": "W585",
+   "cat": "tool",
+   "name": "框架",
+   "alias": [
+    "框架",
+    "开源框架"
+   ]
+  },
+  {
+   "id": "W586",
+   "cat": "tool",
+   "name": "编程语言",
+   "alias": [
+    "编程语言",
+    "脚本语言"
    ]
   }
  ]

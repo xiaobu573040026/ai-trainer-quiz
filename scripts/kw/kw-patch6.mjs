@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const ROOT='C:/Users/SGY666/Desktop/2026人工智能理论题库';
+const P=ROOT+'/人工智能训练师三级刷题系统-2026广东.html';
+let h=fs.readFileSync(P,'utf8');
+const L0=h.length;
+const defs=JSON.parse(fs.readFileSync(ROOT+'/tools/kw-defs.json','utf8'));
+const tj=JSON.stringify({version:2,defs:defs});
+const re=/(<script type="application\/json" id="kw-defs">)[\s\S]*?(<\/script>)/;
+if(!re.test(h)) throw new Error('kw-defs block missing');
+h=h.replace(re,function(_m,a,b){ return a+tj+b; });
+fs.writeFileSync(P+'.tmp',h,'utf8');
+const chk=fs.readFileSync(P+'.tmp','utf8');
+if(chk.length<L0) throw new Error('shrunk');
+if(chk.indexOf('"n":"混淆矩阵"')<0) throw new Error('n field missing');
+fs.renameSync(P+'.tmp',P);
+console.log('DEFS OK',L0,'->',chk.length);

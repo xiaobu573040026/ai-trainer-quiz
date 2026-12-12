@@ -114,59 +114,87 @@ function kwRecName(aid){
   return (m && m.n) || aid;
 }
 
+/* ===== 词典式渲染：清单 + 卡片 + 图谱（无练题入口） ===== */
+var KWD=null;
+function kwDefs(){
+  if(KWD) return KWD;
+  try{ KWD=(JSON.parse(document.getElementById('kw-defs').textContent).defs)||{}; }catch(e){ KWD={}; }
+  return KWD;
+}
+function kwMd(s){
+  return esc(s).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+}
+function kwTypesTxt(r){
+  var t=[]; ['判断题','单选题','多选题'].forEach(function(k){ if(r.types[k]) t.push(k+' '+r.types[k]); });
+  return t.join(' / ');
+}
+function kwBands(C,T){
+  var allIds=[]; for(var i=0;i<C.list.length;i++) allIds.push(C.list[i].id);
+  return {
+    '60':{ids:T['60'].ids, score:T['60'].score, qs:T['60'].qs, tgt:T.tot*0.6},
+    '80':{ids:T['80'].ids, score:T['80'].score, qs:T['80'].qs, tgt:T.tot*0.8},
+    'full':{ids:T.full.ids, score:T.full.score, qs:T.full.qs, tgt:T.tot},
+    'all':{ids:allIds, score:T.full.score, qs:T.full.qs, tgt:T.tot}
+  };
+}
 function renderKw(){
   var box=$('#view-kw'); if(!box) return;
-  var C=kwBuild(), T=C.tiers;
+  var C=kwBuild(), T=C.tiers, bands=kwBands(C,T);
   var tier=S.kwTier||'60';
-  if(tier!=='60' && tier!=='80' && tier!=='full'){ tier='60'; S.kwTier='60'; }
-  var band=T[tier];
+  if(['all','60','80','full'].indexOf(tier)<0){ tier='60'; S.kwTier='60'; }
+  var band=bands[tier], defs=kwDefs();
 
+  var meta={'60':['60 分档','先保 60 分要背的'],'80':['80 分档','再往上冲 80 分'],'full':['满分档','全部考点词'],'all':['全部术语','连通用词一起查（词典模式）']};
   var bt='';
-  [['60','60 分档'],['80','80 分档'],['full','满分档']].forEach(function(p){
-    var b=T[p[0]];
-    var tgt=(p[0]==='60')? T.tot*0.6 : (p[0]==='80'? T.tot*0.8 : T.tot);
-    bt+='<button class="kw-tier'+(tier===p[0]?' on':'')+'" data-wt="'+p[0]+'" type="button"><b>'+p[1]+'</b>'+
-        '<span>'+b.ids.length+' 个术语 · 覆盖 '+b.score.toFixed(1)+' / 目标 '+tgt.toFixed(0)+' 分 · '+b.qs+' 题</span></button>';
+  ['60','80','full','all'].forEach(function(k){
+    var b=bands[k], m=meta[k];
+    bt+='<button class="kw-tier'+(tier===k?' on':'')+'" data-wt="'+k+'" type="button"><b>'+m[0]+'</b><span>'+
+        b.ids.length+' 个术语'+(k==='all'?'':' · 覆盖 '+b.score.toFixed(1)+' / 目标 '+b.tgt.toFixed(0)+' 分')+
+        '<i>'+m[1]+'</i></span></button>';
   });
-  var el=$('#kwTiers2'); if(el) el.innerHTML=bt;
+  $('#kwTiers2').innerHTML=bt;
 
+  var withDef=0, defN=0;
+  for(var i=0;i<C.list.length;i++){ if(defs[C.list[i].id]) withDef++; }
+  for(var k in defs) defN++;
   var kv='';
-  kv+='<div><b>'+band.ids.length+'</b><span>本档考点词 / 全库 '+T.focusN+' 个术语</span></div>';
+  kv+='<div><b>'+band.ids.length+'</b><span>本档术语 / 全库 '+C.list.length+' 个</span></div>';
+  kv+='<div><b>'+withDef+'</b><span>其中有精讲的</span></div>';
   kv+='<div><b>'+band.score.toFixed(1)+'</b><span>覆盖分值（全库 '+C.tot+' 分）</span></div>';
   kv+='<div><b>'+band.qs+'</b><span>覆盖题量 / 全库 '+BANK.length+'</span></div>';
-  kv+='<div><b>'+Math.round(band.qs/BANK.length*100)+'%</b><span>题库题量覆盖率</span></div>';
   kv+='<div><b>'+T.capScore.toFixed(0)+'</b><span>术语覆盖上限（分）</span></div>';
-  kv+='<div><b>'+T.genericN+'</b><span>通用词（不参与档位）</span></div>';
-  el=$('#kwKv2'); if(el) el.innerHTML=kv;
+  kv+='<div><b>'+defN+'</b><span>精讲词条总数（跨题库通用）</span></div>';
+  $('#kwKv2').innerHTML=kv;
 
   var basis='';
-  basis+='<b>这套词表怎么来的（换题库也成立）</b><br>';
-  basis+='① 词不是从题库的 <code>kw</code> 字段读的 —— 那个字段只有 78 个逻辑标记词（不 / 必须 / 所有 / Excel），覆盖 307/900 题，只够标陷阱词，当不了术语表。';
-  basis+='<br>② 术语表手工建在 <code>tools/kw-terms.json</code>（'+C.list.length+' 条实际命中 + 别名归一），匹配时把文本与别名都归一化成小写去空格，英文别名过词边界（所以 <code>AI</code> 不会命中 <code>AIM</code>）。';
-  basis+='<br>③ 一道题只要题干或任一选项里出现该词就计一次，按题型折算分值：判断 <code>0.5</code>、单选 <code>1</code>、多选 <code>1.5</code>，和「知识点」页完全同口径，所以这里的「60 分」和模拟考卷面的 60 分是同一个 60 分。';
-  basis+='<br>④ 档位切法：因为一道题能同时命中多个词，直接用分值排序累加会重复计分；这里改用<b>贪心集合覆盖</b> —— 每轮挑「能新覆盖最多分值的术语」，直到累计达到 60 / 80 分。得到的是「用最少的术语覆盖目标分」。';
-  basis+='<br>⑤ 档位<b>只在考点词上切</b>，通用词不参与：横跨 ≥5 个知识点、且最强知识点占比不到 25% 的词判为通用词（测试 / 评估 / 效率 / 监控 / 验证…）。它们分值不低但不指向具体考点，算进档位会让 60 分档只剩一两个术语。代价是术语覆盖有天花板：本库 <code>'+T.capScore.toFixed(1)+'</code> 分（占 '+(T.capScore/C.tot*100).toFixed(1)+'%），余下 '+(C.tot-T.capScore).toFixed(1)+' 分是没术语的纯理解题，靠通用词和语感拿 —— 所以 80 分档同样吃满全部 '+T.focusN+' 个术语，覆盖不到 80 分不是算错，是这套题库的术语就这么深。';
-  basis+='<br><b>怎么用</b>：突击先啃 '+tier+' 档、并且勾着「只看考点词」；每个词卡里给三样东西 —— 它在本库出现的题数与分值、它映射到的知识点锚点（带出现次数）、以及原题语境。读完卡点「练这 N 题」，题池会收敛到这个词命中的题，练完 5 秒自动回到这一页原位置。';
-  el=$('#kwBasis2'); if(el) el.innerHTML=basis;
+  basis+='<b>这个页面是「术语词典」，不是刷题页</b> —— 它回答三件事：这个词**是什么**、怎么**记住它**、考试**用在哪**。<br>';
+  basis+='① 术语表共 <code>'+kwTerms().length+'</code> 条，覆盖数据、模型算法、统计、评估指标、NLP、计算机视觉、数据工程、标注质检、工具语言、设计交互、业务运营、职业法务、培训教学 13 类；在本题库里出现的有 <code>'+C.list.length+'</code> 个。';
+  basis+='<br>② 词从**题干和选项**里抽：一题只要有任一处出现该词就计一次，按题型折算分值（判断 0.5 / 单选 1 / 多选 1.5），与「知识点」页同一个分，所以「60 分档」和卷面的 60 分是同一个 60 分。';
+  basis+='<br>③ 一道题能同时命中多个词，所以档位用**贪心集合覆盖**（每轮挑新增未覆盖分值最多的词），不是排序累加——排序累加会把同一道题的分算四遍，满分档虚高到几十个词。';
+  basis+='<br>④ 档位**只在考点词上切**：横跨 ≥5 个知识点、最强锚点占比不到 25% 的词（测试 / 评估 / 效率 / 监控）判为通用词，单列、不入档，否则 60 分档只剩一两个术语。代价是术语覆盖有天花板：本库 <code>'+T.capScore.toFixed(1)+'</code> 分（'+(T.capScore/C.tot*100).toFixed(1)+'%），余下 '+(C.tot-T.capScore).toFixed(1)+' 分是没术语的纯理解题。';
+  basis+='<br><b>怎么背（给突击用）</b>：先按 <b>60 分档</b> 从上往下过一遍，每张卡只读三句——「是什么」抓住概念、「怎么记住」抓住抓手、「考/用在哪」抓住出题方式；第二遍只看「是什么」一行速记，能自己说出剩下两句就算过。';
+  $('#kwBasis2').innerHTML=basis;
 
   var cnt=$('#kwCount2');
-  if(cnt) cnt.textContent='本档 '+band.ids.length+' 个词 · 覆盖 '+band.score.toFixed(1)+' 分 / '+band.qs+' 题';
+  if(cnt) cnt.textContent='本档 '+band.ids.length+' 个术语'+(tier==='all'?'':' · 覆盖 '+band.score.toFixed(1)+' 分 / '+band.qs+' 题');
 
   renderKwGraph(C, band);
   renderKwList(C, band);
   bindKw();
 }
-
 function renderKwList(C, band){
   var box=$('#kwList2'); if(!box) return;
-  var set={}, i;
+  var defs=kwDefs(), set={}, i, x;
   for(i=0;i<band.ids.length;i++) set[band.ids[i]]=1;
   var rows=[];
-  for(i=0;i<C.list.length;i++){ if(set[C.list[i].id]) rows.push(C.list[i]); }
+  for(i=0;i<C.list.length;i++){ x=C.list[i]; if(set[x.id]) rows.push(x); }
   var q=(S.kwQ||'').toLowerCase();
-  if(q) rows=rows.filter(function(x){ return (x.name+' '+x.catn+' '+x.topAid+' '+kwRecName(x.topAid)).toLowerCase().indexOf(q)>=0; });
-  if(S.kwCat) rows=rows.filter(function(x){ return x.cat===S.kwCat; });
-  /* 档内已全部是考点词；通用词不进档位，只在「同时显示通用词」时追加在末尾 */
+  if(q) rows=rows.filter(function(r){
+    var df=defs[r.id]||{};
+    return (r.name+' '+r.catn+' '+(df.d||'')+' '+(df.u||'')).toLowerCase().indexOf(q)>=0;
+  });
+  if(S.kwCat) rows=rows.filter(function(r){ return r.cat===S.kwCat; });
+  if(S.kwOnly) rows=rows.filter(function(r){ return !!defs[r.id]; });
   var so=S.kwSort||'pct';
   rows.sort(function(a,b){
     if(so==='pct') return (b.pct-a.pct)||(b.n-a.n);
@@ -174,83 +202,68 @@ function renderKwList(C, band){
     if(so==='name') return String(a.name).localeCompare(String(b.name),'zh');
     return (a.anchorN-b.anchorN)||(b.pct-a.pct);
   });
-  if(!rows.length){
-    box.innerHTML='<div class="kw-empty">这一档里没有匹配的词。<br>试试换档位、清空搜索、或取消「只看考点词」。</div>';
-    return;
-  }
+  if(!rows.length){ box.innerHTML='<div class="kw-empty">这一档没有匹配的术语。<br>试试换档位、清空搜索、或取消「只看有精讲的」。</div>'; return; }
   var h='', open=S.kwOpen||{};
-  for(i=0;i<rows.length;i++) h+=kwCardHtml(rows[i], !!open[rows[i].id]);
-  if(!S.kwOnly && !q && !S.kwCat){
-    var gen=[];
-    for(i=0;i<C.list.length;i++){ if(C.list[i].generic) gen.push(C.list[i]); }
-    if(gen.length){
-      h+='<div class="kw-genhd">通用词 '+gen.length+' 个 · 横跨多个知识点、不指向具体考点，不参与档位（分值是它们出现的题折算来的，不等于背下来就能得分）</div>';
-      for(i=0;i<gen.length;i++) h+=kwCardHtml(gen[i], !!open[gen[i].id]);
-    }
-  }
+  for(i=0;i<rows.length;i++) h+=kwTermRowHtml(rows[i], !!open[rows[i].id], defs[rows[i].id]);
   box.innerHTML=h;
 }
-
-function kwCardHtml(r, open){
-  var tags='';
-  tags+='<span class="kw-tag">'+esc(r.catn)+'</span>';
-  if(r.generic) tags+='<span class="kw-tag warn">通用词</span>';
-  else tags+='<span class="kw-tag good">考点词</span>';
+function kwTermRowHtml(r, open, def){
   var h='<div class="kw-row'+(open?' open':'')+'" data-wid="'+esc(r.id)+'">';
   h+='<div class="h" data-wact="toggle">';
   h+='<span class="aid">'+esc(r.name)+'</span>';
-  h+=tags;
-  h+='<span class="meta">'+r.pct.toFixed(2)+' 分 · '+r.n+' 题 · 指向 '+r.anchorN+' 个知识点</span>';
+  h+='<span class="kw-tag">'+esc(r.catn)+'</span>';
+  if(def) h+='<span class="kw-tag good">精讲</span>';
+  if(r.generic) h+='<span class="kw-tag warn">通用</span>';
+  h+='<span class="meta">'+r.pct.toFixed(2)+' 分 · '+r.n+' 题</span>';
   h+='</div>';
-  h+='<div class="pin">归属于「'+esc(r.catn)+'」· 最强命中 '+esc(r.topAid)+' '+(Math.round(r.topShare*100))+'% 的题</div>';
-  h+='<div class="kw-bar"><i style="width:'+Math.min(100,r.pct*10).toFixed(1)+'%"></i></div>';
-  h+='<div class="kw-body">'+kwCardBody(r)+'</div></div>';
+  h+='<div class="kw-oneline">'+(def? kwMd(def.d) : '<i>本词在题库出现 '+r.n+' 题，暂无精讲</i>')+'</div>';
+  h+='<div class="kw-body">'+kwCardBody(r, def)+'</div></div>';
   return h;
 }
-
-function kwCardBody(r){
-  var h='', ts=[];
-  ['判断题','单选题','多选题'].forEach(function(t){ if(r.types[t]) ts.push(t+' '+r.types[t]); });
-  h+='<b>在本库里的位置</b><br>';
-  h+='出现 <code>'+r.n+'</code> 题（题干含 '+r.stem+' 题、只在选项里 '+(r.n-r.stem)+' 题），折算 <code>'+r.pct.toFixed(2)+'</code> 分；题型：'+ts.join(' / ')+'。';
-  h+='<br><b>映射到什么（拿它当锚点会想到哪个知识点）</b>';
-  var am=Object.keys(r.anchors).sort(function(a,b){ return r.anchors[b]-r.anchors[a]; }).slice(0,6);
-  h+='<div class="kw-map">';
-  for(var i=0;i<am.length;i++){
-    h+='<span class="kw-anc">'+esc(am[i]+' '+kwRecName(am[i]))+'<i>'+r.anchors[am[i]]+' 题</i></span>';
+function kwCardBody(r, def){
+  var h='';
+  if(!def){
+    h+='<div class="kw-sec"><b>本词暂无精讲</b><div>它在本题库出现 '+r.n+' 题、折算 '+r.pct.toFixed(2)+' 分，题型：'+kwTypesTxt(r)+'。可先看它映射的知识点：</div>';
+    h+='<div class="kw-map">'+kwAncHtml(r)+'</div></div>';
+    return h;
   }
-  h+='</div>';
-  h+='<br><b>原题语境（读一遍就知道它怎么考）</b>';
-  var ss=r.samples||[];
-  for(i=0;i<Math.min(2,ss.length);i++) h+='<div class="kw-eg">'+esc(ss[i])+'</div>';
-  h+='<div class="kw-act">';
-  h+='<button class="kw-btn pri sm" data-wact="drill" type="button">练这 '+r.n+' 题</button>';
-  h+='<button class="kw-btn sm" data-wact="drillwrong" type="button">只练错过的</button>';
-  h+='</div>';
+  h+='<div class="kw-sec"><b>是什么</b><div>'+kwMd(def.d)+'</div></div>';
+  if(def.m) h+='<div class="kw-sec"><b>怎么记住</b><div>'+kwMd(def.m)+'</div></div>';
+  if(def.u) h+='<div class="kw-sec"><b>考 / 用在哪</b><div>'+kwMd(def.u)+'</div></div>';
+  if(def.x) h+='<div class="kw-sec"><b>别和它混</b><div>'+kwMd(def.x)+'</div></div>';
+  h+='<div class="kw-sec"><b>题库位置</b><div>出现 '+r.n+' 题（题干含 '+r.stem+' 题、只在选项里 '+(r.n-r.stem)+' 题），折算 '+r.pct.toFixed(2)+' 分；题型：'+kwTypesTxt(r)+'；映射 '+r.anchorN+' 个知识点</div></div>';
+  if(r.samples && r.samples.length){
+    h+='<div class="kw-sec"><b>原题语境</b>';
+    for(var i=0;i<Math.min(2,r.samples.length);i++) h+='<div class="kw-eg">'+esc(r.samples[i])+'</div>';
+    h+='</div>';
+  }
+  h+='<div class="kw-sec"><b>它对应的知识点</b><div class="kw-map">'+kwAncHtml(r)+'</div></div>';
   return h;
 }
-
+function kwAncHtml(r){
+  var am=Object.keys(r.anchors).sort(function(a,b){ return r.anchors[b]-r.anchors[a]; }).slice(0,6), h='';
+  for(var i=0;i<am.length;i++) h+='<span class="kw-anc">'+esc(am[i]+' '+kwRecName(am[i]))+'<i>'+r.anchors[am[i]]+' 题</i></span>';
+  return h;
+}
 function renderKwGraph(C, band){
   var box=$('#kwGraph'); if(!box) return;
   var set={}, i, j;
   for(i=0;i<band.ids.length;i++) set[band.ids[i]]=1;
   var words=[];
   for(i=0;i<C.list.length;i++){ var w=C.list[i]; if(set[w.id]) words.push(w); }
-  words=words.slice(0,24);
+  words=words.slice(0,28);
   var sub=$('#kwGraphSub');
-  if(sub) sub.textContent='外圈术语 × 内圈知识点，画本档覆盖分值最高的 '+Math.min(24,band.ids.length)+' 个';
+  if(sub) sub.textContent='外圈术语 × 内圈知识点，画本档覆盖分值最高的 '+words.length+' 个';
   if(!words.length){ box.innerHTML='<div class="kw-empty">本档没有术语可画，换个档位试试。</div>'; return; }
   var aScore={};
   for(i=0;i<words.length;i++){
     var an=Object.keys(words[i].anchors);
     for(j=0;j<an.length;j++) aScore[an[j]]=(aScore[an[j]]||0)+words[i].anchors[an[j]];
   }
-  var aids=Object.keys(aScore).sort(function(a,b){ return aScore[b]-aScore[a]; }).slice(0,14);
+  var aids=Object.keys(aScore).sort(function(a,b){ return aScore[b]-aScore[a]; }).slice(0,15);
   var W=820, H=560, cx=W/2, cy=H/2, wN=words.length, aN=aids.length, wp=[], ap=[];
-  /* 两层同心椭圆：外圈术语（半径按分值），内圈知识点。术语按分值降序沿圆周均匀铺开，
-     奇数节点标签放线上方、偶数放下方，避免长词名互相压住 */
-  for(i=0;i<wN;i++){ var a1=-Math.PI/2+i*2*Math.PI/wN; wp.push([cx+318*Math.cos(a1), cy+218*Math.sin(a1)]); }
-  for(i=0;i<aN;i++){ var a2=-Math.PI/2+i*2*Math.PI/aN; ap.push([cx+126*Math.cos(a2), cy+90*Math.sin(a2)]); }
+  for(i=0;i<wN;i++){ var a1=-Math.PI/2+i*2*Math.PI/wN; wp.push([cx+322*Math.cos(a1), cy+220*Math.sin(a1)]); }
+  for(i=0;i<aN;i++){ var a2=-Math.PI/2+i*2*Math.PI/aN; ap.push([cx+126*Math.cos(a2), cy+88*Math.sin(a2)]); }
   var ai={}; for(i=0;i<aN;i++) ai[aids[i]]=i;
   var lines='';
   for(i=0;i<words.length;i++){
@@ -263,8 +276,7 @@ function renderKwGraph(C, band){
   }
   var wg='', ag='';
   for(i=0;i<words.length;i++){
-    var rr=7+Math.min(11,words[i].pct*1.6);
-    var up=(i%2===0);
+    var rr=7+Math.min(11,words[i].pct*1.6), up=(i%2===0);
     var ty=up? (wp[i][1]-rr-6) : (wp[i][1]+rr+13);
     wg+='<g class="kg-w" data-wid="'+esc(words[i].id)+'"><circle cx="'+wp[i][0].toFixed(1)+'" cy="'+wp[i][1].toFixed(1)+'" r="'+rr.toFixed(1)+'"/>'+
         '<text x="'+wp[i][0].toFixed(1)+'" y="'+ty.toFixed(1)+'">'+esc(words[i].name)+'</text></g>';
@@ -273,52 +285,9 @@ function renderKwGraph(C, band){
     ag+='<g class="kg-a"><circle cx="'+ap[i][0].toFixed(1)+'" cy="'+ap[i][1].toFixed(1)+'" r="4.5"/>'+
         '<text x="'+ap[i][0].toFixed(1)+'" y="'+(ap[i][1]+16).toFixed(1)+'">'+esc(aids[i])+'</text></g>';
   }
-  box.innerHTML='<svg class="kg-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="关键词与知识点关系图">'+lines+ag+wg+'</svg>'+
-    '<div class="kw-legend">外圈＝关键词（圆越大覆盖分值越高，最多画 24 个）；内圈＝知识点锚点（K 编号）；连线＝这个词在该知识点的题里出现过，线越粗出现越多。点关键词直接展开它的词卡。</div>';
+  box.innerHTML='<svg class="kg-svg" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" role="img" aria-label="术语与知识点关系图">'+lines+ag+wg+'</svg>'+
+    '<div class="kw-legend">外圈＝术语（圆越大覆盖分值越高，最多 '+words.length+' 个）；内圈＝知识点锚点（K 编号）；连线＝该词在这些知识点的题里出现过，线越粗出现越多。点术语直接展开它的词条。</div>';
 }
-
-function kwWordDrill(wid, onlyWrong){
-  var C=kwBuild(), ids=[], i, q, r, hit;
-  for(i=0;i<BANK.length;i++){
-    q=BANK[i]; hit=C.idx[q.id];
-    if(!hit || hit.indexOf(wid)<0) continue;
-    if(onlyWrong){ r=wrcRec(q.id); if(!r || !r.n || r.m===1) continue; }
-    ids.push(q.id);
-  }
-  if(!ids.length){ toast(onlyWrong? '这个词下还没有错过的题' : '这个词下没有题目'); return; }
-  var _m=$('#main');
-  S.knowDrill={ aid:wid, kw:1, only:onlyWrong?1:0, tier:S.kwTier||'60', q:S.kwQ||'', cat:S.kwCat||'', sort:S.kwSort||'pct', only2:S.kwOnly||0,
-                open:Object.keys(S.kwOpen||{}), scroll:_m? _m.scrollTop : 0, t:Date.now() };
-  S.scope='kw'; S.kwWord=wid; S.know=''; S.knowOnly=onlyWrong?1:0;
-  S.types={}; S.diffs={}; S.mods={};
-  TYPES.forEach(function(t){ S.types[t]=1; });
-  DIFFS.forEach(function(d){ S.diffs[d]=1; });
-  modsOf().forEach(function(mm){ S.mods[mm]=1; });
-  S.query=''; S.idx=0;
-  save();
-  setView('practice');
-  renderChips();
-  refreshPool();
-  renderQ();
-  toast('关键词练习 · '+(C.byId[wid]||{}).name+' · '+ids.length+' 题'+(onlyWrong?'（只含错过的）':''));
-}
-
-function kwWordBack(){
-  kdStopTimer();
-  var kd=S.knowDrill||{};
-  S.kwTier=(kd.tier==='60'||kd.tier==='80'||kd.tier==='full')? kd.tier : '60';
-  S.kwQ=(typeof kd.q==='string')? kd.q : '';
-  S.kwCat=(typeof kd.cat==='string')? kd.cat : '';
-  S.kwSort=kd.sort||'pct';
-  S.kwOnly=kd.only2||0;
-  S.kwOpen={};
-  (kd.open||[]).forEach(function(a){ if(a) S.kwOpen[a]=1; });
-  S.knowDrill=null; S.scope='all'; S.know=''; S.kwWord=''; S.knowOnly=0;
-  save();
-  setView('kw');
-  var m=$('#main'); if(m && kd.scroll!=null) m.scrollTop=kd.scroll;
-}
-
 function bindKw(){
   var v=$('#view-kw'); if(!v || v.__kb) return; v.__kb=1;
   v.addEventListener('click', function(e){
@@ -331,19 +300,11 @@ function bindKw(){
     if(!a) return;
     var row=a.closest('.kw-row'), wid=row? row.getAttribute('data-wid'):'';
     var act=a.getAttribute('data-wact');
-    if(act==='toggle'){
-      if(wid){ S.kwOpen=S.kwOpen||{}; if(S.kwOpen[wid]) delete S.kwOpen[wid]; else S.kwOpen[wid]=1; renderKw(); }
-      return;
-    }
-    if(act==='drill'){ kwWordDrill(wid,false); return; }
-    if(act==='drillwrong'){ kwWordDrill(wid,true); return; }
+    if(act==='toggle'){ if(wid){ S.kwOpen=S.kwOpen||{}; if(S.kwOpen[wid]) delete S.kwOpen[wid]; else S.kwOpen[wid]=1; renderKw(); } return; }
   });
   var si=$('#kwSearch2');
-  if(si && !si.__kb){
-    si.__kb=1;
-    var tm=null;
-    si.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(function(){ S.kwQ=si.value||''; renderKw(); },140); });
-  }
+  if(si && !si.__kb){ si.__kb=1; var tm=null;
+    si.addEventListener('input', function(){ clearTimeout(tm); tm=setTimeout(function(){ S.kwQ=si.value||''; renderKw(); },140); }); }
   var ca=$('#kwCat2');
   if(ca && !ca.__kb){
     ca.__kb=1;
@@ -362,13 +323,13 @@ function bindKw(){
   if(ex && !ex.__kb){
     ex.__kb=1;
     ex.onclick=function(){
-      var C=kwBuild(), T=C.tiers, band=T[S.kwTier||'60'];
+      var C=kwBuild(), bands=kwBands(C,C.tiers), band=bands[S.kwTier||'60'];
       var allOpen=true, i, id;
       for(i=0;i<band.ids.length;i++){ id=band.ids[i]; if(!(S.kwOpen||{})[id]){ allOpen=false; break; } }
       S.kwOpen={};
       if(!allOpen){ for(i=0;i<band.ids.length;i++) S.kwOpen[band.ids[i]]=1; }
-      save(); renderKw();
-      ex.textContent=allOpen? '全部展开':'全部收起';
+      save(); renderKw(); ex.textContent=allOpen? '全部展开':'全部收起';
     };
   }
 }
+try{ window.__kwApi={ build:kwBuild, terms:kwTerms, defs:kwDefs, tiers:function(){ return kwBuild().tiers; }, list:function(){ return kwBuild().list; }, tier0:function(){ return S.kwTier; }, render:renderKw }; }catch(e){}

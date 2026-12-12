@@ -1,0 +1,16 @@
+import fs from 'node:fs';
+const ROOT='C:/Users/SGY666/Desktop/2026人工智能理论题库';
+const P=ROOT+'/人工智能训练师三级刷题系统-2026广东.html';
+let h=fs.readFileSync(P,'utf8');
+const L0=h.length;
+const terms=JSON.parse(fs.readFileSync(ROOT+'/tools/kw-terms.json','utf8'));
+const tj=JSON.stringify({version:terms.version,terms:terms.terms.map(t=>({id:t.id,cat:t.cat,name:t.name,alias:t.alias}))});
+const re=/(<script type="application\/json" id="kw-terms">)[\s\S]*?(<\/script>)/;
+if(!re.test(h)) throw new Error('kw-terms block missing');
+h=h.replace(re,function(_m,a,b){ return a+tj+b; });
+fs.writeFileSync(P+'.tmp',h,'utf8');
+const chk=fs.readFileSync(P+'.tmp','utf8');
+if(chk.length<L0) throw new Error('shrunk');
+if(chk.indexOf('"W586"')<0) throw new Error('new terms missing');
+fs.renameSync(P+'.tmp',P);
+console.log('TERMS OK',L0,'->',chk.length);
