@@ -1,0 +1,35 @@
+{
+  "name": "ai-trainer-quiz-guangdong-2026",
+  "version": "1.1.0",
+  "description": "人工智能训练师（三级/高级工）广东 2026 理论 + 实操双题库：1510 题、7 页签、586 条术语 + 231 条精讲、知识图谱、单文件零依赖离线可用、249 项回归断言",
+  "keywords": [
+    "ai-trainer",
+    "vocational-exam",
+    "guangdong",
+    "quiz",
+    "single-file",
+    "offline",
+    "knowledge-graph",
+    "glossary",
+    "vanilla-js",
+    "github-pages"
+  ],
+  "homepage": "https://xiaobu573040026.github.io/ai-trainer-quiz/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/xiaobu573040026/ai-trainer-quiz.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xiaobu573040026/ai-trainer-quiz/issues"
+  },
+  "license": "MIT",
+  "author": "xiaobu573040026",
+  "scripts": {
+    "build:site": "node scripts/kw/split-site.mjs",
+    "test:kw": "node scripts/kw/kw-e2e.mjs",
+    "stats:kw": "node scripts/kw/kw-build.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
