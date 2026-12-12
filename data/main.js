@@ -88,7 +88,7 @@ var S = {
   settings:{autoNext:false, showExp:true, showAns:false, showWhy:true, showGl:true, showRc:true, showKw:true, showTrap:true, font:15},
   exam:null,
   /* 知识点练习会话：从知识点页进入时记录来源位置，练完自动回原位 */
-  knowDrill:null, kwJust:null, kwTier:'60', kwQ:'', kwCat:'', kwSort:'pct', kwOnly:1, kwOpen:{}, kwWord:''
+  knowDrill:null, kwJust:null, sprintDone:{}, sprintFilter:'5', sprintIdx:0, kwTier:'60', kwQ:'', kwCat:'', kwSort:'pct', kwOnly:1, kwOpen:{}, kwWord:''
 };
 TYPES.forEach(function(t){ S.types[t]=1; });
 DIFFS.forEach(function(d){ S.diffs[d]=1; });
@@ -1024,7 +1024,7 @@ function applyTheme(){
 function setView(v){
   S.view=v;
   $$('#modeSeg button').forEach(function(b){ b.classList.toggle('on', b.dataset.view===v); });
-  ['practice','recite','exam','stats','know','wrong','kw'].forEach(function(x){
+  ['practice','recite','exam','stats','know','wrong','kw','sprint'].forEach(function(x){
     var el=$('#view-'+x); if(el) el.classList.toggle('on', x===v);
   });
   if(v==='stats') renderStats();
@@ -1032,6 +1032,8 @@ function setView(v){
   if(v==='exam') renderExamSetup();
   if(v==='know') renderKnow();
   if(v==='kw') renderKw();
+  if(v==='sprint') renderSprint();
+  else if(typeof spPlayStop==='function') spPlayStop();
   if(v==='wrong') renderWrong();
   $('#main').scrollTop=0;
 }
@@ -2358,6 +2360,413 @@ function renderKnowList(T, band, st){
    分档口径与「知识点」页是同一个分：判断 0.5 / 单选 1 / 多选 1.5，全库合计 = 满分。
    词是重叠集合（一道题能命中多个词），所以档位用贪心集合覆盖，不是按分值排序累加 ——
    排序累加会把「满分档」压成 27 个词（虚高），贪心才是「用最少的词覆盖目标分值」。 */
+/* ================= 冲刺页（第 8 页签） =================
+   依据：SuperMemo 20 条（理解先行 / 最小信息 / 单向填空）、检索练习 + 间隔 + 交错、
+   SM-2 调度、Anki 卡片设计。数据全部来自现有题库与错题记录，不引入外部依赖。 */
+var SP_CACHE=null;
+var SP_TR_LABEL={ '概念挪用':'概念挪用','近似干扰':'近似干扰','同族词干扰':'同族词干扰','选项绝对化':'选项绝对化' };
+var SP_TR_DESC={
+  '概念挪用':'把 A 的定义套到 B 身上。识别：先问「主语是谁、说的是哪件事」，再看定义词是否被换掉。',
+  '近似干扰':'只动一两个限定词（一定→普通、活动→职业）。识别：逐字比对选项与题干，找被替换的那个词。',
+  '同族词干扰':'在术语家族里换成近义成员（标签/标注/标注流程）。识别：先定词义边界，再对号入座。',
+  '选项绝对化':'加「所有 / 必须 / 一定 / 只能 / 无法」。识别：找一个反例，找得到就是 ×。'
+};
+var SP_KW_DESC={
+  'abs':{ t:'绝对词', words:'所有 / 必须 / 一定 / 只能 / 完全 / 无法 / 任何 / 均', how:'判断题里出现绝对词，先找反例：现实里只要有一个例外，这句就是 ×。' },
+  'neg':{ t:'否定词', words:'不 / 无 / 非 / 未 / 否 / 避免 / 防止 / 禁止', how:'先把否定词圈出来，弄清它否定的是哪半句，再看整句是否成立。' },
+  'en': { t:'英文 / 术语', words:'Excel / Python / TensorFlow / API / ETL …', how:'中英混排最容易偷换：看清是「工具名」还是「功能名」，别把软件当方法。' },
+  'num':{ t:'数字 / 时间', words:'100% / 每年一次 / 3 天 / 6 个月 / 5%', how:'数字是硬判据：频率、期限、比例只要错一个数字，整句就错。' }
+};
+
+function spAnchor(aid){ return (ANCHOR.map && ANCHOR.map[aid]) || null; }
+
+/* 星级：按「分值秩」切分位（不按绝对阈值 —— 126 个点平均只有 0.79%，
+   固定阈值会把 ★★★★★ 压成 1 个）。前 10% = 5★（约 13 个），前 28% = 4★ … */
+function spStarByRank(rank, total, n){
+  var q = rank / Math.max(1,total);
+  var s = q<0.10 ? 5 : q<0.28 ? 4 : q<0.55 ? 3 : q<0.80 ? 2 : 1;
+  if(n>=25 && s<5) s+=1;
+  return Math.max(1, Math.min(5, s));
+}
+function spStars(k){ var o=''; for(var i=0;i<5;i++) o+= i<k? '★':'☆'; return o; }
+
+/* 全量统计：126 个点的分值 / 题量 / 星级 / 口诀 / 错题数 */
+function spStat(){
+  if(SP_CACHE) return SP_CACHE;
+  var st=kwStat(), tot=st.tot, map={}, i, q, aid, r;
+  var score={}, cnt={}, mods={};
+  for(i=0;i<BANK.length;i++){
+    q=BANK[i]; aid=kwAid(q);
+    score[aid]=(score[aid]||0)+kwW(q); cnt[aid]=(cnt[aid]||0)+1; mods[aid]=q.m||'';
+  }
+  var wrcWrong={};
+  for(i=0;i<BANK.length;i++){
+    q=BANK[i]; r=wrcRec(q.id);
+    if(r && r.n>0 && r.m!==1) wrcWrong[kwAid(q)]=(wrcWrong[kwAid(q)]||0)+1;
+  }
+  var rows=[];
+  for(var k in ANCHOR.map){
+    var a=ANCHOR.map[k];
+    var pct=(score[k]||0)/tot*100;
+    rows.push({
+      aid:k, name:a.n||k, mod:a.m||'', tip:a.p||'', n:cnt[k]||0, pct:pct,
+      star:1, wrong:wrcWrong[k]||0, done:!!(S.sprintDone&&S.sprintDone[k])
+    });
+  }
+  rows.sort(function(x,y){ return (y.pct-x.pct)||(y.n-x.n); });
+  for(i=0;i<rows.length;i++){ rows[i].star=spStarByRank(i, rows.length, rows[i].n); }
+  SP_CACHE={ tot:tot, rows:rows, byId:rows.reduce(function(m,x){ m[x.aid]=x; return m; },{}) };
+  return SP_CACHE;
+}
+function spReset(){ SP_CACHE=null; }
+
+/* 干扰类型聚合：哪几类坑最集中 */
+function spTrStat(){
+  var byType={}, i, q, aid;
+  for(i=0;i<BANK.length;i++){
+    q=BANK[i]; aid=kwAid(q);
+    (q.tr||[]).forEach(function(t){
+      if(!byType[t]) byType[t]={ n:0, byAid:{} };
+      byType[t].n++; byType[t].byAid[aid]=(byType[t].byAid[aid]||0)+1;
+    });
+  }
+  var out=[];
+  for(var t in byType){
+    var aids=Object.keys(byType[t].byAid).sort(function(a,b){ return byType[t].byAid[b]-byType[t].byAid[a]; });
+    out.push({ type:t, n:byType[t].n, top:aids.slice(0,5).map(function(a){ return { aid:a, n:byType[t].byAid[a] }; }) });
+  }
+  out.sort(function(a,b){ return b.n-a.n; });
+  return out;
+}
+
+/* 逻辑词聚合：判断题套路 */
+function spKwStat(){
+  var byKind={}, i, q;
+  for(i=0;i<BANK.length;i++){
+    q=BANK[i];
+    (q.kw||[]).forEach(function(w){
+      if(!byKind[w.k]) byKind[w.k]={ n:0, sample:null, byAid:{} };
+      byKind[w.k].n++;
+      var aid=kwAid(q); byKind[w.k].byAid[aid]=(byKind[w.k].byAid[aid]||0)+1;
+      if(!byKind[w.k].sample) byKind[w.k].sample=q;
+    });
+  }
+  return byKind;
+}
+
+function renderSprint(){
+  var box=$('#view-sprint'); if(!box) return;
+  spReset();
+  var S1=spStat(), rows=S1.rows;
+  var doneN=rows.filter(function(x){ return x.done; }).length;
+  var wrongPts=rows.filter(function(x){ return x.wrong>0; });
+  var star5=rows.filter(function(x){ return x.star>=5; });
+
+  var el;
+  el=$('#spHero');
+  if(el){
+    var done=0; for(var i=0;i<rows.length;i++) if(rows[i].done) done++;
+    el.innerHTML=
+      '<h2>⚡ 考前冲刺记忆</h2>'+
+      '<p>126 个考点 → 一句口诀一条；按分值排星级；错题会反向点名「你该背哪几个」。先口诀、再错题、再易混、最后看判断套路。</p>'+
+      '<div class="sp-count">'+
+        '<div><b>'+rows.length+'</b>考点总数</div>'+
+        '<div><b>'+star5.length+'</b>★★★★★ 必背</div>'+
+        '<div><b>'+done+'</b>已背</div>'+
+        '<div><b>'+wrongPts.length+'</b>错题点名</div>'+
+        '<div class="sp-timer off" id="spTimerBox"><b id="spTimerTxt">--:--</b>倒计时</div>'+
+      '</div>';
+  }
+  spRenderTimerBtns();
+  spRenderCards(rows);
+  spRenderMatrix(rows);
+  spRenderWrong(wrongPts, rows);
+  spRenderTr();
+  spRenderKw();
+  spRenderFocus(rows);
+  bindSprint();
+}
+
+function spRenderTimerBtns(){
+  var el=$('#spTimerBtns'); if(!el) return;
+  var opts=[5,10,15,30];
+  el.innerHTML=opts.map(function(m){
+    return '<button class="kw-btn sm" type="button" data-spmin="'+m+'">⏱ '+m+' 分钟</button>';
+  }).join('')+'<button class="kw-btn sm" type="button" data-spmin="0">停止</button>';
+}
+
+function spFilterRows(rows){
+  var f=S.sprintFilter||'all';
+  if(f==='5') return rows.filter(function(x){ return x.star>=5; });
+  if(f==='todo') return rows.filter(function(x){ return !x.done; });
+  if(f==='wrong') return rows.filter(function(x){ return x.wrong>0; });
+  return rows;
+}
+
+function spRenderCards(rows){
+  var el=$('#spCards'); if(!el) return;
+  var list=spFilterRows(rows);
+  var doneN=rows.filter(function(x){ return x.done; }).length;
+  var pct=rows.length? Math.round(doneN/rows.length*100):0;
+  var head='<div class="sp-bar"><i style="width:'+pct+'%"></i></div>'+
+    '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px" id="spFilters">'+
+    [['all','全部 '+rows.length],['5',spStars(5)+' '+rows.filter(function(x){return x.star>=5;}).length],
+     ['todo','未背 '+rows.filter(function(x){return !x.done;}).length],['wrong','错题点名 '+rows.filter(function(x){return x.wrong>0;}).length]]
+      .map(function(p){ return '<button class="chip'+(S.sprintFilter===p[0]||(!S.sprintFilter&&p[0]==='all')?' on':'')+'" data-spf="'+p[0]+'" type="button">'+p[1]+'</button>'; }).join('')+
+    '</div>';
+  if(!list.length){ el.innerHTML=head+'<div class="kw-empty">这个筛选下没有考点，换个筛选试试。</div>'; return; }
+  var h=head;
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    h+='<div class="sp-card" data-spk="'+esc(r.aid)+'">'+
+      '<div class="h" data-spact="toggle">'+
+        '<span class="kid">'+esc(r.aid)+'</span>'+
+        '<span class="nm">'+esc(r.name)+'</span>'+
+        '<span class="star">'+spStars(r.star)+'</span>'+
+        (r.done? '<span class="done">已背</span>':'')+
+        (r.wrong? '<span class="bad">错 '+r.wrong+'</span>':'')+
+        '<span class="meta">'+r.pct.toFixed(2)+' 分 · '+r.n+' 题</span>'+
+      '</div>'+
+      '<div class="tip" data-spact="unmask"><span class="tip-txt">'+esc(r.tip||'（该点暂无口诀，看展开里的四段讲解）')+'</span><span class="tip-mask">🙈 想一下再点开（点击显示口诀）</span></div>'+
+      '<div class="act">'+
+        '<button class="kw-btn sm '+(r.done?'':'pri')+'" type="button" data-spact="mark">'+(r.done?'↩ 取消「已背」':'✓ 记住了')+'</button>'+
+        '<button class="kw-btn sm" type="button" data-spact="mask">遮挡自测</button>'+
+        '<button class="kw-btn sm" type="button" data-spact="toggle">展开四段讲解</button>'+
+      '</div>'+
+      '<div class="body">'+spBody(r)+'</div>'+
+    '</div>';
+  }
+  el.innerHTML=h;
+}
+
+function spBody(r){
+  var k=(typeof KNOW_EX!=='undefined'&&KNOW_EX)? KNOW_EX[r.aid] : null;
+  var h='';
+  if(k){
+    if(k.what) h+='<div class="kw-sec"><b>这个点在说什么</b><div>'+esc(k.what)+'</div></div>';
+    if(k.ex&&k.ex.length) h+='<div class="kw-sec"><b>举几个例子</b><div>'+k.ex.map(function(x){ return '· '+esc(x); }).join('<br>')+'</div></div>';
+    if(k.use&&k.use.length) h+='<div class="kw-sec"><b>什么时候用得上</b><div>'+k.use.map(function(x){ return '· '+esc(x); }).join('<br>')+'</div></div>';
+    if(k.trap) h+='<div class="kw-sec"><b>最容易错在哪</b><div>'+esc(k.trap)+'</div></div>';
+  }else{
+    h+='<div class="kw-sec"><b>这个点没有额外讲解</b><div>口诀与题量已在上方，直接练这个点的题最快。</div></div>';
+  }
+  var qs=[], i;
+  for(i=0;i<BANK.length && qs.length<3;i++){ if(kwAid(BANK[i])===r.aid) qs.push(BANK[i]); }
+  if(qs.length){
+    h+='<div class="kw-sec"><b>原题语境（读一遍就知道它怎么考）</b>';
+    qs.forEach(function(q){ h+='<div class="kw-eg">'+esc(q.q.length>90? q.q.slice(0,88)+'…' : q.q)+'</div>'; });
+    h+='</div>';
+  }
+  return h;
+}
+
+function spRenderMatrix(rows){
+  var el=$('#spMatrix'); if(!el) return;
+  var h='<table class="sp-matrix"><thead><tr><th>★</th><th>考点</th><th>分值 / 题量</th><th>口诀（前 18 字）</th></tr></thead><tbody>';
+  for(var i=0;i<rows.length;i++){
+    var r=rows[i];
+    h+='<tr><td style="white-space:nowrap;color:#f59e0b">'+spStars(r.star)+'</td>'+
+      '<td><b>'+esc(r.aid)+'</b> '+esc(r.name)+'</td>'+
+      '<td style="white-space:nowrap">'+r.pct.toFixed(2)+'%<br><span style="color:var(--r-tx3,#485a78);font-size:11.8px">'+r.n+' 题</span></td>'+
+      '<td style="font-size:12.8px;color:var(--r-tx2,#28374d)">'+esc((r.tip||'').slice(0,18))+(r.tip&&r.tip.length>18?'…':'')+'</td></tr>';
+  }
+  h+='</tbody></table>';
+  el.innerHTML=h;
+}
+
+function spRenderWrong(wrongPts, rows){
+  var el=$('#spWrong'); if(!el) return;
+  if(!wrongPts || !wrongPts.length){
+    el.innerHTML='<div class="kw-empty">错题本是空的。先做 10 道练习或一套模拟考，错题会自动进这里，这一栏就会反向点名「你该背哪几个点」。</div>';
+    return;
+  }
+  var sorted=wrongPts.slice().sort(function(a,b){ return (b.wrong*b.pct)-(a.wrong*a.pct); }).slice(0,12);
+  var total=wrongPts.reduce(function(a,x){ return a+x.wrong; },0);
+  var h='<div class="sp-item"><div class="t">你错了 '+total+' 题，集中在 '+wrongPts.length+' 个点</div>'+
+    '<div class="d">按「错题数 × 分值」排序 —— 先背前排这几个，同样的时间能多拿更多分。</div></div>';
+  h+='<div class="sp-list" style="margin-top:10px">';
+  sorted.forEach(function(r){
+    h+='<div class="sp-item" data-spw="'+esc(r.aid)+'">'+
+      '<span class="cnt">错 '+r.wrong+' 题</span>'+
+      '<div class="t"><span class="kid" style="font-family:var(--mono);color:var(--r-acc,#1d4ed8)">'+esc(r.aid)+'</span> '+esc(r.name)+' <span style="color:#f59e0b">'+spStars(r.star)+'</span></div>'+
+      '<div class="d">'+esc(r.tip||'（暂无口诀）')+'</div>'+
+      '<div style="margin-top:7px"><button class="kw-btn sm" type="button" data-spwact="open">看这 '+r.wrong+' 道错题</button></div>'+
+      '<div class="sp-wq" style="display:none"></div>'+
+      '</div>';
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function spRenderTr(){
+  var el=$('#spTr'); if(!el) return;
+  var stats=spTrStat(), S1=spStat();
+  var h='<div class="sp-item"><div class="t">题库里只有 4 类坑</div><div class="d">下面按命中题数排序。做题时先认清是哪一类，比死记答案快。</div></div>';
+  h+='<div class="sp-list" style="margin-top:10px">';
+  stats.forEach(function(t){
+    var d=SP_TR_DESC[t.type]||'';
+    h+='<div class="sp-item"><span class="cnt">'+t.n+' 题</span>'+
+      '<div class="t">'+esc(t.type)+'</div>'+
+      '<div class="d">'+esc(d)+'</div>';
+    if(t.top.length){
+      h+='<div class="d" style="margin-top:6px;font-size:12.8px;color:var(--r-tx3,#485a78)">最集中的点：';
+      h+=t.top.map(function(x){ var a=S1.byId[x.aid]; return esc((a?a.name:x.aid))+'('+x.n+')'; }).join(' · ');
+      h+='</div>';
+    }
+    h+='</div>';
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function spRenderKw(){
+  var el=$('#spKw'); if(!el) return;
+  var st=spKwStat();
+  var order=['abs','neg','en','num'];
+  var h='<div class="sp-item"><div class="t">判断题只有 4 种判法</div><div class="d">题库里有 391 道题带逻辑标记词。看到触发词就走对应那条，比逐句读快 3 倍。</div></div>';
+  h+='<div class="sp-list" style="margin-top:10px">';
+  order.forEach(function(k){
+    var d=SP_KW_DESC[k]; if(!d) return;
+    var s=st[k]||{n:0};
+    h+='<div class="sp-item"><span class="cnt">'+s.n+' 题</span>'+
+      '<div class="t">'+(k==='abs'?'①':(k==='neg'?'②':(k==='en'?'③':'④')))+' '+esc(d.t)+'</div>'+
+      '<div class="d">触发词：<b>'+esc(d.words)+'</b></div>'+
+      '<div class="d">'+esc(d.how)+'</div>'+
+      (s.sample? '<div class="kw-eg" style="margin-top:6px">'+esc(s.sample.q.length>86? s.sample.q.slice(0,84)+'…' : s.sample.q)+'</div>':'')+
+      '</div>';
+  });
+  h+='</div>';
+  el.innerHTML=h;
+}
+
+function spRenderFocus(rows){
+  var el=$('#spFocus'); if(!el) return;
+  var pool=rows.filter(function(x){ return x.star>=5; });
+  if(!pool.length) pool=rows.slice(0,15);
+  var i=(S.sprintIdx||0)%pool.length;
+  S.sprintIdx=i;
+  var r=pool[i];
+  el.innerHTML='<div class="fk">'+esc(r.aid)+' · 第 '+(i+1)+' / '+pool.length+' · '+spStars(r.star)+'</div>'+
+    '<div class="fn">'+esc(r.name)+'</div>'+
+    '<div class="ft">'+esc(r.tip||'（暂无口诀）')+'</div>'+
+    '<div class="fp">'+r.pct.toFixed(2)+' 分 · '+r.n+' 题 · 模块 '+esc(r.mod)+'</div>';
+  var btns=$('#spFocusBtns');
+  if(btns) btns.innerHTML='<button class="kw-btn sm" type="button" data-spfocus="prev">← 上一条</button>'+
+    '<button class="kw-btn sm pri" type="button" data-spfocus="next">下一条 →</button>'+
+    '<button class="kw-btn sm" type="button" data-spplay="'+(SP_PLAY?'stop':'start')+'">'+(SP_PLAY?'⏸ 停止自动':'▶ 自动播放 8s')+'</button>';
+}
+
+/* 计时器 */
+/* 速览自动播放：每 8 秒切一条 */
+var SP_PLAY=null;
+function spPlayStart(){
+  if(SP_PLAY) clearInterval(SP_PLAY);
+  SP_PLAY=setInterval(function(){
+    var S1=spStat(), pool=S1.rows.filter(function(x){ return x.star>=5; });
+    if(!pool.length) pool=S1.rows.slice(0,15);
+    S.sprintIdx=((S.sprintIdx||0)+1)%pool.length;
+    spRenderFocus(S1.rows);
+  }, 8000);
+}
+function spPlayStop(){ if(SP_PLAY){ clearInterval(SP_PLAY); SP_PLAY=null; } }
+
+var SP_T=null;
+function spTimerStart(min){
+  if(SP_T){ clearInterval(SP_T); SP_T=null; }
+  var box=$('#spTimerBox'), txt=$('#spTimerTxt');
+  if(!min){ if(box) box.className='sp-timer off'; if(txt) txt.textContent='--:--'; return; }
+  var left=min*60;
+  function tick(){
+    var m=Math.floor(left/60), s=left%60;
+    if(txt) txt.textContent=(m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+    if(left<=0){ clearInterval(SP_T); SP_T=null; if(txt) txt.textContent='00:00'; try{ toast('⏱ 时间到 · 进入下一步'); }catch(e){} return; }
+    left--;
+  }
+  if(box) box.className='sp-timer';
+  tick();
+  SP_T=setInterval(tick,1000);
+}
+
+function bindSprint(){
+  var v=$('#view-sprint'); if(!v || v.__spb) return; v.__spb=1;
+  v.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    /* 筛选 */
+    var f=t.closest('[data-spf]');
+    if(f){ S.sprintFilter=f.getAttribute('data-spf'); save(); renderSprint(); return; }
+    /* 星级筛选卡（步骤） */
+    var st=t.closest('[data-spgo]');
+    if(st){ var to=st.getAttribute('data-spgo'); var el=document.getElementById(to); if(el&&el.scrollIntoView) el.scrollIntoView({block:'start'}); return; }
+    /* 计时器 */
+    var tm=t.closest('[data-spmin]');
+    if(tm){ spTimerStart(parseInt(tm.getAttribute('data-spmin'),10)); return; }
+    /* 卡片动作 */
+    var a=t.closest('[data-spact]');
+    if(a){
+      var card=a.closest('.sp-card'); if(!card) return;
+      var k=card.getAttribute('data-spk');
+      var act=a.getAttribute('data-spact');
+      if(act==='toggle'){ card.classList.toggle('open'); return; }
+      if(act==='mask'){ card.classList.add('masked'); return; }
+      if(act==='unmask'){ if(card.classList.contains('masked')){ card.classList.remove('masked'); } return; }
+      if(act==='mark'){
+        S.sprintDone=S.sprintDone||{};
+        if(S.sprintDone[k]) delete S.sprintDone[k]; else S.sprintDone[k]=1;
+        save(); renderSprint(); return;
+      }
+    }
+    /* 错题点名：展开该点的错题 */
+    var wb=t.closest('[data-spwact]');
+    if(wb){
+      var witem=wb.closest('[data-spw]'); if(!witem) return;
+      var waid=witem.getAttribute('data-spw');
+      var boxw=witem.querySelector('.sp-wq');
+      if(boxw && !boxw.getAttribute('data-filled')){
+        var list=[];
+        for(var qi=0;qi<BANK.length;qi++){
+          var qq=BANK[qi];
+          if(kwAid(qq)!==waid) continue;
+          var rec=wrcRec(qq.id);
+          if(!rec || !rec.n || rec.m===1) continue;
+          list.push(qq);
+        }
+        list=list.slice(0,8);
+        var wh='';
+        list.forEach(function(qq,ii){
+          wh+='<div class="kw-eg" style="margin-top:8px">'+
+            '<b>'+(ii+1)+'. </b>'+esc(qq.q.length>80? qq.q.slice(0,78)+'…' : qq.q)+
+            '<div style="margin-top:3px;color:var(--r-tx2,#28374d);font-size:12.6px">答：<b>'+esc(qq.t==='判断题'? qq.a : String(qq.a).split('').join('、'))+'</b>'+
+            (qq.e? ' · '+esc(qq.e.slice(0,56))+'…' : '')+'</div></div>';
+        });
+        if(!list.length) wh='<div class="kw-empty" style="padding:8px 0">这些题已被判为「已掌握」，去错题本看更全。</div>';
+        boxw.innerHTML=wh; boxw.setAttribute('data-filled','1');
+      }
+      var show = boxw.style.display==='none';
+      boxw.style.display = show? 'block':'none';
+      wb.textContent = show? '收起 ↑' : '看这 '+witem.querySelector('.cnt').textContent.replace('错 ','').replace(' 题','')+' 道错题';
+      return;
+    }
+    /* 自动播放开关 */
+    var pb=t.closest('[data-spplay]');
+    if(pb){
+      var cmd=pb.getAttribute('data-spplay');
+      if(cmd==='start') spPlayStart(); else spPlayStop();
+      var S2=spStat(); spRenderFocus(S2.rows);
+      return;
+    }
+    /* 30 分钟速览翻页 */
+    var fc=t.closest('[data-spfocus]');
+    if(fc){
+      var S1=spStat(), pool=S1.rows.filter(function(x){ return x.star>=5; });
+      if(!pool.length) pool=S1.rows.slice(0,15);
+      var dir=fc.getAttribute('data-spfocus');
+      S.sprintIdx=((S.sprintIdx||0)+(dir==='next'?1:-1)+pool.length)%pool.length;
+      save(); spRenderFocus(S1.rows); return;
+    }
+  });
+}
+try{ window.__sprintApi={ stat:function(){ return spStat(); }, tr:spTrStat, kw:spKwStat, timer:spTimerStart, render:renderSprint }; }catch(e){}
+
 var KWT=null, KWC=null;
 var KW_CATN={data:'数据',model:'模型算法',tool:'工具平台',design:'设计交互',biz:'业务运营',pro:'职业素养',train:'培训教学'};
 
