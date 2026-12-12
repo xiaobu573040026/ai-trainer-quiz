@@ -1,0 +1,13 @@
+/* ================= 可读性 v2 · 修正 7：徽章不被裁 + 知识点页正文 ================= */
+.src-card, .ver-card{ position:relative; overflow:hidden }
+.src-card .badge, .src-card .pill-n, .ver-card .badge, .ver-card .pill-n,
+.src-card>i, .ver-card>i{ right:12px !important; top:10px !important }
+/* 知识点页：讲解正文与口诀统一到阅读字号 */
+#view-know .kw-body, #view-know .kw-body *{ line-height:1.9 }
+#view-know .kw-body b, #view-know .kw-row .nm{ font-size:15.5px !important }
+#view-know .kw-row .pin{ font-size:14.5px !important; color:var(--r-tx2) !important }
+#view-know .kw-body div, #view-know .kw-body li{ font-size:15px !important; color:var(--r-tx) !important }
+/* 背题页：口诀与解析块 */
+.block, .kk-quote, .rec-pin, .rec-exp, .rec-why{ font-size:15.5px !important; line-height:1.9 !importantcolor:var(--r-tx) }
+/* 错题本 / 考试回顾里的解析 */
+.fb-exp, .fb-ans, .fb-why, .res-item, .result-hero p{ font-size:15px !important; line-height:1.88 !important; color:var(--r-tx) !important }
