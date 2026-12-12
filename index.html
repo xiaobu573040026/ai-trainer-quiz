@@ -1154,6 +1154,29 @@ html[data-theme="dark"] #view-wrong .wrc-tip{ background:#16264a }
   #view-practice .judge-row .jbtn{ min-height:86px !important; font-size:16px !important }
   #view-wrong .wrc-tip{ font-size:13px !important }
 }
+/* ================= 迭代 v4：顶栏按钮不被字号撑成两行 ================= */
+.op-icon, .hdr-btn, #theoryJump, #opsJump{
+  white-space:nowrap !important; flex:0 0 auto !important;
+  width:auto !important; min-width:52px; box-sizing:border-box;
+}
+.op-icon span, .hdr-btn span, #theoryJump span, #opsJump span{ white-space:nowrap !important }
+.op-icon svg, .hdr-btn svg{ flex:0 0 auto !important }
+@media(max-width:560px){
+  .op-icon, .hdr-btn{ min-width:40px; padding-left:8px !important; padding-right:8px !important }
+}
+/* ================= 迭代 v5：手指点击目标 ≥30px（冲刺页优先） ================= */
+.kw-btn, .btn, .btn-gh, .chip{
+  min-height:30px !important;
+  display:inline-flex !important; align-items:center !important; justify-content:center !important;
+}
+#spCards .kw-btn{ min-height:34px !important; padding:0 14px !important; font-size:13px !important }
+#spTimerBtns .kw-btn{ min-height:34px !important }
+#spFocusBtns .kw-btn{ min-height:36px !important; padding:0 16px !important }
+#view-wrong [data-xact]{ min-height:34px !important }
+@media(max-width:560px){
+  .kw-btn, .btn, .btn-gh{ min-height:32px !important }
+  #spCards .kw-btn{ min-height:36px !important }
+}
 </style>
 </head>
 <body>
