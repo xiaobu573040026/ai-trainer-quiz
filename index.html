@@ -895,6 +895,25 @@ p, li{ line-height:var(--r-lh) }
 .block, .kk-quote, .rec-pin, .rec-exp, .rec-why{ font-size:15.5px !important; line-height:1.9 !importantcolor:var(--r-tx) }
 /* 错题本 / 考试回顾里的解析 */
 .fb-exp, .fb-ans, .fb-why, .res-item, .result-hero p{ font-size:15px !important; line-height:1.88 !important; color:var(--r-tx) !important }
+/* ===== 依据说明：编号步骤块 ===== */
+.kw-basis{ max-width:84ch }
+.kw-basis .bstep{ display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-top:1px dashed var(--r-line); font-size:14.8px !important; line-height:1.9 !important; color:var(--r-tx2) !important }
+.kw-basis .bstep:first-of-type{ border-top:0; padding-top:4px }
+.kw-basis .bstep i{ flex:0 0 22px; width:22px; height:22px; margin-top:2px; display:inline-flex; align-items:center; justify-content:center; border-radius:50%; background:var(--r-acc-soft); color:var(--r-acc); font-size:12.5px !important; font-weight:700; font-style:normal }
+.kw-basis .btip{ margin-top:14px; padding:12px 15px; background:var(--r-acc-soft); border-left:3px solid var(--r-acc); border-radius:10px; font-size:14.8px !important; line-height:1.9 !important; color:var(--r-tx) !important }
+.kw-basis>b{ display:block; font-size:15px !important; color:var(--r-tx) !important; margin-bottom:6px }
+/* ================= 可读性 v2 · 修正 8：步骤块内部不改排列 =================
+   .bstep 之前用 flex，把条内的 <code> 也当成 flex 列，导致「0.5 分 1 分 1.5 分」错位。
+   改成 block + 序号绝对定位，正文回到正常行内流。 */
+.kw-basis .bstep{
+  display:block !important; position:relative !important;
+  padding:12px 0 12px 36px !important;
+}
+.kw-basis .bstep i{
+  position:absolute !important; left:0 !important; top:12px !important;
+  margin:0 !important;
+}
+.kw-basis .bstep code{ display:inline !important; white-space:nowrap }
 </style>
 </head>
 <body>
@@ -3747,11 +3766,11 @@ function renderKw(){
 
   var basis='';
   basis+='<b>这个页面是「术语词典」，不是刷题页</b> —— 它回答三件事：这个词**是什么**、怎么**记住它**、考试**用在哪**。<br>';
-  basis+='① 术语表共 <code>'+kwTerms().length+'</code> 条，覆盖数据、模型算法、统计、评估指标、NLP、计算机视觉、数据工程、标注质检、工具语言、设计交互、业务运营、职业法务、培训教学 13 类；在本题库里出现的有 <code>'+C.list.length+'</code> 个。';
-  basis+='<br>② 词从**题干和选项**里抽：一题只要有任一处出现该词就计一次，按题型折算分值（判断 0.5 / 单选 1 / 多选 1.5），与「知识点」页同一个分，所以「60 分档」和卷面的 60 分是同一个 60 分。';
-  basis+='<br>③ 一道题能同时命中多个词，所以档位用**贪心集合覆盖**（每轮挑新增未覆盖分值最多的词），不是排序累加——排序累加会把同一道题的分算四遍，满分档虚高到几十个词。';
-  basis+='<br>④ 档位**只在考点词上切**：横跨 ≥5 个知识点、最强锚点占比不到 25% 的词（测试 / 评估 / 效率 / 监控）判为通用词，单列、不入档，否则 60 分档只剩一两个术语。代价是术语覆盖有天花板：本库 <code>'+T.capScore.toFixed(1)+'</code> 分（'+(T.capScore/C.tot*100).toFixed(1)+'%），余下 '+(C.tot-T.capScore).toFixed(1)+' 分是没术语的纯理解题。';
-  basis+='<br><b>怎么背（给突击用）</b>：先按 <b>60 分档</b> 从上往下过一遍，每张卡只读三句——「是什么」抓住概念、「怎么记住」抓住抓手、「考/用在哪」抓住出题方式；第二遍只看「是什么」一行速记，能自己说出剩下两句就算过。';
+  basis+='<div class="bstep"><i>①</i> 术语表共 <code>'+kwTerms().length+'</code> 条，覆盖数据、模型算法、统计、评估指标、NLP、计算机视觉、数据工程、标注质检、工具语言、设计交互、业务运营、职业法务、培训教学 13 类；在本题库里出现的有 <code>'+C.list.length+'</code> 个。</div>';
+  basis+='<div class="bstep"><i>②</i> 词从**题干和选项**里抽：一题只要有任一处出现该词就计一次，按题型折算分值（判断 0.5 / 单选 1 / 多选 1.5），与「知识点」页同一个分，所以「60 分档」和卷面的 60 分是同一个 60 分。</div>';
+  basis+='<div class="bstep"><i>③</i> 一道题能同时命中多个词，所以档位用**贪心集合覆盖**（每轮挑新增未覆盖分值最多的词），不是排序累加——排序累加会把同一道题的分算四遍，满分档虚高到几十个词。</div>';
+  basis+='<div class="bstep"><i>④</i> 档位**只在考点词上切**：横跨 ≥5 个知识点、最强锚点占比不到 25% 的词（测试 / 评估 / 效率 / 监控）判为通用词，单列、不入档，否则 60 分档只剩一两个术语。代价是术语覆盖有天花板：本库 <code>'+T.capScore.toFixed(1)+'</code> 分（'+(T.capScore/C.tot*100).toFixed(1)+'%），余下 '+(C.tot-T.capScore).toFixed(1)+' 分是没术语的纯理解题。</div>';
+  basis+='<div class="btip"><b>怎么背（给突击用）</b>：先按 <b>60 分档</b> 从上往下过一遍，每张卡只读三句——「是什么」抓住概念、「怎么记住」抓住抓手、「考/用在哪」抓住出题方式；第二遍只看「是什么」一行速记，能自己说出剩下两句就算过。</div>';
   $('#kwBasis2').innerHTML=basis;
 
   var cnt=$('#kwCount2');
@@ -3935,12 +3954,12 @@ function renderKnow(){
 
   var basis='';
   basis+='<b>怎么推出来的（换个题库也成立，不是给这套题量身定的）</b><br>';
-  basis+='① 每道题按题型折算成分：判断题 <code>0.5</code> 分、单选题 <code>1</code> 分、多选题 <code>1.5</code> 分 —— 判得多、选得多，但最难的是多选（少选、错选都不得分），所以权重最高。全库合计 <code>'+st.tot+'</code> 分。';
-  basis+='② 某个知识点的分值 = 它名下所有题的分数之和 ÷ 全库总分 × 100。所以「分值」不是题量，而是你答对它能拿到的分。';
-  basis+='③ 学习成本 = 题量 × (1 + 0.6×挑战占比 + 0.3×进阶占比) —— 同样 10 题，全是挑战题的知识点，要比全是基础题的难啃得多，成本按难度加权抬高。';
-  basis+='④ 档位怎么切：把知识点按「分值」从高到低排队，一个个加进来，累计刚好过 60 分就是 60 分档，过 80 分是 80 分档，全加完是满分档。这样保证「用最少的知识点覆盖目标分值」——实测 60 分档只要 '+T.bands['60'].ids.length+' 个点。';
-  basis+='<br>⑤ 列表里的「收益密度」= 分值 ÷ 成本，衡量学它划不划算，用来在一批分值相近的点里挑更省力的。它不参与档位切分：若按密度选点，题量大的核心知识点（比如 30 题的「业务流程管理与优化」）会因为成本高被排到后面，60 分档反而要 71 个点还漏掉大点，得不偿失。';
-  basis+='<br><b>怎么用</b>：时间不够就只啃 60 分档（约 '+T.bands['60'].ids.length+' 个知识点、'+T.bands['60'].qs+' 题），先把稳拿的分拿到；有余力再往 80 分档推。每一档都能直接点进题目练，练完的正确率会回填到这里的「你在这档的正确率」。';
+  basis+='<div class="bstep"><i>①</i> 每道题按题型折算成分：判断题 <code>0.5</code> 分、单选题 <code>1</code> 分、多选题 <code>1.5</code> 分 —— 判得多、选得多，但最难的是多选（少选、错选都不得分），所以权重最高。全库合计 <code>'+st.tot+'</code> 分。</div>';
+  basis+='<div class="bstep"><i>②</i> 某个知识点的分值 = 它名下所有题的分数之和 ÷ 全库总分 × 100。所以「分值」不是题量，而是你答对它能拿到的分。</div>';
+  basis+='<div class="bstep"><i>③</i> 学习成本 = 题量 × (1 + 0.6×挑战占比 + 0.3×进阶占比) —— 同样 10 题，全是挑战题的知识点，要比全是基础题的难啃得多，成本按难度加权抬高。</div>';
+  basis+='<div class="bstep"><i>④</i> 档位怎么切：把知识点按「分值」从高到低排队，一个个加进来，累计刚好过 60 分就是 60 分档，过 80 分是 80 分档，全加完是满分档。这样保证「用最少的知识点覆盖目标分值」——实测 60 分档只要 '+T.bands['60'].ids.length+' 个点。</div>';
+  basis+='<div class="bstep"><i>⑤</i> 列表里的「收益密度」= 分值 ÷ 成本，衡量学它划不划算，用来在一批分值相近的点里挑更省力的。它不参与档位切分：若按密度选点，题量大的核心知识点（比如 30 题的「业务流程管理与优化」）会因为成本高被排到后面，60 分档反而要 71 个点还漏掉大点，得不偿失。</div>';
+  basis+='<div class="btip"><b>怎么用</b>：时间不够就只啃 60 分档（约 '+T.bands['60'].ids.length+' 个知识点、'+T.bands['60'].qs+' 题），先把稳拿的分拿到；有余力再往 80 分档推。每一档都能直接点进题目练，练完的正确率会回填到这里的「你在这档的正确率」。</div>';
   el=$('#kwBasis'); if(el) el.innerHTML=basis;
 
   var mods={}, mo='<option value="">全部模块</option>', any=false;
