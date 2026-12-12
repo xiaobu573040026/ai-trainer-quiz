@@ -1,0 +1,16 @@
+/* ================= 可读性 v2 · 修正 2 =================
+   侧栏 chip 被 16px 正文撑成两行：强制单行 + 明确字号层级 */
+#typeChips .chip, #diffChips .chip, #modChips .chip, #scopeChips .chip,
+.sidebar .chip, .side .chip, .chips .chip{
+  display:inline-flex !important; align-items:center !important; gap:4px !important;
+  font-size:13px !important; line-height:1.2 !important;
+  padding:5px 9px !important; white-space:nowrap !important;
+}
+.chip .n, .chip>.n{ font-size:11px !important; opacity:.85 }
+#typeChips, #diffChips, #modChips, #scopeChips{ gap:6px !important }
+/* 侧栏整体收窄信息密度，避免挤压 */
+.sidebar, .side{ --r-read:14px }
+.sidebar .kv-row, .side .kv-row{ font-size:13.2px !important }
+/* 顶部页签再收一点 */
+#modeSeg button{ font-size:13px !important; padding:6px 10px !important }
+#modeSeg .wn{ font-size:10.5px !important }

@@ -679,6 +679,160 @@ body{font-size:15.5px;line-height:1.74}
 .kw-sec>div{font-size:13.2px;line-height:1.86;color:var(--tx,#1b1b1b)}
 .kw-sec code{font-size:12px;background:var(--chip,rgba(127,127,127,.12));padding:1px 5px;border-radius:5px}
 #view-kw .kw-tier i{display:block;font-style:normal;font-size:11.5px;opacity:.68;margin-top:3px}
+/* ================= 可读性 v2：统一阅读层（覆盖式，不改结构） =================
+   目标：正文 16px/1.85、次要文字对比度 ≥7:1、段落用「主色竖条」分组、
+   去掉灰蒙蒙的小字堆叠。只覆盖颜色/字号/间距/边框，不动布局逻辑。 */
+:root{
+  --r-tx:#0b1220; --r-tx2:#28374d; --r-tx3:#485a78; --r-tx4:#65789a;
+  --r-line:#d3e0f4; --r-line2:#b9cbe6;
+  --r-acc:#1d4ed8; --r-acc-soft:#eaf1ff; --r-acc-line:#bcd3ff;
+  --r-card:#ffffff; --r-card2:#fbfdff;
+  --r-read:16px; --r-lh:1.85;
+}
+html[data-theme="dark"], body.dark{
+  --r-tx:#f7fafe; --r-tx2:#d7e4f6; --r-tx3:#aec2dd; --r-tx4:#93a8c8;
+  --r-line:#2c4060; --r-line2:#3d5579;
+  --r-acc:#8fb6ff; --r-acc-soft:#16264a; --r-acc-line:#3f63a8;
+  --r-card:#0f1b2e; --r-card2:#111e33;
+}
+body{
+  font-size:var(--r-read) !important;
+  line-height:var(--r-lh) !important;
+  color:var(--r-tx) !important;
+  letter-spacing:.01em;
+}
+/* 标题层级：主标题重、说明中性不抢戏 */
+.card>h2, .card h2{ font-size:19px !important; font-weight:700 !important; color:var(--r-tx) !important; letter-spacing:.2px }
+.card>h2 span, .card h2 span{ font-size:13px !important; font-weight:500 !important; color:var(--r-tx3) !important }
+.sub, .card .sub{ font-size:13.5px !important; color:var(--r-tx3) !important; line-height:1.7 }
+
+/* ---------- 关键词 / 术语词典 ---------- */
+#view-kw .kw-tier{ padding:12px 14px !important; border:1px solid var(--r-line) !important; background:var(--r-card) !important; border-radius:14px !important }
+#view-kw .kw-tier b{ font-size:15px !important; color:var(--r-tx) !important }
+#view-kw .kw-tier span{ font-size:12.8px !important; color:var(--r-tx3) !important }
+#view-kw .kw-tier i{ color:var(--r-tx4) !important }
+#view-kw .kw-tier.on{ border-color:var(--r-acc) !important; box-shadow:0 0 0 3px var(--r-acc-soft) !important; background:var(--r-card) !important }
+#view-kw .kw-tier.on b{ color:var(--r-acc) !important }
+
+#view-kw .kw-kv div{ background:var(--r-card2) !important; border:1px solid var(--r-line) !important; border-radius:12px !important; padding:10px 12px !important }
+#view-kw .kw-kv div b{ font-size:20px !important; color:var(--r-tx) !important; font-weight:700 !important }
+#view-kw .kw-kv div span{ font-size:12.5px !important; color:var(--r-tx3) !important; line-height:1.6 }
+
+/* 依据说明：从灰块变可读正文 */
+#view-kw .kw-basis{ font-size:14.5px !important; line-height:1.9 !important; color:var(--r-tx2) !important; background:var(--r-card2) !important; border:1px solid var(--r-line) !important; border-radius:12px !important; padding:14px 16px !important }
+#view-kw .kw-basis b{ color:var(--r-tx) !important }
+#view-kw .kw-basis code{ font-size:13px !important; background:var(--r-acc-soft) !important; color:var(--r-acc) !important; padding:1px 6px; border-radius:5px }
+
+/* 词条卡：白底 + 明确分隔 + 大字号 */
+#view-kw .kw-row{ background:var(--r-card) !important; border:1px solid var(--r-line) !important; border-radius:16px !important; margin-bottom:14px !important; overflow:hidden }
+#view-kw .kw-row>.h{ padding:15px 18px !important; display:flex; align-items:center; gap:10px; flex-wrap:wrap }
+#view-kw .kw-row>.h .aid{ font-size:17px !important; font-weight:700 !important; color:var(--r-tx) !important }
+#view-kw .kw-row>.h .meta{ font-size:13px !important; font-weight:600 !important; color:var(--r-tx3) !important }
+#view-kw .kw-tag{ font-size:12px !important; font-weight:600 !important; padding:2px 9px !important; border-radius:999px !important; color:var(--r-tx3) !important; background:#eef3fb !important }
+html[data-theme="dark"] #view-kw .kw-tag{ background:#1a2a45 !important; color:var(--r-tx3) !important }
+#view-kw .kw-tag.good{ color:#0a6b3f !important; background:#dcf3e7 !important }
+html[data-theme="dark"] #view-kw .kw-tag.good{ color:#7ee0ad !important; background:#0e2f22 !important }
+#view-kw .kw-tag.warn{ color:#8a5200 !important; background:#fdf0d8 !important }
+html[data-theme="dark"] #view-kw .kw-tag.warn{ color:#ffc66b !important; background:#33240c !important }
+
+/* 一行速记：从灰小字变成正常正文，这是「一眼记住」那一行 */
+#view-kw .kw-oneline{ font-size:15.5px !important; line-height:1.8 !important; color:var(--r-tx2) !important; padding:0 18px 15px !important; margin:2px 0 0 !important }
+#view-kw .kw-oneline i{ color:var(--r-tx3) !important }
+
+/* 展开体：浅底 + 顶部实线，阅读区独立出来 */
+#view-kw .kw-row.open>.kw-body{ background:var(--r-card2) !important; border-top:1px solid var(--r-line) !important; padding:6px 18px 18px !important }
+#view-kw .kw-sec{ margin-top:16px !important; padding-left:13px !important; border-left:3px solid var(--r-acc-line) !important }
+#view-kw .kw-sec>b{
+  display:block !important; font-size:13.5px !important; font-weight:700 !important;
+  color:var(--r-acc) !important; letter-spacing:.4px; margin-bottom:5px !important;
+}
+#view-kw .kw-sec>div{ font-size:15.5px !important; line-height:1.9 !important; color:var(--r-tx) !important }
+#view-kw .kw-sec code{ font-size:13px !important; background:var(--r-acc-soft) !important; color:var(--r-acc) !important; padding:1px 6px; border-radius:5px }
+#view-kw .kw-eg{ font-size:14.5px !important; line-height:1.85 !important; color:var(--r-tx2) !important; border-left:3px solid var(--r-line2) !important; padding:6px 0 6px 13px !important; margin-top:8px !important }
+#view-kw .kw-anc{ font-size:13px !important; font-weight:600 !important; padding:4px 10px !important; color:var(--r-tx2) !important; background:#edf3fc !important; border:1px solid var(--r-line) !important }
+html[data-theme="dark"] #view-kw .kw-anc{ background:#17263c !important; border-color:var(--r-line) !important }
+#view-kw .kw-legend{ font-size:13.5px !important; line-height:1.8 !important; color:var(--r-tx3) !important }
+#view-kw .kw-empty{ font-size:14.5px !important; color:var(--r-tx3) !important; line-height:1.8 }
+
+/* ---------- 知识点页 / 通用卡片（同步放宽字号） ---------- */
+#view-know .kw-row .nm{ font-size:15.5px !important; font-weight:700 !important; color:var(--r-tx) !important }
+#view-know .kw-row .pin{ font-size:14px !important; line-height:1.8 !important; color:var(--r-tx2) !important }
+#view-know .kw-basis{ font-size:14.5px !important; line-height:1.9 !important; color:var(--r-tx2) !important }
+#view-know .kw-kv div b{ font-size:20px !important; color:var(--r-tx) !important }
+#view-know .kw-kv div span{ font-size:12.5px !important; color:var(--r-tx3) !important }
+
+/* 题目正文与选项：这是最需要读的部分 */
+#view-practice .q-text, #view-practice .qt, .q-title, .stem{ font-size:17px !important; line-height:1.85 !important; color:var(--r-tx) !important }
+.opt, .option, .op-item{ font-size:15.5px !important; line-height:1.75 !important; color:var(--r-tx) !important }
+
+/* 输入框与按钮：别用小字号灰字 */
+input[type="search"], input[type="text"], select, textarea{ font-size:14.5px !important; color:var(--r-tx) !important }
+.kw-btn, .btn, .chip{ font-size:13.5px !important }
+
+/* 实操页通用（同一套令牌） */
+.card{ background:var(--r-card) }
+h1{ font-size:20px !important; color:var(--r-tx) }
+h2{ font-size:19px }
+p, li{ line-height:var(--r-lh) }
+/* ================= 可读性 v2 · 修正 1 =================
+   ① 展开后隐藏速记行（否则与「是什么」重复）
+   ② 侧栏 chip / 页签压回 13px，防换行
+   ③ 卡片头与行间距微调 */
+#view-kw .kw-row.open .kw-oneline{ display:none !important }
+
+/* 侧栏与页签：不属于阅读区，保持紧凑 */
+.chip, .hdr-seg button, #modeSeg button, .side .chip, .tier-chip{
+  font-size:13px !important; line-height:1.3 !important; padding:5px 11px !important;
+  white-space:nowrap;
+}
+.sidebar, .side, #sidebar{ font-size:13.5px }
+.sidebar .grp, .side .grp, .side-h, .left-h{ font-size:12.8px !important; color:var(--r-tx3) !important }
+.sidebar .src-row, .side .src-row, .src-card, .ver-card{ font-size:13.5px !important }
+.src-card b, .ver-card b{ font-size:14px !important; color:var(--r-tx) !important }
+.src-card span, .ver-card span{ font-size:12.3px !important; color:var(--r-tx3) !important }
+
+/* 顶部页签条 */
+#modeSeg button{ font-size:13.5px !important; padding:6px 12px !important }
+#modeSeg{ gap:4px !important }
+
+/* 卡片头：术语名与元信息分层更清楚 */
+#view-kw .kw-row>.h{ background:var(--r-card) !important }
+#view-kw .kw-row>.h .aid{ letter-spacing:.2px }
+
+/* 段落正文再松一点 */
+#view-kw .kw-sec>div{ line-height:1.92 !important }
+#view-kw .kw-sec{ margin-top:17px !important }
+
+/* 实操页：正文与小节标题 */
+.doc-h, .sec-h, .card h3{ font-size:15.5px !important; color:var(--r-tx) !important }
+.tier-body, .ans-body, .prose{ font-size:15px !important; line-height:1.9 !important; color:var(--r-tx) !important }
+/* ================= 可读性 v2 · 修正 2 =================
+   侧栏 chip 被 16px 正文撑成两行：强制单行 + 明确字号层级 */
+#typeChips .chip, #diffChips .chip, #modChips .chip, #scopeChips .chip,
+.sidebar .chip, .side .chip, .chips .chip{
+  display:inline-flex !important; align-items:center !important; gap:4px !important;
+  font-size:13px !important; line-height:1.2 !important;
+  padding:5px 9px !important; white-space:nowrap !important;
+}
+.chip .n, .chip>.n{ font-size:11px !important; opacity:.85 }
+#typeChips, #diffChips, #modChips, #scopeChips{ gap:6px !important }
+/* 侧栏整体收窄信息密度，避免挤压 */
+.sidebar, .side{ --r-read:14px }
+.sidebar .kv-row, .side .kv-row{ font-size:13.2px !important }
+/* 顶部页签再收一点 */
+#modeSeg button{ font-size:13px !important; padding:6px 10px !important }
+#modeSeg .wn{ font-size:10.5px !important }
+/* ================= 可读性 v2 · 修正 3：窄屏图谱不溢出 ================= */
+#kwGraph, #kwGraph svg, .kg-wrap, .kg-svg{
+  max-width:100% !important; width:100% !important; overflow:hidden !important; display:block;
+}
+#view-kw .card, #view-kw .kw-row, #view-kw .kw-body{ max-width:100%; overflow-x:hidden }
+@media(max-width:560px){
+  #view-kw .kw-row>.h{ padding:13px 14px !important }
+  #view-kw .kw-oneline{ padding:0 14px 13px !important; font-size:15px !important }
+  #view-kw .kw-row.open>.kw-body{ padding:4px 14px 16px !important }
+  #view-kw .kw-sec>div{ font-size:15px !important }
+}
 </style>
 </head>
 <body>

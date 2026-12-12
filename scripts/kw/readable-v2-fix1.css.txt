@@ -1,0 +1,32 @@
+/* ================= 可读性 v2 · 修正 1 =================
+   ① 展开后隐藏速记行（否则与「是什么」重复）
+   ② 侧栏 chip / 页签压回 13px，防换行
+   ③ 卡片头与行间距微调 */
+#view-kw .kw-row.open .kw-oneline{ display:none !important }
+
+/* 侧栏与页签：不属于阅读区，保持紧凑 */
+.chip, .hdr-seg button, #modeSeg button, .side .chip, .tier-chip{
+  font-size:13px !important; line-height:1.3 !important; padding:5px 11px !important;
+  white-space:nowrap;
+}
+.sidebar, .side, #sidebar{ font-size:13.5px }
+.sidebar .grp, .side .grp, .side-h, .left-h{ font-size:12.8px !important; color:var(--r-tx3) !important }
+.sidebar .src-row, .side .src-row, .src-card, .ver-card{ font-size:13.5px !important }
+.src-card b, .ver-card b{ font-size:14px !important; color:var(--r-tx) !important }
+.src-card span, .ver-card span{ font-size:12.3px !important; color:var(--r-tx3) !important }
+
+/* 顶部页签条 */
+#modeSeg button{ font-size:13.5px !important; padding:6px 12px !important }
+#modeSeg{ gap:4px !important }
+
+/* 卡片头：术语名与元信息分层更清楚 */
+#view-kw .kw-row>.h{ background:var(--r-card) !important }
+#view-kw .kw-row>.h .aid{ letter-spacing:.2px }
+
+/* 段落正文再松一点 */
+#view-kw .kw-sec>div{ line-height:1.92 !important }
+#view-kw .kw-sec{ margin-top:17px !important }
+
+/* 实操页：正文与小节标题 */
+.doc-h, .sec-h, .card h3{ font-size:15.5px !important; color:var(--r-tx) !important }
+.tier-body, .ans-body, .prose{ font-size:15px !important; line-height:1.9 !important; color:var(--r-tx) !important }

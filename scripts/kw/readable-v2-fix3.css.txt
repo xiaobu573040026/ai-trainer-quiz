@@ -1,0 +1,11 @@
+/* ================= 可读性 v2 · 修正 3：窄屏图谱不溢出 ================= */
+#kwGraph, #kwGraph svg, .kg-wrap, .kg-svg{
+  max-width:100% !important; width:100% !important; overflow:hidden !important; display:block;
+}
+#view-kw .card, #view-kw .kw-row, #view-kw .kw-body{ max-width:100%; overflow-x:hidden }
+@media(max-width:560px){
+  #view-kw .kw-row>.h{ padding:13px 14px !important }
+  #view-kw .kw-oneline{ padding:0 14px 13px !important; font-size:15px !important }
+  #view-kw .kw-row.open>.kw-body{ padding:4px 14px 16px !important }
+  #view-kw .kw-sec>div{ font-size:15px !important }
+}
