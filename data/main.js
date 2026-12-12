@@ -1603,7 +1603,18 @@ function wrcFiltered(){
   });
   return ids;
 }
+function bindWrongExtra(){
+  var v=$('#view-wrong'); if(!v || v.__x) return; v.__x=1;
+  v.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var a=t.closest('[data-xact]'); if(!a) return;
+    var k=a.getAttribute('data-xact');
+    if(k==='go-practice'){ setView('practice'); refreshPool(); renderQ(); return; }
+    if(k==='go-sprint'){ setView('sprint'); return; }
+  });
+}
 function renderWrong(){
+  try{ bindWrongExtra(); }catch(e){}
   var kv=$('#wrcKv'); if(!kv) return;
   var st=wrcStats();
   var h='';
@@ -1811,7 +1822,7 @@ function renderWrongPages(){
   var prog=$('#wrcProgTxt');
   if(!ids.length){
     if(prog) prog.textContent='';
-    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<br>练习和模拟考里答错的题会自动进来，打开这一页就能直接背。')+'</div>';
+    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<div class="wrc-empty-act"><button class="btn btn-gh" type="button" data-xact="go-practice">去练习 10 题</button><button class="btn btn-gh" type="button" data-xact="go-sprint">先去冲刺页看口诀</button></div><br>练习和模拟考里答错的题会自动进来，打开这一页就能直接背。')+'</div>';
     return;
   }
   var pages=Math.max(1, Math.ceil(ids.length/per));
