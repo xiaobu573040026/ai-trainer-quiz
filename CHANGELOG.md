@@ -1,20 +1,20 @@
-# Changelog
+# 🗓️ Changelog
 
 本文件的格式遵循 [Keep a Changelog 1.1.0](https://keepachangelog.com/zh-CN/1.1.0/)，版本号遵循 [Semantic Versioning](https://semver.org/lang/zh-CN/)。
 
-变更类型：**Added**（新增）· **Changed**（变更）· **Fixed**（修复）· **Removed**（移除）· **Performance**（性能）
+变更类型：**✨ Added** · **🔄 Changed** · **🐛 Fixed** · **🗑️ Removed** · **⚡ Performance**
 
 ---
 
-## [Unreleased]
+## 🔄 [Unreleased]
 
 （暂无）
 
 ---
 
-## [1.1.0] - 2026-12-13
+## 🚀 [1.1.0] - 2026-12-13
 
-### Added
+### ✨ Added（新增）
 
 - **术语词典页**：关键词页从「第二个刷题页」改为纯学习页 —— 586 条术语、231 条精讲，每条四段（是什么 / 怎么记住 / 考·用在哪 / 别和它混）+ 题库位置 + 原题语境 + 对应知识点。
 - **知识图谱**：外圈术语（半径按覆盖分值）× 内圈知识点（K 编号）× 加权连线，点术语直接展开词条。
@@ -23,7 +23,7 @@
 - `package.json`（version `1.1.0`）、`CHANGELOG.md`、`docs/README-详细版.md`（原 25KB 详细版 README 归档）。
 - 站点徽章（shields.io 静态徽章）与目录锚点。
 
-### Changed
+### 🔄 Changed（变更）
 
 - **README 按 [standard-readme](https://github.com/RichardLitt/standard-readme) 章节顺序重写**：Title → Badges → Description → TOC → Install → Usage → Features → Data → Maintenance → Verify → 参考与溯源 → 与同类项目区别 → 做到什么/还缺什么 → Contributing → License。
 - **关于.md 改为小红书风格**：标题带数字、前 3 行说完、每段 ≤3 行。
@@ -32,7 +32,7 @@
 - **依据说明改编号步骤块**：知识点页 5 步 + 关键词页 4 步 + 2 个蓝色出手建议块（「怎么背 / 怎么用」）；长文 `max-width:84ch`。
 - **手机版重做**：阅读 14.6px（≤380 屏 14px）与按钮 12.6px（≤380 屏 12.2px）分开定；档位卡 1 列→2 列、六格统计 2 列→3 列、页签条可横向滑动、知识点名不再定宽裁字。
 
-### Fixed
+### 🐛 Fixed（修复）
 
 - **精讲错位 29 条**：第一版手写 `W` 编号，与术语表实际编号不符（`W002` 是「数据采集」却写成「数据处理」），导致解释张冠李戴。改为按词名查 id，并给每条精讲加 `n`（词名）字段。
 - **JSON 块被 `$` 吃掉后当正文显示**：`h.replace(re,'$1'+json+'$2')` 中 `$2` 被当作第二个捕获组（`</script>`），精讲里 `$ 是绝对引用（F$2 锁行）` 变成 `F</script>`，脚本提前闭合、剩余 2 万字符 JSON 渲染成正文。改为函数式替换。
@@ -42,14 +42,14 @@
 - `**粗体**` 未渲染（`innerHTML=basis` 直接塞字符串，星号成可见文本）。
 - 知识点名 `.nm` 定宽 96px 导致长名截断。
 
-### Removed
+### 🗑️ Removed（移除）
 
 - 词卡上的「练这 N 题 / 只练错过的」按钮 —— 与知识点页的 drill 功能重复，用户明确指出去掉。
 - `scopeFilter` 的 `kw` 分支与 `kwDrillBack` 的 kw 跳转（页面已无入口，避免死代码）。
 
-### Performance
+### ⚡ Performance（性能）
 
-| 项 | 改前 | 改后 |
+| 📏 项 | 改前 | 改后 |
 |---|---|---|
 | HTML 字符数 | 1,661,698 | **245,335** |
 | 主文档传输（gzip） | 3244KB | **78KB** |
@@ -57,7 +57,7 @@
 
 ---
 
-## [1.0.0] - 2026-12-12
+## 🎉 [1.0.0] - 2026-12-12
 
 ### Added
 
@@ -70,9 +70,9 @@
 
 ---
 
-## 参考与溯源
+## 📚 参考与溯源
 
-| 参考 | 用途 |
+| 🔗 参考 | 🎯 用途 |
 |---|---|
 | [Keep a Changelog 1.1.0](https://keepachangelog.com/zh-CN/1.1.0/) | 本文件结构（类型化 + 时间线） |
 | [Semantic Versioning](https://semver.org/lang/zh-CN/) | `MAJOR.MINOR.PATCH` 版本规则 |
