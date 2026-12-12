@@ -914,6 +914,60 @@ p, li{ line-height:var(--r-lh) }
   margin:0 !important;
 }
 .kw-basis .bstep code{ display:inline !important; white-space:nowrap }
+/* ================= 可读性 v2 · 修正 9：手机版重做（阅读与交互分开定字号） =================
+   原则：手机上「读的字」不低于 14.4px，「点的按钮」不超过 13px，两者不再互相挤。 */
+@media(max-width:560px){
+  body{ font-size:15px !important; line-height:1.82 !important }
+
+  /* 标题层 */
+  .card>h2, .card h2{ font-size:16.5px !important; line-height:1.45 !important }
+  .card>h2 span, .card h2 span{ font-size:12px !important }
+  h1, .op-brand{ font-size:16.5px !important }
+  h3, .card h3, .sec-h{ font-size:15px !important }
+
+  /* 读的字：正文与讲解 */
+  .q-text, .stem, .qcard .nm, .opt, .option, .op-item,
+  .kw-sec>div, .kw-oneline, .kw-basis .bstep, .kw-basis .btip,
+  .kw-row>.h .aid, .kw-row .pin, .doc, .guide-grid ul, .ans-body,
+  .fb-exp, .fb-ans, .fb-why, .res-item, .result-hero p, .note, .hint{
+    font-size:14.6px !important; line-height:1.85 !important;
+  }
+  .kw-sec>b{ font-size:12.6px !important }
+  .kw-basis .bstep i{ width:19px !important; height:19px !important; flex-basis:19px !important; font-size:11.5px !important }
+
+  /* 点的按钮：紧凑，绝不与文字抢空间 */
+  button, .btn, .kw-btn, .chip, #modeSeg button, .hdr-seg button, .op-nav button,
+  .kw-tier, select, input[type="search"], input[type="text"], .tier-btn, .rec-top button{
+    font-size:12.6px !important;
+  }
+  button, .btn, .kw-btn{ padding:7px 10px !important; line-height:1.3 !important }
+  #modeSeg button, .hdr-seg button, .op-nav button{ padding:7px 9px !important }
+  .chip{ padding:5px 8px !important }
+
+  /* 名称不再定宽裁字 */
+  .nm, .rec-name, .tname, .qcard .nm, .kw-row>.h .aid, .src-card b, .ver-card b{
+    width:auto !important; max-width:100% !important; min-width:0 !important;
+    white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+    word-break:break-word !important;
+  }
+  .kw-row>.h{ flex-wrap:wrap !important; gap:6px !important }
+  .kw-row>.h .meta{ font-size:12px !important; margin-left:auto }
+
+  /* 卡片与列表：降低空隙，保证一屏信息量 */
+  .card{ padding:12px !important; border-radius:14px !important }
+  .kw-row{ margin-bottom:10px !important }
+  .kw-row>.h{ padding:11px 12px !important }
+  .kw-row.open>.kw-body{ padding:4px 12px 14px !important }
+  .kw-sec{ margin-top:13px !important; padding-left:11px !important }
+  .kw-eg{ font-size:14px !important; padding:5px 0 5px 11px !important }
+  .kw-anc{ font-size:12px !important; padding:3px 8px !important }
+}
+/* 超小屏（≤380）再收一档，防止按钮换行 */
+@media(max-width:380px){
+  body{ font-size:14.4px !important }
+  button, .btn, .kw-btn, .chip, #modeSeg button{ font-size:12.2px !important; padding:6px 8px !important }
+  .q-text, .stem, .kw-sec>div, .kw-oneline{ font-size:14px !important }
+}
 </style>
 </head>
 <body>
@@ -1246,7 +1300,7 @@ p, li{ line-height:var(--r-lh) }
 (function(){
 'use strict';
 
-var DATA = JSON.parse(document.getElementById('app-data').textContent);
+var DATA = window.__D_APP || JSON.parse((document.getElementById('app-data')||{}).textContent||'{}');
 var SRCS = { main: { label: DATA.main.label, n: DATA.main.count }, org: { label: DATA.org.label, n: DATA.org.count } };
 var BANK = DATA.main.bank, ANCHOR = DATA.main.anchor, SRC = 'main';
 function useSrc(sid){
@@ -3418,9 +3472,9 @@ var KW_TIER_DEF = [['60','≥60 分档',60],['80','≥80 分档',80],['full','�
 var KNOW_EX = {};
 function mergeExplainV2(){
   try{
-    var el=document.getElementById('explain-v2');
-    if(!el) return;
-    var o=JSON.parse(el.textContent||'{}');
+    var el2=document.getElementById('explain-v2');
+    var o=window.__D_EXPLAIN || (el2? JSON.parse(el2.textContent||'{}') : null);
+    if(!o) return;
     var cnt=0;
     for(var k in o){
       var q=(typeof QMAP!=='undefined' && QMAP[k]) ? QMAP[k] : findQ(k);
@@ -3436,9 +3490,9 @@ function mergeExplainV2(){
 }
 function loadKnowExtra(){
   try{
-    var el=document.getElementById('know-extra');
-    if(!el) return;
-    var o=JSON.parse(el.textContent||'{}');
+    var el3=document.getElementById('know-extra');
+    var o=window.__D_KNOW || (el3? JSON.parse(el3.textContent||'{}') : null);
+    if(!o) return;
     if(o && typeof o==='object') KNOW_EX=o;
   }catch(e){}
 }
@@ -3607,7 +3661,7 @@ var KW_CATN={data:'数据',model:'模型算法',tool:'工具平台',design:'设�
 
 function kwTerms(){
   if(KWT) return KWT;
-  try{ KWT=(JSON.parse(document.getElementById('kw-terms').textContent).terms)||[]; }catch(e){ KWT=[]; }
+  try{ var e4=document.getElementById('kw-terms'); KWT=((window.__D_KWTERMS || (e4? JSON.parse(e4.textContent||'{}') : {})).terms)||[]; }catch(e){ KWT=[]; }
   return KWT;
 }
 /* 归一化：小写 + 去掉空格 / 连字符 / 下划线 / 点 / 斜杠，所以 Write 与 Write 一致、Power BI 与 PowerBI 一致 */
@@ -3716,7 +3770,7 @@ function kwRecName(aid){
 var KWD=null;
 function kwDefs(){
   if(KWD) return KWD;
-  try{ KWD=(JSON.parse(document.getElementById('kw-defs').textContent).defs)||{}; }catch(e){ KWD={}; }
+  try{ var e5=document.getElementById('kw-defs'); KWD=((window.__D_KWDEFS || (e5? JSON.parse(e5.textContent||'{}') : {})).defs)||{}; }catch(e){ KWD={}; }
   return KWD;
 }
 function kwMd(s){
