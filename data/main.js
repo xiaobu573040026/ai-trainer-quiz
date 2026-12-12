@@ -2527,7 +2527,7 @@ function renderKw(){
   basis+='<div class="bstep"><i>③</i> 一道题能同时命中多个词，所以档位用**贪心集合覆盖**（每轮挑新增未覆盖分值最多的词），不是排序累加——排序累加会把同一道题的分算四遍，满分档虚高到几十个词。</div>';
   basis+='<div class="bstep"><i>④</i> 档位**只在考点词上切**：横跨 ≥5 个知识点、最强锚点占比不到 25% 的词（测试 / 评估 / 效率 / 监控）判为通用词，单列、不入档，否则 60 分档只剩一两个术语。代价是术语覆盖有天花板：本库 <code>'+T.capScore.toFixed(1)+'</code> 分（'+(T.capScore/C.tot*100).toFixed(1)+'%），余下 '+(C.tot-T.capScore).toFixed(1)+' 分是没术语的纯理解题。</div>';
   basis+='<div class="btip"><b>怎么背（给突击用）</b>：先按 <b>60 分档</b> 从上往下过一遍，每张卡只读三句——「是什么」抓住概念、「怎么记住」抓住抓手、「考/用在哪」抓住出题方式；第二遍只看「是什么」一行速记，能自己说出剩下两句就算过。</div>';
-  $('#kwBasis2').innerHTML=basis;
+  $('#kwBasis2').innerHTML=String(basis).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
 
   var cnt=$('#kwCount2');
   if(cnt) cnt.textContent='本档 '+band.ids.length+' 个术语'+(tier==='all'?'':' · 覆盖 '+band.score.toFixed(1)+' 分 / '+band.qs+' 题');
