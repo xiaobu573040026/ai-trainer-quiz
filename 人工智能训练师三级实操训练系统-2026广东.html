@@ -690,6 +690,49 @@ p, li{ line-height:var(--r-lh) }
   button, .btn, .kw-btn, .chip, #modeSeg button{ font-size:12.2px !important; padding:6px 8px !important }
   .q-text, .stem, .kw-sec>div, .kw-oneline{ font-size:14px !important }
 }
+/* ================= 可读性 v2 · 修正 10：手机信息密度回收 ================= */
+@media(max-width:560px){
+  /* 档位卡两列，不再一张占满整屏 */
+  #view-kw .kw-tier{ flex:1 1 calc(50% - 5px) !important; min-width:0 !important; padding:10px 11px !important }
+  #view-kw .kw-tier b{ font-size:13.6px !important }
+  #view-kw .kw-tier span{ font-size:11.6px !important; line-height:1.5 !important }
+  #view-kw .kw-tier i{ font-size:10.8px !important; margin-top:2px !important }
+  #view-kw .kw-tiers{ gap:8px !important }
+
+  /* 六格三列 */
+  #view-kw .kw-kv{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important }
+  #view-kw .kw-kv div{ padding:8px 9px !important; border-radius:10px !important }
+  #view-kw .kw-kv div b{ font-size:16px !important; line-height:1.2 !important }
+  #view-kw .kw-kv div span{ font-size:10.8px !important; line-height:1.45 !important }
+
+  /* 页签条可横向滑动（错题本不再被裁） */
+  #modeSeg, .hdr-seg{ overflow-x:auto !important; -webkit-overflow-scrolling:touch; scrollbar-width:none; flex-wrap:nowrap !important }
+  #modeSeg::-webkit-scrollbar, .hdr-seg::-webkit-scrollbar{ display:none; height:0 }
+  #modeSeg button, .hdr-seg button{ flex:0 0 auto !important }
+
+  /* 依据说明在手机上更紧凑 */
+  #view-kw .kw-basis{ padding:11px 12px !important; font-size:14px !important; line-height:1.85 !important }
+  #view-kw .kw-basis .bstep{ padding:9px 0 9px 30px !important; font-size:14px !important }
+  #view-kw .kw-basis .bstep i{ width:18px !important; height:18px !important; font-size:10.5px !important; top:9px !important }
+}
+/* ================= 可读性 v2 · 修正 11：标题 b 不外溢成块 =================
+   .kw-basis>b 的 display:block 会命中正文里的 <b>（**…** 渲染出来的），把句子拆成多行。
+   只让第一个 b（小标题）成块。 */
+.kw-basis>b{ display:inline !important; font-size:inherit !important; margin:0 !important }
+.kw-basis>b:first-of-type{ display:block !important; font-size:15px !important; color:var(--r-tx) !important; margin:0 0 6px !important }
+@media(max-width:560px){
+  .kw-basis>b:first-of-type{ font-size:14.6px !important }
+}
+/* ================= 迭代 v4：顶栏按钮不被字号撑成两行 ================= */
+.op-icon, .hdr-btn, #theoryJump, #opsJump{
+  white-space:nowrap !important; flex:0 0 auto !important;
+  width:auto !important; min-width:52px; box-sizing:border-box;
+}
+.op-icon span, .hdr-btn span, #theoryJump span, #opsJump span{ white-space:nowrap !important }
+.op-icon svg, .hdr-btn svg{ flex:0 0 auto !important }
+@media(max-width:560px){
+  .op-icon, .hdr-btn{ min-width:40px; padding-left:8px !important; padding-right:8px !important }
+}
 </style>
 </head>
 
