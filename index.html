@@ -1109,6 +1109,51 @@ html[data-theme="dark"] #view-sprint .sp-item .bad{ color:#ff7d92; background:#3
 #view-sprint .sp-card.masked .tip .tip-txt{ display:none }
 #view-sprint .sp-card.masked .tip .tip-mask{ display:block; padding:6px 0 }
 #view-sprint .sp-card.masked .tip{ background:linear-gradient(90deg,rgba(245,158,11,.10),rgba(245,158,11,.02)); border-radius:8px }
+/* ================= 迭代 v3：练习页点击目标 + 错题本空态 ================= */
+
+/* 判断题：从纯白底改成可点击的实体块 */
+#view-practice .judge-row{ gap:14px !important }
+#view-practice .judge-row .jbtn{
+  background:#f4f8ff !important; border:1.5px solid #c8d8f0 !important;
+  border-radius:16px !important; min-height:104px !important;
+  font-size:17.5px !important; font-weight:700 !important; color:#0b1220 !important;
+  transition:background .15s,border-color .15s,transform .15s !important;
+}
+#view-practice .judge-row .jbtn svg{ width:30px !important; height:30px !important }
+#view-practice .judge-row .jbtn:hover:not(.locked){
+  background:#e6f0ff !important; border-color:#1d4ed8 !important; transform:translateY(-1px) !important;
+}
+#view-practice .judge-row .jbtn.right{ background:#dcf3e7 !important; border-color:#0a6b3f !important }
+#view-practice .judge-row .jbtn.wrong{ background:#ffe3e9 !important; border-color:#bf1839 !important }
+html[data-theme="dark"] #view-practice .judge-row .jbtn{ background:#152238 !important; border-color:#2c4060 !important; color:#f7fafe !important }
+html[data-theme="dark"] #view-practice .judge-row .jbtn:hover:not(.locked){ background:#1b2d49 !important }
+
+/* 单选 / 多选选项：浅底 + 明确边框 */
+#view-practice .opt{
+  background:#f7faff !important; border:1.5px solid var(--r-line,#d3e0f4) !important;
+  border-radius:13px !important; transition:background .15s,border-color .15s !important;
+}
+#view-practice .opt:hover{ border-color:var(--r-acc,#1d4ed8) !important; background:#eef4ff !important }
+#view-practice .opt.sel{ border-color:var(--r-acc,#1d4ed8) !important; background:var(--r-acc-soft,#eaf1ff) !important }
+html[data-theme="dark"] #view-practice .opt{ background:#152238 !important }
+html[data-theme="dark"] #view-practice .opt:hover,
+html[data-theme="dark"] #view-practice .opt.sel{ background:#1b2d49 !important }
+
+/* 错题本：空态给行动入口 */
+#view-wrong .wrc-empty-act{ display:flex; gap:10px; justify-content:center; margin-top:16px; flex-wrap:wrap }
+#view-wrong .wrc-tip{
+  margin-top:8px; padding:9px 12px; border-left:3px solid var(--r-acc,#1d4ed8);
+  background:var(--r-acc-soft,#eaf1ff); border-radius:9px;
+  font-size:13.6px; line-height:1.75; color:var(--r-tx,#0b1220);
+}
+#view-wrong .wrc-tip b{ color:var(--r-acc,#1d4ed8) }
+html[data-theme="dark"] #view-wrong .wrc-tip{ background:#16264a }
+
+@media(max-width:560px){
+  #view-practice .judge-row{ gap:10px !important }
+  #view-practice .judge-row .jbtn{ min-height:86px !important; font-size:16px !important }
+  #view-wrong .wrc-tip{ font-size:13px !important }
+}
 </style>
 </head>
 <body>
@@ -3061,7 +3106,18 @@ function wrcFiltered(){
   });
   return ids;
 }
+function bindWrongExtra(){
+  var v=$('#view-wrong'); if(!v || v.__x) return; v.__x=1;
+  v.addEventListener('click', function(e){
+    var t=e.target; if(!t||!t.closest) return;
+    var a=t.closest('[data-xact]'); if(!a) return;
+    var k=a.getAttribute('data-xact');
+    if(k==='go-practice'){ setView('practice'); refreshPool(); renderQ(); return; }
+    if(k==='go-sprint'){ setView('sprint'); return; }
+  });
+}
 function renderWrong(){
+  try{ bindWrongExtra(); }catch(e){}
   var kv=$('#wrcKv'); if(!kv) return;
   var st=wrcStats();
   var h='';
@@ -3269,7 +3325,7 @@ function renderWrongPages(){
   var prog=$('#wrcProgTxt');
   if(!ids.length){
     if(prog) prog.textContent='';
-    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<br>练习和模拟考里答错的题会自动进来，打开这一页就能直接背。')+'</div>';
+    box.innerHTML='<div class="wrc-empty">'+(wrcAllIds().length? '当前筛选下没有错题。<br>试试关掉「只看未掌握」或清空搜索。' : '错题库是空的。<div class="wrc-empty-act"><button class="btn btn-gh" type="button" data-xact="go-practice">去练习 10 题</button><button class="btn btn-gh" type="button" data-xact="go-sprint">先去冲刺页看口诀</button></div><br>练习和模拟考里答错的题会自动进来，打开这一页就能直接背。')+'</div>';
     return;
   }
   var pages=Math.max(1, Math.ceil(ids.length/per));
