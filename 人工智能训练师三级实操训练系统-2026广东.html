@@ -636,6 +636,103 @@ p, li{ line-height:var(--r-lh) }
 .block, .kk-quote, .rec-pin, .rec-exp, .rec-why{ font-size:15.5px !important; line-height:1.9 !importantcolor:var(--r-tx) }
 /* 错题本 / 考试回顾里的解析 */
 .fb-exp, .fb-ans, .fb-why, .res-item, .result-hero p{ font-size:15px !important; line-height:1.88 !important; color:var(--r-tx) !important }
+/* ================= 可读性 v2 · 修正 9：手机版重做（阅读与交互分开定字号） =================
+   原则：手机上「读的字」不低于 14.4px，「点的按钮」不超过 13px，两者不再互相挤。 */
+@media(max-width:560px){
+  body{ font-size:15px !important; line-height:1.82 !important }
+
+  /* 标题层 */
+  .card>h2, .card h2{ font-size:16.5px !important; line-height:1.45 !important }
+  .card>h2 span, .card h2 span{ font-size:12px !important }
+  h1, .op-brand{ font-size:16.5px !important }
+  h3, .card h3, .sec-h{ font-size:15px !important }
+
+  /* 读的字：正文与讲解 */
+  .q-text, .stem, .qcard .nm, .opt, .option, .op-item,
+  .kw-sec>div, .kw-oneline, .kw-basis .bstep, .kw-basis .btip,
+  .kw-row>.h .aid, .kw-row .pin, .doc, .guide-grid ul, .ans-body,
+  .fb-exp, .fb-ans, .fb-why, .res-item, .result-hero p, .note, .hint{
+    font-size:14.6px !important; line-height:1.85 !important;
+  }
+  .kw-sec>b{ font-size:12.6px !important }
+  .kw-basis .bstep i{ width:19px !important; height:19px !important; flex-basis:19px !important; font-size:11.5px !important }
+
+  /* 点的按钮：紧凑，绝不与文字抢空间 */
+  button, .btn, .kw-btn, .chip, #modeSeg button, .hdr-seg button, .op-nav button,
+  .kw-tier, select, input[type="search"], input[type="text"], .tier-btn, .rec-top button{
+    font-size:12.6px !important;
+  }
+  button, .btn, .kw-btn{ padding:7px 10px !important; line-height:1.3 !important }
+  #modeSeg button, .hdr-seg button, .op-nav button{ padding:7px 9px !important }
+  .chip{ padding:5px 8px !important }
+
+  /* 名称不再定宽裁字 */
+  .nm, .rec-name, .tname, .qcard .nm, .kw-row>.h .aid, .src-card b, .ver-card b{
+    width:auto !important; max-width:100% !important; min-width:0 !important;
+    white-space:normal !important; overflow:visible !important; text-overflow:clip !important;
+    word-break:break-word !important;
+  }
+  .kw-row>.h{ flex-wrap:wrap !important; gap:6px !important }
+  .kw-row>.h .meta{ font-size:12px !important; margin-left:auto }
+
+  /* 卡片与列表：降低空隙，保证一屏信息量 */
+  .card{ padding:12px !important; border-radius:14px !important }
+  .kw-row{ margin-bottom:10px !important }
+  .kw-row>.h{ padding:11px 12px !important }
+  .kw-row.open>.kw-body{ padding:4px 12px 14px !important }
+  .kw-sec{ margin-top:13px !important; padding-left:11px !important }
+  .kw-eg{ font-size:14px !important; padding:5px 0 5px 11px !important }
+  .kw-anc{ font-size:12px !important; padding:3px 8px !important }
+}
+/* 超小屏（≤380）再收一档，防止按钮换行 */
+@media(max-width:380px){
+  body{ font-size:14.4px !important }
+  button, .btn, .kw-btn, .chip, #modeSeg button{ font-size:12.2px !important; padding:6px 8px !important }
+  .q-text, .stem, .kw-sec>div, .kw-oneline{ font-size:14px !important }
+}
+/* ================= 可读性 v2 · 修正 10：手机信息密度回收 ================= */
+@media(max-width:560px){
+  /* 档位卡两列，不再一张占满整屏 */
+  #view-kw .kw-tier{ flex:1 1 calc(50% - 5px) !important; min-width:0 !important; padding:10px 11px !important }
+  #view-kw .kw-tier b{ font-size:13.6px !important }
+  #view-kw .kw-tier span{ font-size:11.6px !important; line-height:1.5 !important }
+  #view-kw .kw-tier i{ font-size:10.8px !important; margin-top:2px !important }
+  #view-kw .kw-tiers{ gap:8px !important }
+
+  /* 六格三列 */
+  #view-kw .kw-kv{ grid-template-columns:repeat(3,minmax(0,1fr)) !important; gap:7px !important }
+  #view-kw .kw-kv div{ padding:8px 9px !important; border-radius:10px !important }
+  #view-kw .kw-kv div b{ font-size:16px !important; line-height:1.2 !important }
+  #view-kw .kw-kv div span{ font-size:10.8px !important; line-height:1.45 !important }
+
+  /* 页签条可横向滑动（错题本不再被裁） */
+  #modeSeg, .hdr-seg{ overflow-x:auto !important; -webkit-overflow-scrolling:touch; scrollbar-width:none; flex-wrap:nowrap !important }
+  #modeSeg::-webkit-scrollbar, .hdr-seg::-webkit-scrollbar{ display:none; height:0 }
+  #modeSeg button, .hdr-seg button{ flex:0 0 auto !important }
+
+  /* 依据说明在手机上更紧凑 */
+  #view-kw .kw-basis{ padding:11px 12px !important; font-size:14px !important; line-height:1.85 !important }
+  #view-kw .kw-basis .bstep{ padding:9px 0 9px 30px !important; font-size:14px !important }
+  #view-kw .kw-basis .bstep i{ width:18px !important; height:18px !important; font-size:10.5px !important; top:9px !important }
+}
+/* ================= 可读性 v2 · 修正 11：标题 b 不外溢成块 =================
+   .kw-basis>b 的 display:block 会命中正文里的 <b>（**…** 渲染出来的），把句子拆成多行。
+   只让第一个 b（小标题）成块。 */
+.kw-basis>b{ display:inline !important; font-size:inherit !important; margin:0 !important }
+.kw-basis>b:first-of-type{ display:block !important; font-size:15px !important; color:var(--r-tx) !important; margin:0 0 6px !important }
+@media(max-width:560px){
+  .kw-basis>b:first-of-type{ font-size:14.6px !important }
+}
+/* ================= 迭代 v4：顶栏按钮不被字号撑成两行 ================= */
+.op-icon, .hdr-btn, #theoryJump, #opsJump{
+  white-space:nowrap !important; flex:0 0 auto !important;
+  width:auto !important; min-width:52px; box-sizing:border-box;
+}
+.op-icon span, .hdr-btn span, #theoryJump span, #opsJump span{ white-space:nowrap !important }
+.op-icon svg, .hdr-btn svg{ flex:0 0 auto !important }
+@media(max-width:560px){
+  .op-icon, .hdr-btn{ min-width:40px; padding-left:8px !important; padding-right:8px !important }
+}
 </style>
 </head>
 
